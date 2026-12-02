@@ -1,0 +1,6 @@
+output/
+video_mau/*
+!video_mau/.gitkeep
+assets/
+.venv/
+__pycache__/
