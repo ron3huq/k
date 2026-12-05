@@ -4,7 +4,7 @@
 	       Ragdoll, Ragdoll Front, Pose Lab, Walk Loop, Fall Loop, Sword Pump Up
 	       + cac emote ban tu tao trong Pose Lab (luu vao file, tu nap lai lan sau)
 
-	RAGDOLL (kieu bi Beast danh nga trong Flee the Facility):
+	RAGDOLL v2 (mo phong trang thai bi Beast danh trong Flee the Facility, xem CAU HINH RAGDOLL):
 	- Bi hat vang ve sau (hoac ve truoc), lon nhao tren khong, tay chan vung vay
 	- Cham dat -> nam bet, tay chan rã ra, thinh thoang giat nhe
 	- Bam lai nut (hoac het RAGDOLL.Duration) -> dung day
@@ -67,20 +67,28 @@ local Emotes = {
 }
 local BUILTIN_COUNT = #Emotes
 
--- ================= CAU HINH RAGDOLL =================
+-- ================= CAU HINH RAGDOLL (mo phong Flee the Facility) =================
+--[[
+	FTF that: khi Beast danh trung, SERVER bat TempPlayerStatsModule.Ragdoll va thay khop Motor6D
+	bang khop vat ly -> than nguoi do sup xuong nhu bao cat, tay chan ra roi theo trong luc.
+	Client KHONG the bat ragdoll that cua server (khong co cach hop le), va tat Motor6D phia client
+	thi CHI MINH BAN THAY. Vi vay ban nay mo phong lai giong nhat co the ma ai cung thay:
+	  - Than nguoi: PlatformStand + state Physics -> roi tu do, do vat ly cua ban (replicate)
+	  - Tay chan va cham voi mat dat (Stepped bat CanCollide) -> nam tren tay/chan dung nhu that
+	  - Hinh dang tay chan: animation (replicate), co pha "sup", "dap dat", "nam ru", "giat"
+]]
 local RAGDOLL = {
-	Knock = 20,      -- luc hat vang theo phuong ngang
-	Up = 16,         -- luc hat len
-	Spin = 7,        -- toc do lon nhao (rad/s)
-	Duration = 0,    -- 0 = nam den khi bam lai nut; > 0 = tu dung day sau N giay
-	Twitch = true,   -- thinh thoang giat tay chan
-	-- Tu the luc dang bay (chay lap, nhanh -> tay chan vung vay)
-	Air = {
-		{Id = "180436148", Time = 0.00, Weight = 1.00, Speed = 2.5}, -- Fall Loop
-		{Id = "27432691",  Time = 0.20, Weight = 0.45, Speed = 1.5}, -- Insane Arms
+	Knock = 9,         -- luc bi day theo phuong ngang (FTF: bi day nhe, khong bay xa)
+	Up = 7,            -- luc nay len
+	Spin = 5.5,        -- toc do do nguoi (rad/s). Duong = nga theo huong Dir
+	Duration = 0,      -- 0 = nam den khi bam lai; > 0 = tu dung day sau N giay
+	Twitch = true,     -- thinh thoang giat tay chan
+	LimbCollide = true,-- tay chan cham dat (nam dung hon, khong chui xuong san)
+	Air = { -- luc dang sup: tay chan vung theo quan tinh (chay lap, nhanh)
+		{Id = "180436148", Time = 0.00, Weight = 0.85, Speed = 2.2}, -- Fall Loop
+		{Id = "27432691",  Time = 0.20, Weight = 0.35, Speed = 1.4}, -- Insane Arms
 	},
-	-- Tu the nam bet (dong bang). Chinh trong Pose Lab roi bam >Rag de thay
-	Pose = {
+	Pose = { -- nam ru (dong bang). Chinh trong Pose Lab roi bam >Rag de thay
 		{Id = "180436148", Time = 0.32, Weight = 0.65, Speed = 0}, -- Fall Loop: tay dang ra
 		{Id = "180426354", Time = 0.25, Weight = 0.50, Speed = 0}, -- Walk Loop: 2 chan lech nhau
 		{Id = "129423131", Time = 0.30, Weight = 0.35, Speed = 0}, -- Laugh: dau ngoeo
@@ -174,6 +182,8 @@ local Humanoid = nil
 local StatusLabel
 local Buttons = {}
 local Custom = {}        -- emote tu tao {data, button}
+local LabMode = "lab"    -- "lab" = chinh tu the, "keys" = dang chay thu keyframe
+local SaveAll            -- gan o phan Pose Lab
 
 local function SetStatus(text)
 	if StatusLabel then StatusLabel.Text = text end
@@ -294,7 +304,12 @@ end
 local function LoadLayer(animator, layer, fade)
 	local t = Preload(animator, layer.Id)
 	if not t then return nil end
-	if layer.Auto then
+	layer.Length = t.Length
+	if layer.Auto == "random" then
+		layer.Time = math.floor(t.Length * math.random() * 100) / 100
+		layer.Auto = false
+		if layer.refresh then layer.refresh() end
+	elseif layer.Auto then
 		layer.Time = math.floor(t.Length * 50 + 0.5) / 100 -- khung giua
 		layer.Auto = false
 		if layer.refresh then layer.refresh() end
@@ -519,15 +534,17 @@ end
 
 -- ================= RAGDOLL =================
 --[[
-	Logic:
-	1) PlatformStand = true -> Humanoid ngung tu dung thang, than nguoi do vat ly dieu khien
-	2) Ban van toc: hat ra sau + len, xoay quanh truc ngang -> nga ngua lon nhao
-	   (client so huu nhan vat nen chuyen dong cua RootPart replicate cho moi nguoi)
-	3) Tren khong: animation Air chay lap nhanh -> tay chan vung vay
-	4) Cham dat: chuyen muot sang Pose (nam bet), tat Air
-	5) Nam: thinh thoang AdjustWeight 1 lop -> tay chan giat nhe (replicate)
-	6) Dung day: tat PlatformStand, dung thang RootPart, GettingUp
+	Trinh tu (giong luc bi Beast dap):
+	1) Nap san animation (tranh giat khung)
+	2) PlatformStand + Physics: Humanoid buong tay, than nguoi do vat ly dieu khien
+	3) Cu dap: day nhe + do nguoi (nga ngua Dir=1 / nga sap Dir=-1), hoi lech sang ben
+	4) Dang sup: Air chay lap -> tay chan vung
+	5) Cham dat: Pose hien + "dap dat" (weight vuot len roi lui ve) -> tay chan nay nhe
+	6) Nam ru: giat nhe ngau nhien. Neu than con lan/truot thi Air hien lai mot chut
+	7) Bam lai / het gio / emote khac: dung day (GettingUp)
 ]]
+local LIMB_NAMES = {"Head", "Left Arm", "Right Arm", "Left Leg", "Right Leg"}
+
 local function RunRagdoll(animator, myGen, cfg)
 	local char = Player.Character
 	local root = char and char:FindFirstChild("HumanoidRootPart")
@@ -538,32 +555,52 @@ local function RunRagdoll(animator, myGen, cfg)
 	end
 	local dir = cfg.Dir or 1
 
-	-- Nap san tat ca animation truoc khi nga (tranh khung hinh bi dung)
-	local air, pose = {}, {}
-	for _, L in ipairs(RAGDOLL.Air) do
-		local t = Preload(animator, L.Id)
-		if Gen ~= myGen then return end
-		if t then air[#air + 1] = {t = t, L = L} end
+	local function loadList(list)
+		local out = {}
+		for _, L in ipairs(list) do
+			local t = Preload(animator, L.Id)
+			if Gen ~= myGen then return nil end
+			if t then out[#out + 1] = {t = t, L = L} end
+		end
+		return out
 	end
-	for _, L in ipairs(RAGDOLL.Pose) do
-		local t = Preload(animator, L.Id)
-		if Gen ~= myGen then return end
-		if t then pose[#pose + 1] = {t = t, L = L} end
-	end
+	local air = loadList(RAGDOLL.Air)
+	if not air then return end
+	local pose = loadList(RAGDOLL.Pose)
+	if not pose then return end
 	if #pose == 0 then
-		SetStatus("Ragdoll: khong nap duoc tu the nam (kiem tra ID trong RAGDOLL.Pose)")
+		SetStatus("Ragdoll: khong nap duoc tu the nam (kiem tra RAGDOLL.Pose)")
 		Stop()
 		return
 	end
 
+	-- 2) Buong nguoi
 	local wasAuto = hum.AutoRotate
 	hum.AutoRotate = false
 	hum.PlatformStand = true
 	pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, false) end)
+	pcall(function() hum:ChangeState(Enum.HumanoidStateType.Physics) end)
 
-	-- Don dep / dung day (chay khi bam lai nut, het gio, hoac bam emote khac)
+	local savedCollide, colConn = {}, nil
+	for _, n in ipairs(LIMB_NAMES) do
+		local p = char:FindFirstChild(n)
+		if p and p:IsA("BasePart") then savedCollide[p] = p.CanCollide end
+	end
+	if RAGDOLL.LimbCollide then
+		colConn = RunService.Stepped:Connect(function()
+			for p in pairs(savedCollide) do
+				if p.Parent then p.CanCollide = true end
+			end
+		end)
+		SwingConns[#SwingConns + 1] = colConn
+	end
+
 	Cleanups[#Cleanups + 1] = function()
-		if not hum.Parent or not root.Parent then return end
+		if colConn then colConn:Disconnect() end
+		for p, v in pairs(savedCollide) do
+			if p.Parent then p.CanCollide = v end
+		end
+		if not hum.Parent or not root.Parent or hum.Health <= 0 then return end
 		pcall(function() hum:SetStateEnabled(Enum.HumanoidStateType.GettingUp, true) end)
 		hum.PlatformStand = false
 		hum.AutoRotate = wasAuto
@@ -574,14 +611,14 @@ local function RunRagdoll(animator, myGen, cfg)
 			flat = Vector3.new(up.X, 0, up.Z)
 		end
 		if flat.Magnitude < 0.05 then flat = Vector3.new(0, 0, -1) end
-		local pos = root.Position + Vector3.new(0, 2, 0)
+		local pos = root.Position + Vector3.new(0, 2.2, 0)
 		root.AssemblyLinearVelocity = Vector3.zero
 		root.AssemblyAngularVelocity = Vector3.zero
 		root.CFrame = CFrame.lookAt(pos, pos + flat.Unit)
 		pcall(function() hum:ChangeState(Enum.HumanoidStateType.GettingUp) end)
 	end
 
-	-- 2) Hat vang
+	-- 3) Cu dap
 	local cf = root.CFrame
 	local flatLook = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z)
 	if flatLook.Magnitude < 0.05 then flatLook = Vector3.new(0, 0, -1) end
@@ -589,52 +626,73 @@ local function RunRagdoll(animator, myGen, cfg)
 	local side = (math.random() - 0.5) * 2
 	root.AssemblyLinearVelocity = -flatLook * RAGDOLL.Knock * dir
 		+ Vector3.new(0, RAGDOLL.Up, 0)
-		+ cf.RightVector * side * 3
-	-- quay quanh truc phai: duong = nga ngua, am = nga sap. Them chut xoay nghieng cho tu nhien
+		+ cf.RightVector * side * 2.5
+	-- quay quanh truc phai: duong = nga ngua. Them chut nghieng/xoay cho tu nhien
 	root.AssemblyAngularVelocity = cf.RightVector * RAGDOLL.Spin * dir
-		+ cf.LookVector * side * 2
+		+ cf.LookVector * side * 1.8
+		+ Vector3.new(0, side * 1.2, 0)
 
-	-- 3) Vung vay tren khong
+	-- 4) Dang sup
 	for _, e in ipairs(air) do ShowLayer(e.t, e.L, 0.05) end
 
-	-- 4) Cho cham dat
+	-- Cho cham dat (raycast tu than, bo qua chinh minh)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = {char}
-	if not WaitFor(0.35, myGen) then return end
+	if not WaitFor(0.3, myGen) then return end
 	local t0 = os.clock()
 	while os.clock() - t0 < 2.5 do
 		if Gen ~= myGen or not root.Parent then return end
-		local hit = workspace:Raycast(root.Position, Vector3.new(0, -3.2, 0), params)
+		local hit = workspace:Raycast(root.Position, Vector3.new(0, -3.4, 0), params)
 		if hit and math.abs(root.AssemblyLinearVelocity.Y) < 6 then break end
 		RunService.Heartbeat:Wait()
 	end
 
-	-- Nay nhe khi cham dat
+	-- 5) Cham dat + dap dat
 	pcall(function()
-		root.AssemblyAngularVelocity = root.AssemblyAngularVelocity * 0.3
-			+ Vector3.new(0, (math.random() - 0.5) * 3, 0)
+		root.AssemblyAngularVelocity = root.AssemblyAngularVelocity * 0.35
 	end)
-	for _, e in ipairs(pose) do ShowLayer(e.t, e.L, 0.25) end
-	for _, e in ipairs(air) do HideTrack(e.t, 0.25) end
+	for _, e in ipairs(pose) do
+		ShowLayer(e.t, {Id = e.L.Id, Time = e.L.Time, Speed = 0,
+			Weight = math.clamp(e.L.Weight * 1.3, 0.001, 1)}, 0.12)
+	end
+	for _, e in ipairs(air) do HideTrack(e.t, 0.2) end
+	if not WaitFor(0.14, myGen) then return end
+	for _, e in ipairs(pose) do
+		pcall(function() e.t:AdjustWeight(math.max(e.L.Weight, 0.001), 0.35) end)
+	end
 
-	-- 5) Nam bet + giat nhe
+	-- 6) Nam ru
 	local startLie = os.clock()
+	local nextTwitch = os.clock() + 1 + math.random() * 1.5
+	local airOn = false
 	while Gen == myGen and root.Parent do
-		if RAGDOLL.Duration > 0 and os.clock() - startLie >= RAGDOLL.Duration then
-			Stop() -- Cleanups se dung day
+		local now = os.clock()
+		if RAGDOLL.Duration > 0 and now - startLie >= RAGDOLL.Duration then
+			Stop()
 			return
 		end
-		if RAGDOLL.Twitch then
-			if not WaitFor(0.8 + math.random() * 1.8, myGen) then return end
+		-- dang lan / truot (vd bi day, doc) -> tay chan vung lai nhe
+		local moving = root.AssemblyAngularVelocity.Magnitude > 3 or root.AssemblyLinearVelocity.Magnitude > 8
+		if moving ~= airOn then
+			airOn = moving
+			for _, e in ipairs(air) do
+				if moving then
+					ShowLayer(e.t, {Id = e.L.Id, Time = 0, Speed = e.L.Speed, Weight = e.L.Weight * 0.5}, 0.2)
+				else
+					HideTrack(e.t, 0.3)
+				end
+			end
+		end
+		if RAGDOLL.Twitch and now >= nextTwitch then
+			nextTwitch = now + 0.9 + math.random() * 2.2
 			local e = pose[math.random(1, #pose)]
 			local w = e.L.Weight
-			pcall(function() e.t:AdjustWeight(math.clamp(w * (0.55 + math.random() * 0.7), 0.001, 1), 0.12) end)
-			if not WaitFor(0.18, myGen) then return end
+			pcall(function() e.t:AdjustWeight(math.clamp(w * (0.55 + math.random() * 0.7), 0.001, 1), 0.1) end)
+			if not WaitFor(0.16, myGen) then return end
 			pcall(function() e.t:AdjustWeight(math.max(w, 0.001), 0.35) end)
-		else
-			if not WaitFor(0.25, myGen) then return end
 		end
+		if not WaitFor(0.1, myGen) then return end
 	end
 end
 
@@ -677,6 +735,7 @@ local function PlayEmote(data, btn)
 	end
 
 	if data.Lab then
+		LabMode = "lab"
 		task.spawn(function()
 			local any = false
 			for i = 1, #Lab do
@@ -908,8 +967,17 @@ for _, data in ipairs(Emotes) do
 end
 
 -- ================= POSE LAB STUDIO =================
+--[[
+	Quy trinh tao emote:
+	  1) Tim dong tac: go ten vao o Tim (vd "dance", "slash", "*" = yeu thich) roi < > de luot,
+	     hoac bam Rnd de tron ngau nhien tim y tuong
+	  2) Chinh: chon lop A-D, keo thanh truot frame, chinh w / speed. Undo neu lo tay
+	  3) Tu the tinh: dat ten -> Save. Emote chuyen dong: +Key tung khung -> Play -> Save
+	  4) Exp: code cho menu nay; Exp5: code cho bang emote phim 6 cua v5
+	  5) >Rag: dung tu the dang chinh lam tu the nam cua Ragdoll
+]]
 local Tuner = Instance.new("Frame")
-Tuner.Size = UDim2.new(1, 0, 0, 322)
+Tuner.Size = UDim2.new(1, 0, 0, 352)
 Tuner.Position = UDim2.new(0, 0, 1, 6)
 Tuner.BackgroundColor3 = PanelColor
 Tuner.BorderSizePixel = 0
@@ -966,8 +1034,10 @@ local function MakeBox(placeholder, text, x, y, w, h)
 	return box
 end
 
+local function Round2(x) return math.floor(x * 100 + 0.5) / 100 end
+
 local function LabActive()
-	return LabButton and CurrentButton == LabButton
+	return LabButton and CurrentButton == LabButton and LabMode == "lab"
 end
 
 local function RefreshLab()
@@ -999,20 +1069,32 @@ local function ReloadLab()
 	end
 end
 
+-- ===== Undo =====
+local History = {}
+local function Snapshot()
+	local s = {}
+	for i, L in ipairs(Lab) do
+		s[i] = {Id = L.Id, Time = L.Time, Weight = L.Weight, Speed = L.Speed}
+	end
+	History[#History + 1] = s
+	if #History > 40 then table.remove(History, 1) end
+end
+
 -- Tieu de cot
 MakeLabel("lop / ID", 8, 2, 100, 18)
-MakeLabel("frame", 124, 2, 110, 18, Enum.TextXAlignment.Center)
-MakeLabel("weight", 220, 2, 106, 18, Enum.TextXAlignment.Center)
-MakeLabel("speed (0=dung)", 300, 2, 120, 18, Enum.TextXAlignment.Center)
+MakeLabel("frame", 124, 2, 88, 18, Enum.TextXAlignment.Center)
+MakeLabel("weight", 220, 2, 84, 18, Enum.TextXAlignment.Center)
+MakeLabel("speed (0=dung)", 300, 2, 100, 18, Enum.TextXAlignment.Center)
 
 local TargetButtons = {}
+local SliderRefresh -- gan sau
+
 local function UpdateTargets()
 	for i, b in ipairs(TargetButtons) do
 		b.BackgroundColor3 = (i == LabTarget) and SelectedColor or ButtonColor
 	end
+	if SliderRefresh then SliderRefresh() end
 end
-
-local function Round2(x) return math.floor(x * 100 + 0.5) / 100 end
 
 local function BuildLayerRow(idx, y)
 	local L = Lab[idx]
@@ -1021,13 +1103,14 @@ local function BuildLayerRow(idx, y)
 	Track(tb.MouseButton1Click:Connect(function()
 		LabTarget = idx
 		UpdateTargets()
-		SetStatus("Nut < > se doi ID cua lop " .. LAYER_NAMES[idx])
+		SetStatus("Lop dich: " .. LAYER_NAMES[idx] .. " (nut < >, Rnd, thanh truot se tac dong lop nay)")
 	end))
 
 	local box = MakeBox("ID", L.Id, 34, y, 84, 26)
 	Track(box.FocusLost:Connect(function()
 		local newId = string.match(box.Text, "%d+") or ""
 		if newId ~= L.Id then
+			Snapshot()
 			L.Id = newId
 			L.Auto = true
 			if LabActive() then ReloadLab() elseif newId ~= "" then StartLab() end
@@ -1051,10 +1134,12 @@ local function BuildLayerRow(idx, y)
 		fv.Text = string.format("%.2f", L.Time)
 		wv.Text = string.format("%.2f", L.Weight)
 		sv.Text = string.format("%.2f", L.Speed or 0)
+		if idx == LabTarget and SliderRefresh then SliderRefresh() end
 	end
 	L.refresh()
 
 	local function step(field, d, lo, hi)
+		Snapshot()
 		L[field] = math.clamp(Round2((L[field] or 0) + d), lo, hi)
 		L.refresh()
 		RefreshLab()
@@ -1066,7 +1151,8 @@ local function BuildLayerRow(idx, y)
 	Track(sm.MouseButton1Click:Connect(function() step("Speed", -0.25, 0, 5) end))
 	Track(sp.MouseButton1Click:Connect(function() step("Speed", 0.25, 0, 5) end))
 	Track(clr.MouseButton1Click:Connect(function()
-		L.Id, L.Time, L.Weight, L.Speed = "", 0, 1, 0
+		Snapshot()
+		L.Id, L.Time, L.Weight, L.Speed, L.Length = "", 0, 1, 0, nil
 		L.refresh()
 		ReloadLab()
 	end))
@@ -1075,45 +1161,234 @@ end
 for i = 1, #Lab do
 	BuildLayerRow(i, 22 + (i - 1) * 30)
 end
+
+-- ===== Thanh truot frame (lop dich) =====
+local ROW_S = 146
+local SliderLabel = MakeLabel("", 8, ROW_S, 80, 26)
+SliderLabel.TextSize = 13
+local Bar = Instance.new("Frame")
+Bar.Size = UDim2.new(0, 246, 0, 10)
+Bar.Position = UDim2.new(0, 92, 0, ROW_S + 8)
+Bar.BackgroundColor3 = Color3.fromRGB(190, 200, 230)
+Bar.BorderSizePixel = 0
+Bar.Active = true
+Bar.Parent = Tuner
+Instance.new("UICorner", Bar).CornerRadius = UDim.new(0, 5)
+local Knob = Instance.new("Frame")
+Knob.Size = UDim2.new(0, 14, 0, 20)
+Knob.AnchorPoint = Vector2.new(0.5, 0.5)
+Knob.Position = UDim2.new(0, 0, 0.5, 0)
+Knob.BackgroundColor3 = BgColor
+Knob.BorderSizePixel = 0
+Knob.Parent = Bar
+Instance.new("UICorner", Knob).CornerRadius = UDim.new(0, 4)
+local StepBtn = MakeBtn("Step " .. STEPS[StepIdx], 346, ROW_S, 78, 26)
+
+SliderRefresh = function()
+	local L = Lab[LabTarget]
+	local len = L.Length or 0
+	SliderLabel.Text = string.format("%s %.2f/%s", LAYER_NAMES[LabTarget], L.Time, len > 0 and string.format("%.2f", len) or "?")
+	local frac = len > 0 and math.clamp(L.Time / len, 0, 1) or 0
+	Knob.Position = UDim2.new(frac, 0, 0.5, 0)
+end
 UpdateTargets()
 
--- Hang luot ID
-local ROW1 = 146
-local PrevBtn = MakeBtn("<", 8, ROW1, 30, 26)
-local NameLabel = MakeLabel("Bam > de luot ID", 42, ROW1, 200, 26, Enum.TextXAlignment.Center)
-NameLabel.TextSize = 13
-NameLabel.TextScaled = false
-local NextBtn = MakeBtn(">", 246, ROW1, 30, 26)
-local StepBtn = MakeBtn("Step " .. STEPS[StepIdx], 282, ROW1, 70, 26)
-local LabPlayBtn = MakeBtn("Xem", 358, ROW1, 66, 26)
+do
+	local sliding = false
+	local function setFromX(x)
+		local L = Lab[LabTarget]
+		local len = L.Length or 0
+		if len <= 0 then
+			SetStatus("Lop " .. LAYER_NAMES[LabTarget] .. " chua nap (bam Xem / nhap ID truoc)")
+			return
+		end
+		local frac = math.clamp((x - Bar.AbsolutePosition.X) / Bar.AbsoluteSize.X, 0, 1)
+		L.Time = Round2(frac * math.max(len - 0.01, 0))
+		L.refresh()
+		RefreshLab()
+	end
+	Track(Bar.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			Snapshot()
+			sliding = true
+			setFromX(input.Position.X)
+		end
+	end))
+	Track(UserInputService.InputChanged:Connect(function(input)
+		if sliding and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			setFromX(input.Position.X)
+		end
+	end))
+	Track(UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			sliding = false
+		end
+	end))
+end
+
+Track(StepBtn.MouseButton1Click:Connect(function()
+	StepIdx = StepIdx % #STEPS + 1
+	StepBtn.Text = "Step " .. STEPS[StepIdx]
+end))
+
+-- ===== Luot ID / tim / yeu thich / ngau nhien / undo =====
+local ROW1 = 176
+local PrevBtn = MakeBtn("<", 8, ROW1, 26, 26)
+local NameLabel = MakeLabel("Bam > de luot ID", 36, ROW1, 150, 26, Enum.TextXAlignment.Center)
+NameLabel.TextSize = 12
+NameLabel.TextWrapped = true
+local NextBtn = MakeBtn(">", 188, ROW1, 26, 26)
+local SearchBox = MakeBox("Tim (* = fav)", "", 218, ROW1, 80, 26)
+local FavBtn = MakeBtn("Fav", 302, ROW1, 36, 26)
+local RndBtn = MakeBtn("Rnd", 342, ROW1, 38, 26)
+local UndoBtn = MakeBtn("Undo", 384, ROW1, 40, 26)
+
+local Favs = {}          -- danh sach ID yeu thich
+local BrowseList = nil   -- nil = tat ca Candidates, nguoc lai = danh sach chi so loc
+local BrowsePos = 0
+
+local function CandidateName(id)
+	for _, c in ipairs(Candidates) do
+		if c[2] == id then return c[1] end
+	end
+	return "ID " .. id
+end
+
+local function CurrentList()
+	if BrowseList then return BrowseList end
+	local all = {}
+	for i = 1, #Candidates do all[i] = i end
+	return all
+end
 
 local function ApplyBrowse()
+	local list = CurrentList()
+	if #list == 0 then
+		SetStatus("Khong co ket qua")
+		return
+	end
+	BrowsePos = math.clamp(BrowsePos, 1, #list)
+	BrowseIdx = list[BrowsePos]
 	local c = Candidates[BrowseIdx]
-	if not c then return end
+	Snapshot()
 	local L = Lab[LabTarget]
 	L.Id = c[2]
 	L.Auto = true
 	if L.Weight <= 0 then L.Weight = 1 end
 	L.refresh()
-	NameLabel.Text = string.format("%d/%d %s (%s)", BrowseIdx, #Candidates, c[1], c[2])
-	SetStatus("Dang xem " .. c[1] .. " o lop " .. LAYER_NAMES[LabTarget] .. ". Chinh frame / w / speed neu can")
+	NameLabel.Text = string.format("%d/%d %s", BrowsePos, #list, c[1])
+	SetStatus("Lop " .. LAYER_NAMES[LabTarget] .. ": " .. c[1] .. " (" .. c[2] .. "). Keo thanh truot de tim khung dep")
 	if LabActive() then ReloadLab() else StartLab() end
 end
 
 Track(NextBtn.MouseButton1Click:Connect(function()
-	BrowseIdx = BrowseIdx % #Candidates + 1
+	local n = #CurrentList()
+	if n == 0 then return end
+	BrowsePos = BrowsePos % n + 1
 	ApplyBrowse()
 end))
 Track(PrevBtn.MouseButton1Click:Connect(function()
-	BrowseIdx = (BrowseIdx - 2) % #Candidates + 1
+	local n = #CurrentList()
+	if n == 0 then return end
+	BrowsePos = (BrowsePos - 2) % n + 1
 	ApplyBrowse()
 end))
-Track(StepBtn.MouseButton1Click:Connect(function()
-	StepIdx = StepIdx % #STEPS + 1
-	StepBtn.Text = "Step " .. STEPS[StepIdx]
+
+local function RunSearch()
+	local q = string.lower((SearchBox.Text:gsub("^%s+", ""):gsub("%s+$", "")))
+	if q == "" then
+		BrowseList = nil
+		SetStatus("Luot tat ca " .. #Candidates .. " ID")
+		return
+	end
+	local out = {}
+	for i, c in ipairs(Candidates) do
+		local hit
+		if q == "*" then
+			hit = Favs[c[2]] ~= nil
+		else
+			hit = string.find(string.lower(c[1]), q, 1, true) or c[2] == q
+		end
+		if hit then out[#out + 1] = i end
+	end
+	BrowseList = out
+	BrowsePos = 0
+	SetStatus(string.format("Tim '%s': %d ket qua. Bam > de xem", q, #out))
+end
+Track(SearchBox.FocusLost:Connect(RunSearch))
+
+Track(FavBtn.MouseButton1Click:Connect(function()
+	local L = Lab[LabTarget]
+	if L.Id == "" then return end
+	if Favs[L.Id] then
+		Favs[L.Id] = nil
+		SetStatus("Bo yeu thich " .. CandidateName(L.Id))
+	else
+		Favs[L.Id] = CandidateName(L.Id)
+		local known = false
+		for _, c in ipairs(Candidates) do
+			if c[2] == L.Id then known = true end
+		end
+		if not known then Candidates[#Candidates + 1] = {"Fav " .. L.Id, L.Id} end
+		SetStatus("Da them yeu thich: " .. CandidateName(L.Id) .. ". Go * vao o Tim de luot cac ID yeu thich")
+	end
+	if SaveAll then SaveAll() end
 end))
-Track(LabPlayBtn.MouseButton1Click:Connect(function()
-	if LabActive() then Stop() else StartLab() end
+
+Track(RndBtn.MouseButton1Click:Connect(function()
+	Snapshot()
+	local n = math.random(2, 3)
+	for i = 1, #Lab do
+		local L = Lab[i]
+		if i <= n then
+			local c = Candidates[math.random(1, #Candidates)]
+			L.Id = c[2]
+			L.Auto = "random"
+			L.Weight = Round2(0.4 + math.random() * 0.6)
+			L.Speed = 0
+		else
+			L.Id, L.Time, L.Weight, L.Speed = "", 0, 1, 0
+		end
+		L.refresh()
+	end
+	SetStatus("Tu the ngau nhien. Thich thi +Key / Save, khong thi Rnd tiep hoac Undo")
+	if LabActive() then ReloadLab() else StartLab() end
+end))
+
+-- Nap 1 tu the vao 4 lop cua Lab
+local function PutInLab(layers)
+	for i = 1, #Lab do
+		local L, S = Lab[i], layers[i]
+		if S then
+			L.Id, L.Time, L.Weight, L.Speed = S.Id, S.Time, S.Weight, S.Speed or 0
+		else
+			L.Id, L.Time, L.Weight, L.Speed = "", 0, 1, 0
+		end
+		L.Auto = false
+		L.refresh()
+	end
+	if #layers > #Lab then
+		SetStatus("Canh bao: tu the co " .. #layers .. " lop, Lab chi giu " .. #Lab .. " lop dau")
+	end
+end
+
+Track(UndoBtn.MouseButton1Click:Connect(function()
+	local s = table.remove(History)
+	if not s then
+		SetStatus("Het lich su de Undo")
+		return
+	end
+	local idsChanged = false
+	for i, L in ipairs(Lab) do
+		if s[i] and s[i].Id ~= L.Id then idsChanged = true end
+	end
+	for i, L in ipairs(Lab) do
+		local S = s[i]
+		L.Id, L.Time, L.Weight, L.Speed, L.Auto = S.Id, S.Time, S.Weight, S.Speed, false
+		L.refresh()
+	end
+	if idsChanged then ReloadLab() else RefreshLab() end
+	SetStatus("Da Undo (con " .. #History .. " buoc)")
 end))
 
 -- ===== Luu / nap file =====
@@ -1121,23 +1396,24 @@ local function CanFile()
 	return type(writefile) == "function" and type(readfile) == "function"
 end
 
-local function SaveAll()
+SaveAll = function()
 	if not CanFile() then return false end
-	local out = {Emotes = {}, RagdollPose = RAGDOLL.Pose}
+	local out = {Emotes = {}, RagdollPose = RAGDOLL.Pose, Favs = Favs}
 	for _, c in ipairs(Custom) do out.Emotes[#out.Emotes + 1] = c.data end
 	local ok = pcall(function() writefile(SAVE_FILE, HttpService:JSONEncode(out)) end)
 	return ok
 end
 
 local function FindCustom(name)
+	name = string.lower((name:gsub("^%s+", ""):gsub("%s+$", "")))
 	for i, c in ipairs(Custom) do
-		if string.lower(c.data.Name) == string.lower(name) then return i, c end
+		if string.lower(c.data.Name) == name then return i, c end
 	end
 	return nil
 end
 
 local function AddCustom(data)
-	local i, c = FindCustom(data.Name)
+	local _, c = FindCustom(data.Name)
 	if c then
 		c.data = data
 		ButtonData[c.button] = data
@@ -1195,10 +1471,20 @@ local function LoadAll()
 	end
 	local rp = SanitizeLayers(data.RagdollPose)
 	if #rp > 0 then RAGDOLL.Pose = rp end
+	if type(data.Favs) == "table" then
+		for id, name in pairs(data.Favs) do
+			Favs[tostring(id)] = tostring(name)
+			local known = false
+			for _, c in ipairs(Candidates) do
+				if c[2] == tostring(id) then known = true end
+			end
+			if not known then Candidates[#Candidates + 1] = {tostring(name), tostring(id)} end
+		end
+	end
 	return n
 end
 
--- ===== Xuat code Lua =====
+-- ===== Xuat code =====
 local function LayersToLua(list, indent)
 	local s = "{\n"
 	for _, L in ipairs(list) do
@@ -1220,7 +1506,31 @@ local function DataToLua(d)
 	return string.format('{Name = "%s", Layers = %s},', d.Name, LayersToLua(d.Layers, "\t"))
 end
 
--- Lay emote dang soan tu Lab (co keyframe -> Keys, khong -> 1 tu the)
+-- Dinh dang bang EM.Groups cua v5 (phim 6). Lop chay lap -> Loop = true
+local function LayersToV5(list, indent)
+	local s = "{\n"
+	for _, L in ipairs(list) do
+		if (L.Speed or 0) > 0 then
+			s = s .. string.format('%s{ Id = "%s", Loop = true, Speed = %.2f, Weight = %.2f },\n', indent, L.Id, L.Speed, L.Weight)
+		else
+			s = s .. string.format('%s{ Id = "%s", Time = %.2f, Weight = %.2f },\n', indent, L.Id, L.Time, L.Weight)
+		end
+	end
+	return s .. string.sub(indent, 2) .. "}"
+end
+
+local function DataToV5(d)
+	if d.Keys then
+		local s = string.format('{ Name = "%s", Type = "Keys", Loop = %s, Keys = {\n', d.Name, tostring(d.Loop ~= false))
+		for _, k in ipairs(d.Keys) do
+			s = s .. string.format("    { Hold = %.2f, Fade = %.2f, Layers = %s },\n",
+				k.Hold, k.Fade, LayersToLua(k.Layers, "        "))
+		end
+		return s .. "} },"
+	end
+	return string.format('{ Name = "%s", Layers = %s },', d.Name, LayersToV5(d.Layers, "    "))
+end
+
 local function BuildFromLab(name)
 	if #Keys > 0 then
 		local keys = {}
@@ -1232,99 +1542,138 @@ local function BuildFromLab(name)
 	return {Name = name, Layers = CopyLayers(Lab)}
 end
 
--- Nap 1 tu the vao 4 lop cua Lab
-local function PutInLab(layers)
-	for i = 1, #Lab do
-		local L, S = Lab[i], layers[i]
-		if S then
-			L.Id, L.Time, L.Weight, L.Speed = S.Id, S.Time, S.Weight, S.Speed or 0
-		else
-			L.Id, L.Time, L.Weight, L.Speed = "", 0, 1, 0
-		end
-		L.Auto = false
-		L.refresh()
+local function Clip(code)
+	local clip = setclipboard or toclipboard
+	if type(clip) == "function" then
+		pcall(clip, code)
+		return true
 	end
-	if #layers > #Lab then
-		SetStatus("Canh bao: tu the co " .. #layers .. " lop, Lab chi hien " .. #Lab .. " lop dau")
-	end
+	return false
 end
 
--- Hang luu / nap
-local ROW2 = 178
-local NameBox = MakeBox("Ten emote moi", "", 8, ROW2, 110, 26)
-local SaveBtn = MakeBtn("Save", 122, ROW2, 50, 26)
-local LoadBtn = MakeBtn("Load", 176, ROW2, 50, 26)
-local DelBtn = MakeBtn("Del", 230, ROW2, 44, 26)
-local RagBtn = MakeBtn(">Rag", 278, ROW2, 60, 26)
-local ExportBtn = MakeBtn("Export", 342, ROW2, 82, 26)
+-- ===== Hang luu / nap =====
+local ROW2 = 208
+local NameBox = MakeBox("Ten emote moi", "", 8, ROW2, 100, 26)
+local SaveBtn = MakeBtn("Save", 112, ROW2, 46, 26)
+local LoadBtn = MakeBtn("Load", 162, ROW2, 46, 26)
+local DelBtn = MakeBtn("Del", 212, ROW2, 40, 26)
+local RagBtn = MakeBtn(">Rag", 256, ROW2, 48, 26)
+local ExportBtn = MakeBtn("Exp", 308, ROW2, 54, 26)
+local ExportV5Btn = MakeBtn("Exp5", 366, ROW2, 58, 26)
 
--- Hang keyframe
-local ROW3 = 210
-local KeyCount = MakeLabel("Keys: 0", 8, ROW3, 56, 26)
-local AddKeyBtn = MakeBtn("+Key", 64, ROW3, 46, 26)
-local UndoKeyBtn = MakeBtn("-Key", 114, ROW3, 46, 26)
-MakeLabel("hold", 166, ROW3, 30, 26)
-local hm = MakeBtn("-", 196, ROW3, 22, 26)
-local hv = MakeLabel(string.format("%.2f", KeyHold), 220, ROW3, 36, 26, Enum.TextXAlignment.Center)
-local hp = MakeBtn("+", 258, ROW3, 22, 26)
-MakeLabel("fade", 288, ROW3, 30, 26)
-local fdm = MakeBtn("-", 318, ROW3, 22, 26)
-local fdv = MakeLabel(string.format("%.2f", KeyFade), 342, ROW3, 36, 26, Enum.TextXAlignment.Center)
-local fdp = MakeBtn("+", 380, ROW3, 22, 26)
+-- ===== Keyframe =====
+local ROW3 = 240
+local KeyLabel = MakeLabel("Key 0/0", 8, ROW3, 62, 26)
+local KPrev = MakeBtn("<K", 72, ROW3, 30, 26)
+local KNext = MakeBtn("K>", 104, ROW3, 30, 26)
+local AddKeyBtn = MakeBtn("+Key", 138, ROW3, 44, 26)
+local SetKeyBtn = MakeBtn("Set", 186, ROW3, 40, 26)
+local DelKeyBtn = MakeBtn("-Key", 230, ROW3, 44, 26)
+local DupKeyBtn = MakeBtn("Dup", 278, ROW3, 40, 26)
+local ClearKeysBtn = MakeBtn("Clr", 322, ROW3, 36, 26)
+local LoopBtn = MakeBtn("Loop", 362, ROW3, 62, 26)
 
-local ROW4 = 242
-local PlayKeysBtn = MakeBtn("Play Keys", 8, ROW4, 90, 26)
-local LoopBtn = MakeBtn("Loop: On", 102, ROW4, 80, 26)
-local ClearKeysBtn = MakeBtn("Xoa Keys", 186, ROW4, 80, 26)
-local KeysToLabBtn = MakeBtn("Key 1 > Lab", 270, ROW4, 90, 26)
+local ROW4 = 272
+MakeLabel("hold", 8, ROW4, 30, 26)
+local hm = MakeBtn("-", 38, ROW4, 22, 26)
+local hv = MakeLabel("", 62, ROW4, 34, 26, Enum.TextXAlignment.Center)
+local hp = MakeBtn("+", 98, ROW4, 22, 26)
+MakeLabel("fade", 128, ROW4, 30, 26)
+local fdm = MakeBtn("-", 158, ROW4, 22, 26)
+local fdv = MakeLabel("", 182, ROW4, 34, 26, Enum.TextXAlignment.Center)
+local fdp = MakeBtn("+", 218, ROW4, 22, 26)
+local PlayKeysBtn = MakeBtn("Play", 248, ROW4, 56, 26)
+local LabPlayBtn = MakeBtn("Xem", 308, ROW4, 50, 26)
+local HelpBtn = MakeBtn("?", 362, ROW4, 62, 26)
 
-local function UpdateKeyCount()
-	KeyCount.Text = "Keys: " .. #Keys
+local KeySel = 0
+local function UpdateKeyUI()
+	KeySel = math.clamp(KeySel, 0, #Keys)
+	KeyLabel.Text = string.format("Key %d/%d", KeySel, #Keys)
+	hv.Text = string.format("%.2f", KeyHold)
+	fdv.Text = string.format("%.2f", KeyFade)
+	LoopBtn.Text = KeyLoop and "Loop: On" or "Loop: Off"
+end
+UpdateKeyUI()
+
+local function SnapKey()
+	return {Layers = CopyLayers(Lab), Hold = KeyHold, Fade = KeyFade}
 end
 
-Track(hm.MouseButton1Click:Connect(function()
-	KeyHold = math.clamp(Round2(KeyHold - 0.1), 0, 10); hv.Text = string.format("%.2f", KeyHold)
-end))
-Track(hp.MouseButton1Click:Connect(function()
-	KeyHold = math.clamp(Round2(KeyHold + 0.1), 0, 10); hv.Text = string.format("%.2f", KeyHold)
-end))
-Track(fdm.MouseButton1Click:Connect(function()
-	KeyFade = math.clamp(Round2(KeyFade - 0.05), 0, 3); fdv.Text = string.format("%.2f", KeyFade)
-end))
-Track(fdp.MouseButton1Click:Connect(function()
-	KeyFade = math.clamp(Round2(KeyFade + 0.05), 0, 3); fdv.Text = string.format("%.2f", KeyFade)
-end))
+local function SelectKey(i)
+	if #Keys == 0 then return end
+	KeySel = (i - 1) % #Keys + 1
+	local k = Keys[KeySel]
+	KeyHold, KeyFade = k.Hold, k.Fade
+	Snapshot()
+	PutInLab(k.Layers)
+	UpdateKeyUI()
+	if LabActive() then ReloadLab() else StartLab() end
+	SetStatus(string.format("Dang sua khung %d. Chinh xong bam Set de ghi lai", KeySel))
+end
+
+local function holdStep(d)
+	KeyHold = math.clamp(Round2(KeyHold + d), 0, 10)
+	if Keys[KeySel] then Keys[KeySel].Hold = KeyHold end
+	UpdateKeyUI()
+end
+local function fadeStep(d)
+	KeyFade = math.clamp(Round2(KeyFade + d), 0, 3)
+	if Keys[KeySel] then Keys[KeySel].Fade = KeyFade end
+	UpdateKeyUI()
+end
+Track(hm.MouseButton1Click:Connect(function() holdStep(-0.1) end))
+Track(hp.MouseButton1Click:Connect(function() holdStep(0.1) end))
+Track(fdm.MouseButton1Click:Connect(function() fadeStep(-0.05) end))
+Track(fdp.MouseButton1Click:Connect(function() fadeStep(0.05) end))
+
+Track(KPrev.MouseButton1Click:Connect(function() SelectKey(KeySel - 1) end))
+Track(KNext.MouseButton1Click:Connect(function() SelectKey(KeySel + 1) end))
 
 Track(AddKeyBtn.MouseButton1Click:Connect(function()
-	local layers = CopyLayers(Lab)
-	if #layers == 0 then
+	local k = SnapKey()
+	if #k.Layers == 0 then
 		SetStatus("Lab dang trong, chua chup duoc khung")
 		return
 	end
-	Keys[#Keys + 1] = {Layers = layers, Hold = KeyHold, Fade = KeyFade}
-	UpdateKeyCount()
-	SetStatus(string.format("Da chup khung %d (hold %.2f, fade %.2f). Doi tu the roi +Key tiep", #Keys, KeyHold, KeyFade))
+	table.insert(Keys, KeySel + 1, k)
+	KeySel = KeySel + 1
+	UpdateKeyUI()
+	SetStatus(string.format("Da them khung %d (hold %.2f, fade %.2f). Doi tu the roi +Key tiep", KeySel, KeyHold, KeyFade))
 end))
-Track(UndoKeyBtn.MouseButton1Click:Connect(function()
-	if #Keys > 0 then table.remove(Keys) end
-	UpdateKeyCount()
+Track(SetKeyBtn.MouseButton1Click:Connect(function()
+	if not Keys[KeySel] then
+		SetStatus("Chua chon khung nao (dung <K K>)")
+		return
+	end
+	Keys[KeySel] = SnapKey()
+	SetStatus("Da ghi de khung " .. KeySel)
+end))
+Track(DelKeyBtn.MouseButton1Click:Connect(function()
+	if Keys[KeySel] then
+		table.remove(Keys, KeySel)
+		KeySel = KeySel - 1
+		if KeySel == 0 and #Keys > 0 then KeySel = 1 end
+	end
+	UpdateKeyUI()
 	SetStatus("Con " .. #Keys .. " khung")
 end))
+Track(DupKeyBtn.MouseButton1Click:Connect(function()
+	local k = Keys[KeySel]
+	if not k then return end
+	table.insert(Keys, KeySel + 1, {Layers = CopyLayers(k.Layers), Hold = k.Hold, Fade = k.Fade})
+	KeySel = KeySel + 1
+	UpdateKeyUI()
+	SetStatus("Da nhan ban thanh khung " .. KeySel)
+end))
 Track(ClearKeysBtn.MouseButton1Click:Connect(function()
-	Keys = {}
-	UpdateKeyCount()
+	Keys, KeySel = {}, 0
+	UpdateKeyUI()
 	SetStatus("Da xoa het khung. Save luc nay se luu 1 tu the tinh")
 end))
 Track(LoopBtn.MouseButton1Click:Connect(function()
 	KeyLoop = not KeyLoop
-	LoopBtn.Text = KeyLoop and "Loop: On" or "Loop: Off"
-end))
-Track(KeysToLabBtn.MouseButton1Click:Connect(function()
-	if Keys[1] then
-		PutInLab(Keys[1].Layers)
-		ReloadLab()
-		SetStatus("Da dua khung 1 vao Lab")
-	end
+	UpdateKeyUI()
 end))
 Track(PlayKeysBtn.MouseButton1Click:Connect(function()
 	if #Keys == 0 then
@@ -1334,8 +1683,21 @@ Track(PlayKeysBtn.MouseButton1Click:Connect(function()
 	if not LabButton then return end
 	local d = BuildFromLab("Preview")
 	if CurrentButton == LabButton then Stop() end
+	LabMode = "keys"
 	task.spawn(function() PlayEmote(d, LabButton) end)
-	SetStatus("Dang chay " .. #Keys .. " khung. Bam nut Pose Lab hoac Xem de dung")
+	SetStatus("Dang chay " .. #Keys .. " khung. Bam Xem de quay lai chinh tu the")
+end))
+Track(LabPlayBtn.MouseButton1Click:Connect(function()
+	if CurrentButton == LabButton and LabMode == "lab" then
+		Stop()
+	else
+		if CurrentButton == LabButton then Stop() end
+		StartLab()
+	end
+end))
+Track(HelpBtn.MouseButton1Click:Connect(function()
+	SetStatus("1) Tim/< >/Rnd chon dong tac  2) keo thanh truot + w/speed  3) +Key nhieu khung, Play xem"
+		.. "  4) dat ten, Save  5) Exp5 = code cho phim 6 v5, >Rag = tu the Ragdoll")
 end))
 
 Track(SaveBtn.MouseButton1Click:Connect(function()
@@ -1351,14 +1713,14 @@ Track(SaveBtn.MouseButton1Click:Connect(function()
 		end
 	end
 	local d = BuildFromLab(name)
-	if (d.Layers and #d.Layers == 0) then
+	if d.Layers and #d.Layers == 0 then
 		SetStatus("Lab dang trong, khong co gi de luu")
 		return
 	end
 	AddCustom(d)
 	local saved = SaveAll()
 	SetStatus("Da tao emote '" .. name .. "'" .. (d.Keys and (" (" .. #d.Keys .. " khung)") or " (tu the tinh)")
-		.. (saved and ", da luu file" or ", executor khong co writefile -> chi ton tai den khi tat"))
+		.. (saved and ", da luu file (v5 cung doc duoc)" or ", executor khong co writefile -> mat khi tat menu"))
 end))
 
 Track(LoadBtn.MouseButton1Click:Connect(function()
@@ -1367,21 +1729,23 @@ Track(LoadBtn.MouseButton1Click:Connect(function()
 		SetStatus("Khong tim thay emote tu tao ten '" .. NameBox.Text .. "'")
 		return
 	end
+	Snapshot()
+	Keys = {}
 	if c.data.Keys then
-		Keys = {}
 		for _, k in ipairs(c.data.Keys) do
 			Keys[#Keys + 1] = {Layers = CopyLayers(k.Layers), Hold = k.Hold, Fade = k.Fade}
 		end
 		KeyLoop = c.data.Loop ~= false
-		LoopBtn.Text = KeyLoop and "Loop: On" or "Loop: Off"
+		KeySel = #Keys > 0 and 1 or 0
+		if Keys[1] then KeyHold, KeyFade = Keys[1].Hold, Keys[1].Fade end
 		PutInLab(Keys[1] and Keys[1].Layers or {})
 	else
-		Keys = {}
+		KeySel = 0
 		PutInLab(c.data.Layers)
 	end
-	UpdateKeyCount()
+	UpdateKeyUI()
 	if LabActive() then ReloadLab() else StartLab() end
-	SetStatus("Da nap '" .. c.data.Name .. "' vao Lab (" .. #Keys .. " khung). Sua xong bam Save cung ten de ghi de")
+	SetStatus("Da nap '" .. c.data.Name .. "' (" .. #Keys .. " khung). Sua xong Save cung ten de ghi de")
 end))
 
 Track(DelBtn.MouseButton1Click:Connect(function()
@@ -1418,17 +1782,18 @@ Track(ExportBtn.MouseButton1Click:Connect(function()
 	local code = DataToLua(BuildFromLab(name))
 	code = code .. "\n-- Ragdoll Pose:\nRAGDOLL.Pose = " .. LayersToLua(RAGDOLL.Pose, "\t")
 	print("[Pose Lab Export]\n" .. code)
-	local clip = setclipboard or toclipboard
-	if type(clip) == "function" then
-		pcall(clip, code)
-		SetStatus("Da in ra F9 va copy vao clipboard. Dan vao bang Emotes de thanh emote co dinh")
-	else
-		SetStatus("Da in ra F9 (executor khong co setclipboard)")
-	end
+	SetStatus(Clip(code) and "Da in F9 + copy. Dan vao bang Emotes cua menu nay" or "Da in ra F9")
 end))
 
-StatusLabel = MakeLabel("Pose Lab: bam > de luot ID, chinh frame/w/speed, +Key de lam emote chuyen dong, Save de tao nut moi",
-	8, 274, 416, 44)
+Track(ExportV5Btn.MouseButton1Click:Connect(function()
+	local name = NameBox.Text ~= "" and NameBox.Text or "My Emote"
+	local code = "-- Dan vao 1 nhom trong EM.Groups cua v5 (toi da 5 emote/nhom):\n" .. DataToV5(BuildFromLab(name))
+	print("[Pose Lab Export v5]\n" .. code)
+	SetStatus(Clip(code) and "Da in F9 + copy code dang v5 (phim 6)" or "Da in code v5 ra F9")
+end))
+
+StatusLabel = MakeLabel("Pose Lab: go ten vao o Tim hoac bam > de luot ID, keo thanh truot, +Key, Save. Bam ? de xem huong dan",
+	8, 304, 416, 44)
 StatusLabel.TextSize = 13
 StatusLabel.TextWrapped = true
 StatusLabel.TextYAlignment = Enum.TextYAlignment.Top
