@@ -1398,7 +1398,8 @@ end
 
 SaveAll = function()
 	if not CanFile() then return false end
-	local out = {Emotes = {}, RagdollPose = RAGDOLL.Pose, Favs = Favs}
+	local out = {Emotes = {}, RagdollPose = RAGDOLL.Pose, Favs = Favs,
+		Session = {Lab = CopyLayers(Lab), Keys = Keys, Hold = KeyHold, Fade = KeyFade, Loop = KeyLoop}}
 	for _, c in ipairs(Custom) do out.Emotes[#out.Emotes + 1] = c.data end
 	local ok = pcall(function() writefile(SAVE_FILE, HttpService:JSONEncode(out)) end)
 	return ok
@@ -1441,6 +1442,7 @@ local function SanitizeLayers(list)
 	return out
 end
 
+local PendingSession = nil -- phien lam viec lan truoc (khoi phuc sau khi UI dung xong)
 local function LoadAll()
 	if not CanFile() then return 0 end
 	local okExist, exists = pcall(function() return isfile == nil or isfile(SAVE_FILE) end)
@@ -1471,6 +1473,7 @@ local function LoadAll()
 	end
 	local rp = SanitizeLayers(data.RagdollPose)
 	if #rp > 0 then RAGDOLL.Pose = rp end
+	if type(data.Session) == "table" then PendingSession = data.Session end
 	if type(data.Favs) == "table" then
 		for id, name in pairs(data.Favs) do
 			Favs[tostring(id)] = tostring(name)
@@ -1584,7 +1587,8 @@ local fdv = MakeLabel("", 182, ROW4, 34, 26, Enum.TextXAlignment.Center)
 local fdp = MakeBtn("+", 218, ROW4, 22, 26)
 local PlayKeysBtn = MakeBtn("Play", 248, ROW4, 56, 26)
 local LabPlayBtn = MakeBtn("Xem", 308, ROW4, 50, 26)
-local HelpBtn = MakeBtn("?", 362, ROW4, 62, 26)
+local ScanBtn = MakeBtn("Scan", 362, ROW4, 34, 26)
+local HelpBtn = MakeBtn("?", 400, ROW4, 24, 26)
 
 local KeySel = 0
 local function UpdateKeyUI()
@@ -1639,6 +1643,7 @@ Track(AddKeyBtn.MouseButton1Click:Connect(function()
 	table.insert(Keys, KeySel + 1, k)
 	KeySel = KeySel + 1
 	UpdateKeyUI()
+	if SaveAll then pcall(SaveAll) end
 	SetStatus(string.format("Da them khung %d (hold %.2f, fade %.2f). Doi tu the roi +Key tiep", KeySel, KeyHold, KeyFade))
 end))
 Track(SetKeyBtn.MouseButton1Click:Connect(function()
@@ -1695,6 +1700,52 @@ Track(LabPlayBtn.MouseButton1Click:Connect(function()
 		StartLab()
 	end
 end))
+-- Scan: tu luot qua cac khung cua lop dich (moi 0.5s), bam lai de dung o khung dang xem
+local ScanOn = false
+Track(ScanBtn.MouseButton1Click:Connect(function()
+	if ScanOn then
+		ScanOn = false
+		ScanBtn.BackgroundColor3 = ButtonColor
+		SetStatus(string.format("Dung Scan o khung %.2f (lop %s)", Lab[LabTarget].Time, LAYER_NAMES[LabTarget]))
+		return
+	end
+	local L = Lab[LabTarget]
+	if L.Id == "" then
+		SetStatus("Lop " .. LAYER_NAMES[LabTarget] .. " chua co ID")
+		return
+	end
+	ScanOn = true
+	ScanBtn.BackgroundColor3 = SelectedColor
+	task.spawn(function()
+		if not LabActive() then
+			StartLab()
+			local w0 = os.clock()
+			while not (LabActive() and L.Length) and os.clock() - w0 < 2 do task.wait(0.05) end
+		end
+		local len = L.Length or 0
+		if len <= 0 then
+			ScanOn = false
+			ScanBtn.BackgroundColor3 = ButtonColor
+			SetStatus("Khong nap duoc animation de Scan")
+			return
+		end
+		Snapshot()
+		local step = math.max(len / 16, 0.03)
+		local t = 0
+		while ScanOn and LabActive() and Lab[LabTarget] == L do
+			L.Time = Round2(t)
+			L.refresh()
+			RefreshLab()
+			SetStatus(string.format("Scan lop %s: %.2f / %.2f  (bam Scan lan nua de chot khung nay)", LAYER_NAMES[LabTarget], L.Time, len))
+			task.wait(0.5)
+			t = t + step
+			if t > len - 0.01 then t = 0 end
+		end
+		ScanOn = false
+		ScanBtn.BackgroundColor3 = ButtonColor
+	end)
+end))
+
 Track(HelpBtn.MouseButton1Click:Connect(function()
 	SetStatus("1) Tim/< >/Rnd chon dong tac  2) keo thanh truot + w/speed  3) +Key nhieu khung, Play xem"
 		.. "  4) dat ten, Save  5) Exp5 = code cho phim 6 v5, >Rag = tu the Ragdoll")
@@ -1799,6 +1850,32 @@ StatusLabel.TextWrapped = true
 StatusLabel.TextYAlignment = Enum.TextYAlignment.Top
 
 local loadedCount = LoadAll()
+-- Khoi phuc phien lam viec dang do (Lab + keyframe) tu lan truoc
+if PendingSession then
+	local ses = PendingSession
+	local lab = SanitizeLayers(ses.Lab)
+	if #lab > 0 then PutInLab(lab) end
+	if type(ses.Keys) == "table" then
+		for _, k in ipairs(ses.Keys) do
+			if type(k) == "table" then
+				Keys[#Keys + 1] = {Layers = SanitizeLayers(k.Layers), Hold = tonumber(k.Hold) or KeyHold, Fade = tonumber(k.Fade) or KeyFade}
+			end
+		end
+	end
+	KeyHold = tonumber(ses.Hold) or KeyHold
+	KeyFade = tonumber(ses.Fade) or KeyFade
+	if ses.Loop ~= nil then KeyLoop = ses.Loop ~= false end
+	KeySel = #Keys > 0 and 1 or 0
+	UpdateKeyUI()
+	SetStatus("Da khoi phuc phien truoc: " .. #lab .. " lop, " .. #Keys .. " khung. Bam Xem de tiep tuc")
+end
+-- Tu luu phien moi 20 giay (tat game / X bat ngo cung khong mat)
+task.spawn(function()
+	while ScreenGui.Parent do
+		task.wait(20)
+		if ScreenGui.Parent and SaveAll then pcall(SaveAll) end
+	end
+end)
 
 -- ================= XU LY RESPAWN =================
 Track(Player.CharacterAdded:Connect(function()
@@ -1818,6 +1895,7 @@ end))
 
 -- ================= TAT HOAN TOAN (nut X) =================
 local function UnloadMenu()
+	if SaveAll then pcall(SaveAll) end
 	Stop()
 	for _, conn in ipairs(Connections) do
 		pcall(function() conn:Disconnect() end)

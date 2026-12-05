@@ -1,0 +1,191 @@
+=====================================================================
+   HUONG DAN TAN DUNG TRIET DE AI (Claude va moi loai AI ve sau)
+=====================================================================
+Viet cho nguoi khong chuyen ky thuat, muon lam duoc nhieu viec nhat
+voi it luot dung (han muc) nhat. Ap dung cho Claude, ChatGPT, Gemini...
+va ca cac AI doi moi trong tuong lai: nguyen tac khong doi.
+
+---------------------------------------------------------------------
+PHAN 0. TU DUY GOC (doc ky phan nay, 80% hieu qua nam o day)
+---------------------------------------------------------------------
+1. AI KHONG doc duoc suy nghi cua ban. No chi biet nhung gi ban viet
+   + file ban gui. Thieu thong tin -> AI se TU DOAN -> sai.
+2. Coi AI nhu mot nhan vien gioi nhung MOI VAO LAM: thong minh, lam
+   nhanh, nhung khong biet game cua ban, khong thay man hinh ban, khong
+   biet ban da thu gi. Hay giao viec nhu giao cho nguoi moi.
+3. AI co the SAI ma van noi rat tu tin. Luon kiem tra ket qua (chay thu,
+   doi chieu). Hoi lai: "Phan nao ban chua chac chan / chua kiem tra?"
+4. Cang cu the -> cang dung. "Lam emote dep" (mo ho) thua xa
+   "Lam emote nam nga ngua, 2 tay dang ra, dau ngoeo trai, giu 3 giay".
+5. Mot lan nhan day du > muoi lan nhan nho giot. (Tiet kiem han muc.)
+
+---------------------------------------------------------------------
+PHAN 1. CONG THUC VIET YEU CAU (PROMPT) CHUAN - "BOI CANH + MUC TIEU +
+        RANG BUOC + DAU RA"
+---------------------------------------------------------------------
+  [BOI CANH]  Toi la ai, dang lam gi, dung cong cu gi.
+  [MUC TIEU]  Toi muon ket qua cuoi cung la gi (mo ta nhu da xong).
+  [HIEN TRANG] Da co gi, da thu gi, loi gi (dan nguyen van loi).
+  [RANG BUOC] Khong duoc lam gi, phai giu gi, gioi han gi.
+  [DAU RA]    Muon nhan lai dang gi: file, code day du, chi doan sua,
+              bang so sanh, danh sach buoc...
+  [TIEU CHI]  The nao la "xong / dung".
+
+VI DU XAU:
+  "sua script emote bi loi"
+VI DU TOT:
+  "Toi dung script Lua Roblox (R6, chay bang executor) dinh kem.
+   Muc tieu: emote Ragdoll nam yen sau khi nga.
+   Hien trang: nga xong nhan vat bi truot lien tuc ve phia truoc.
+   F9 bao: (dan nguyen van dong loi).
+   Rang buoc: nguoi choi khac phai thay; khong doi ten cac ham co san.
+   Dau ra: chi gui doan code can thay + noi ro dan vao dong nao.
+   Xong khi: nga xuong nam yen trong 3 giay, khong truot."
+
+---------------------------------------------------------------------
+PHAN 2. TIET KIEM HAN MUC (QUAN TRONG KHI SAP HET LUOT)
+---------------------------------------------------------------------
+- Gom NHIEU yeu cau vao 1 tin nhan, danh so 1, 2, 3.
+- Noi ro "chi gui phan thay doi" thay vi bat AI viet lai ca file dai.
+- Moi viec lon -> mo CUOC TRO CHUYEN MOI. Cuoc tro chuyen cang dai,
+  moi tin nhan cang ton han muc (AI phai doc lai tat ca).
+- Truoc khi sang cuoc moi: bao AI "tom tat toan bo trang thai hien tai,
+  file nao o dau, viec nao con do" -> luu vao file .txt -> dan vao
+  cuoc moi.
+- File rat lon (vd v5 hon 30.000 dong): chi ra phan lien quan
+  ("phan R6 EMOTE ENGINE, tim tu khoa EM.Groups") de AI khong phai
+  doc het.
+- Viec don gian (dich, sua chinh ta, hoi nhanh) -> dung mo hinh nho /
+  ban mien phi. De danh mo hinh manh cho viec kho (code, logic).
+- Dung lap lai "lam lai di" ma khong noi sai o dau -> ton luot vo ich.
+  Hay noi: "Sai o cho X, toi muon Y".
+
+---------------------------------------------------------------------
+PHAN 3. CUNG CAP THONG TIN NHU THE NAO CHO "CHUAN"
+---------------------------------------------------------------------
+- Loi: chup/dan NGUYEN VAN (F9 console trong Roblox, dong do).
+  Dung ke lai bang loi cua minh.
+- Hanh vi sai: mo ta "Mong doi: ... / Thuc te: ...".
+- Hinh anh / video: AI hien dai xem duoc anh. Chup tu the dang bi sai
+  -> gui kem -> AI hieu nhanh hon 10 dong mo ta.
+- So lieu: "frame 0.32, weight 0.65" tot hon "khoang giua, hoi manh".
+  (Nut Print / Exp trong Pose Lab sinh dung loai so lieu nay.)
+- Noi moi truong: game gi, rig R6/R15, executor gi, PC/dien thoai.
+- Gui ket qua sau khi thu: "Da chay, buoc 1-2 dung, buoc 3 sai vi..."
+  -> vong lap "AI lam -> ban thu -> bao ket qua" la cach nhanh nhat.
+
+---------------------------------------------------------------------
+PHAN 4. CAC KY THUAT NANG CAO
+---------------------------------------------------------------------
+1. BAT AI HOI NGUOC: "Truoc khi lam, hoi toi toi da 5 cau de hieu
+   dung y". Rat hop khi ban chua ro minh muon gi.
+2. BAT AI LEN KE HOACH TRUOC: "Dua ke hoach tung buoc, CHUA viet code.
+   Toi duyet roi moi lam." -> tranh lam sai ca khoi lon.
+3. CHIA NHO: viec lon -> buoc nho kiem tra duoc. Xong buoc 1 chay thu
+   roi moi buoc 2.
+4. YEU CAU TU KIEM TRA: "Sau khi viet, tu ra soat loi logic, truong
+   hop bien (respawn, chet, mat mang), roi moi gui."
+5. VAI TRO: "Dong vai lap trinh vien Roblox 10 nam kinh nghiem,
+   phan bien y tuong cua toi" -> nhan duoc gop y that thay vi chieu.
+6. NHIEU PHUONG AN: "Dua 3 cach, so sanh uu/nhuoc, de xuat 1 cach."
+7. VI DU MAU: dua 1 vi du ban thich -> "lam them 5 cai theo dung kieu
+   nay". AI bat chuoc vi du rat gioi.
+8. HOI "TAI SAO": khi AI noi "khong lam duoc", hoi ly do + cach gan
+   nhat co the. (Vd: ragdoll that cua FTF do server lam -> AI giai thich
+   va dua ban mo phong ma nguoi khac van thay.)
+9. KIEM CHEO GIUA CAC AI: dua cau tra loi cua AI nay cho AI khac
+   "Tim loi trong doan nay". Hai AI khac nhau it khi sai cung cho.
+10. LUU "BO NHO": ghi file GHI_CHU.txt (so thich, quy uoc, ten file,
+   trang thai du an). Moi cuoc moi dan vao dau. Cong cu nhu Claude Code
+   co san bo nho / file CLAUDE.md - dung no.
+11. MAU PROMPT TAI SU DUNG: luu cac prompt hay vao 1 file, lan sau chi
+   doi vai cho.
+
+---------------------------------------------------------------------
+PHAN 5. CHON DUNG CONG CU AI CHO DUNG VIEC
+---------------------------------------------------------------------
+- Chat thuong (Claude.ai, ChatGPT...): hoi dap, viet, phan tich, giai
+  thich, viet code ngan.
+- AI lap trinh tu dong (Claude Code, cac "agent"): doc ca thu muc code,
+  sua nhieu file, chay lenh, day len GitHub. Hop cho du an lon nhu
+  script v5. Giao viec theo kieu "muc tieu + tieu chi xong".
+- Projects / khong gian du an: tai tai lieu len 1 lan, moi cuoc tro
+  chuyen trong du an deu biet -> khong phai gui lai file.
+- AI tao anh / video / giong noi: thumbnail, avatar, hieu ung, long tieng.
+- AI tim kiem web: thong tin moi, gia ca, tin tuc (AI thuong co ngay
+  cat du lieu, hoi viec moi thi bat no tra web).
+- AI doc tai lieu dai (PDF, sach, log): tom tat, tim y, tao cau hoi on.
+Quy tac: viec nao lap lai >= 3 lan -> nho AI viet script / mau / quy
+trinh tu dong cho viec do.
+
+---------------------------------------------------------------------
+PHAN 6. QUY TRINH MAU: TAO SCRIPT / EMOTE ROBLOX VOI AI
+---------------------------------------------------------------------
+B1. Mo ta muc tieu + gui script hien tai (hoac phan lien quan).
+B2. Bat AI dua ke hoach + noi ro gioi han ky thuat (cai gi nguoi khac
+    thay / khong thay, cai gi server moi lam duoc).
+B3. AI viet code -> ban chay thu ngay.
+B4. Bao ket qua bang so lieu + loi F9 + anh chup.
+B5. Lap B3-B4 den khi dung. Moi lan chi sua 1-2 diem.
+B6. Xong: bao AI "viet huong dan su dung + liet ke thong so chinh
+    duoc" -> luu lai.
+B7. Luu code len GitHub (AI lam giup duoc) -> co lich su, co
+    loadstring, khong so mat.
+
+Voi Pose Lab cua ban:
+  Tim/< >/Rnd/Scan chon dong tac -> keo thanh truot + w/speed -> +Key
+  nhieu khung -> Play -> Save -> v5: phim 6 -> RAGDOLL -> 5 Reload.
+  Muon AI chinh tiep: bam Exp, dan code vao chat + mo ta "muon dau
+  ngoeo hon, tay thap hon".
+
+---------------------------------------------------------------------
+PHAN 7. NHUNG DIEU KHONG NEN LAM
+---------------------------------------------------------------------
+- Khong dan mat khau, cookie Roblox (.ROBLOSECURITY), API key, so the
+  vao chat. Ai co cookie la chiem duoc tai khoan.
+- Khong chay script/lenh la (ke ca AI dua) ma khong hieu no lam gi:
+  hoi AI "giai thich tung dong lenh nay lam gi" truoc.
+- Khong tin 100% con so, ten ham, link AI dua -> kiem tra lai.
+- Khong de AI quyet thay viec quan trong (tien, suc khoe, phap ly):
+  dung AI de hieu van de, roi tu quyet / hoi nguoi co chuyen mon.
+- Luu y: script cheat/exploit co the bi game ban tai khoan; AI khong
+  bao ve ban khoi viec do.
+
+---------------------------------------------------------------------
+PHAN 8. AI TUONG LAI: CACH THICH NGHI
+---------------------------------------------------------------------
+- AI se ngay cang tu lam nhieu buoc (agent): ban chuyen tu "nguoi go
+  lenh" sang "nguoi giao viec + duyet ket qua". Ky nang quan trong
+  nhat: MO TA MUC TIEU RO RANG va KIEM TRA KET QUA.
+- Moi AI moi ra: thu no bang 3 bai test cua rieng ban (1 viec de,
+  1 viec kho, 1 viec ban biet dap an) -> biet ngay manh/yeu.
+- Giu thoi quen luu tai lieu, ghi chu, mau prompt o dang file .txt /
+  .md: AI nao cung doc duoc, chuyen AI khong mat cong.
+- Ket hop nhieu AI thanh day chuyen: AI A tim thong tin -> AI B viet
+  -> AI C kiem loi -> ban duyet.
+
+---------------------------------------------------------------------
+PHU LUC: MAU PROMPT COPY DUNG NGAY
+---------------------------------------------------------------------
+[SUA LOI]
+"Script Roblox dinh kem bi loi. Mong doi: ___. Thuc te: ___.
+ Loi F9: ___. Chi gui doan can sua + vi tri dan. Giai thich nguyen
+ nhan 1-2 cau."
+
+[THEM TINH NANG]
+"Them vao script dinh kem tinh nang ___. Giu nguyen cac tinh nang cu.
+ Truoc khi viet: dua ke hoach ngan + gioi han ky thuat. Sau khi viet:
+ tu ra soat loi (respawn, chet, bam lien tuc)."
+
+[KHONG BIET MINH MUON GI]
+"Toi muon ___ nhung chua ro cu the. Hoi toi 5 cau, roi de xuat
+ 3 huong, khuyen chon 1."
+
+[CHUYEN CUOC TRO CHUYEN]
+"Tom tat toan bo: muc tieu, cac file va vi tri, viec da xong, viec
+ con do, quyet dinh da chot. Viet de toi dan vao cuoc moi."
+
+[KIEM CHEO]
+"Day la cau tra loi cua mot AI khac: ___. Tim loi sai, cho thieu,
+ va cach lam tot hon."
+=====================================================================
