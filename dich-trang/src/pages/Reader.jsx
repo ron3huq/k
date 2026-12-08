@@ -188,7 +188,7 @@ export default function Reader() {
     if (b.type === 'img') {
       return (
         <figure key={b.id} data-block={b.id} className="my-10 -mx-4 md:-mx-10">
-          <motion.img layoutId={`img-${b.id}`} src={media(b.src)} alt="" loading="lazy" onClick={() => setLightbox(b)}
+          <img src={media(b.src)} alt="" loading="lazy" onClick={() => setLightbox(b)}
             className="mx-auto max-h-[78vh] cursor-zoom-in rounded-xl border border-line/60 shadow-[0_20px_50px_-20px_rgb(0_0_0/.45)]" />
         </figure>
       );
@@ -301,7 +301,7 @@ export default function Reader() {
         {sel && (
           <motion.div initial={{ opacity: 0, y: 6, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}
             className="fixed z-40 flex items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
-            style={{ left: Math.min(window.innerWidth - 380, Math.max(10, sel.x - 180)), top: sel.y > 120 ? sel.y - 56 : sel.bottom + 10 }} onMouseDown={(e) => e.preventDefault()}>
+            style={{ left: Math.min(window.innerWidth - 380, Math.max(10, sel.x - 180)), top: Math.min(window.innerHeight - 64, Math.max(80, sel.y > 120 ? sel.y - 56 : sel.bottom + 10)) }} onMouseDown={(e) => e.preventDefault()}>
             {COLORS.map((c) => <button key={c} onClick={() => addHighlight(c)} className="h-6 w-6 rounded-full border-2 border-surface transition hover:scale-110" style={{ background: SWATCH[c] }} title="Đánh dấu" />)}
             <span className="mx-1 h-5 w-px bg-line" />
             <button className="icon-btn h-8 w-8" title="Ghi chú" onClick={() => { setNoteFor({ ...sel, note: '' }); setSel(null); }}><MessageSquareText size={15} /></button>
@@ -317,7 +317,7 @@ export default function Reader() {
       <AnimatePresence>
         {lightbox && (
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}>
-            <motion.img layoutId={`img-${lightbox.id}`} src={media(lightbox.src)} className="max-h-full max-w-full cursor-zoom-out rounded-lg shadow-2xl" />
+            <motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} src={media(lightbox.src)} className="max-h-full max-w-full cursor-zoom-out rounded-lg shadow-2xl" />
           </motion.div>
         )}
       </AnimatePresence>

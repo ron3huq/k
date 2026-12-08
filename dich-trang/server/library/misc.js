@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { getDb, getSetting, setSetting, readProfiles, writeProfiles, openProfile, currentProfile } from '../db/index.js';
+import { getDb, getSetting, setSetting, readProfiles, writeProfiles, openProfile, currentProfile, profileDir } from '../db/index.js';
 import { getGlossary, getPronouns, replaceEverywhere } from '../translator/glossary.js';
 import { listProviders, providerConfig, testProvider } from '../translator/providers/index.js';
 import { listPresets } from '../translator/prompts.js';
@@ -110,7 +110,7 @@ misc.get('/settings', (req, res) => {
     pipeline: getSetting('pipeline', {}),
     ui: getSetting('ui', {}),
     reader: getSetting('reader', {}),
-    profile: currentProfile(),
+    profile: { id: currentProfile(), dir: profileDir(currentProfile()) },
   });
 });
 misc.put('/settings', (req, res) => {

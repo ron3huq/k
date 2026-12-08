@@ -37,7 +37,7 @@ export function Toasts() {
         {toasts.map((t) => {
           const I = icon[t.kind] || Info;
           return (
-            <motion.div key={t.id} layout initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 40 }}
+            <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 40 }}
               className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 text-sm shadow-soft backdrop-blur">
               <I size={18} className={t.kind === 'error' ? 'text-rose-500' : t.kind === 'success' ? 'text-emerald-600' : 'text-accent'} />
               <span className="leading-snug">{t.msg}</span>
@@ -108,7 +108,7 @@ export function Toggle({ checked, onChange, label, hint }) {
     <label className="flex cursor-pointer items-start justify-between gap-4 py-2">
       <span><span className="text-sm font-medium">{label}</span>{hint && <span className="mt-0.5 block text-xs text-muted">{hint}</span>}</span>
       <button type="button" onClick={() => onChange(!checked)} className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-ink/15'}`}>
-        <motion.span layout className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow" style={{ left: checked ? 22 : 2 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} />
+        <motion.span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow" initial={false} animate={{ left: checked ? 22 : 2 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} />
       </button>
     </label>
   );
@@ -128,7 +128,7 @@ export function Segmented({ options, value, onChange, className = '' }) {
     <div className={`inline-flex rounded-full border border-line bg-bg/60 p-0.5 ${className}`}>
       {options.map((o) => (
         <button key={o.value} onClick={() => onChange(o.value)} className={`relative rounded-full px-3 py-1 text-xs font-medium transition ${value === o.value ? 'text-bg' : 'text-muted hover:text-ink'}`}>
-          {value === o.value && <motion.span layoutId={`seg-${options.map((x) => x.value).join()}`} className="absolute inset-0 rounded-full bg-ink" transition={{ type: 'spring', stiffness: 500, damping: 35 }} />}
+          {value === o.value && <motion.span initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.18 }} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}

@@ -188,7 +188,7 @@ async function run(job) {
     const res = await translateJob(job);
     if (!getDb().prepare('SELECT 1 FROM jobs WHERE id=?').get(job.id)) return; // cancelled meanwhile
     db.prepare("UPDATE jobs SET status='done', last_error=NULL, updated_at=datetime('now') WHERE id=?").run(job.id);
-    if (job.kind === 'retranslate') emit('retranslated', { jobId: job.id, bookId: job.book_id, chapterId: job.chapter_id });
+    if (job.kind === 'retranslate') emit('retranslated', { jobId: job.id, bookId: job.book_id, chapterId: job.chapter_id, blockIds: JSON.parse(job.block_ids || '[]') });
     log(job.id, job.book_id, 'info', `Xong đoạn #${job.seq} (${res.translated} khối)`);
     // any success means the API works again → release jobs parked on quota
     if (db.prepare("UPDATE jobs SET status='pending', next_attempt_at=0 WHERE status='waiting_quota'").run().changes) {
