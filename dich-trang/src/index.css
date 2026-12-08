@@ -1,0 +1,49 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: 243 235 221; --surface: 251 247 239; --ink: 44 36 29; --muted: 139 124 106; --accent: 154 99 52; --line: 226 213 192;
+  --font-display: "Be Vietnam Pro"; --font-body: "Literata";
+}
+html, body, #root { height: 100%; }
+body { @apply bg-bg text-ink font-ui antialiased; font-feature-settings: "kern", "liga"; }
+::selection { background: rgb(var(--accent) / .25); }
+* { scrollbar-width: thin; scrollbar-color: rgb(var(--muted) / .35) transparent; }
+*::-webkit-scrollbar { width: 9px; height: 9px; }
+*::-webkit-scrollbar-thumb { background: rgb(var(--muted) / .3); border-radius: 9px; border: 2px solid transparent; background-clip: padding-box; }
+
+@layer components {
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition active:scale-[.97] disabled:opacity-40 disabled:pointer-events-none; }
+  .btn-primary { @apply btn bg-ink text-bg hover:bg-ink/90 shadow-sm; }
+  .btn-accent { @apply btn bg-accent text-white hover:brightness-110 shadow-sm; }
+  .btn-ghost { @apply btn hover:bg-ink/5 text-ink; }
+  .btn-outline { @apply btn border border-line hover:border-ink/30 bg-surface/60; }
+  .icon-btn { @apply inline-flex h-9 w-9 items-center justify-center rounded-full text-ink/70 hover:bg-ink/5 hover:text-ink transition active:scale-95; }
+  .card { @apply rounded-2xl border border-line/80 bg-surface; }
+  .input { @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none transition focus:border-accent/60 focus:ring-4 focus:ring-accent/10 placeholder:text-muted/70; }
+  .label { @apply mb-1.5 block text-xs font-medium uppercase tracking-[.12em] text-muted; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-0.5 text-xs text-muted; }
+  .glass { @apply bg-surface/70 backdrop-blur-xl border border-line/60; }
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[.22em] text-accent; }
+}
+
+/* Reader typography */
+.prose-reader { font-family: var(--font-body), serif; hyphens: auto; -webkit-hyphens: auto; overflow-wrap: break-word; }
+.prose-reader p { margin: 0 0 var(--para-gap, .6em); }
+.prose-reader.indent p + p { text-indent: 1.6em; }
+.prose-reader.justify p { text-align: justify; }
+.prose-reader h2, .prose-reader h3 { font-family: var(--font-display), serif; }
+.prose-reader .orig { color: rgb(var(--muted)); font-size: .82em; line-height: 1.55; text-indent: 0 !important; border-left: 2px solid rgb(var(--line)); padding-left: .8em; margin-bottom: 1em; font-family: var(--font-body); }
+.prose-reader mark { color: inherit; border-radius: 3px; padding: 0 1px; cursor: pointer; }
+mark.hl-amber { background: rgb(251 191 36 / .35); } mark.hl-rose { background: rgb(244 114 182 / .3); }
+mark.hl-sky { background: rgb(56 189 248 / .3); } mark.hl-lime { background: rgb(163 230 53 / .32); } mark.hl-violet { background: rgb(167 139 250 / .32); }
+.dropcap::first-letter { float: left; font-family: var(--font-display); font-size: 3.4em; line-height: .9; padding: .06em .08em 0 0; color: rgb(var(--accent)); }
+
+.shimmer { background: linear-gradient(90deg, rgb(var(--ink) / .05) 25%, rgb(var(--ink) / .1) 37%, rgb(var(--ink) / .05) 63%); background-size: 400% 100%; animation: shimmer 1.4s ease infinite; }
+@keyframes shimmer { 0% { background-position: 100% 50%; } 100% { background-position: 0 50%; } }
+
+.paper-grain { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
+[contenteditable]:focus { outline: none; }
+[contenteditable][data-ph]:empty:before { content: attr(data-ph); color: rgb(var(--muted) / .6); }

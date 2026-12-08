@@ -17,7 +17,8 @@ const parseJ = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return 
 
 function bookSummary(b) {
   const db = getDb();
-  const prog = db.prepare('SELECT * FROM progress WHERE book_id=?').get(b.id);
+  const prog = db.prepare(`SELECT p.*, c.idx AS chapter_idx, COALESCE(c.title_vi, c.title) AS chapter_title FROM progress p
+    LEFT JOIN chapters c ON c.id=p.chapter_id WHERE p.book_id=?`).get(b.id);
   const chapters = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(word_count),0) w FROM chapters WHERE book_id=?').get(b.id);
   return {
     ...b,
