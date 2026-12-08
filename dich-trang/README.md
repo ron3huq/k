@@ -31,6 +31,8 @@ rồi mở http://127.0.0.1:5174. Toàn bộ dữ liệu nằm trong thư mục 
 npm run desktop
 ```
 
+Lưu ý: `npm run desktop` biên dịch lại thư viện SQLite cho Electron. Muốn quay lại chạy bằng `npm run app` thì chạy `npm rebuild better-sqlite3` trước.
+
 **Đóng gói thành bộ cài** (`.dmg` / `.exe` / `.AppImage`, nằm trong `release/`):
 
 ```bash
@@ -119,3 +121,4 @@ dich-trang/
 - **EPUB** được phân tích phía máy chủ (không dùng epub.js) để dùng chung một định dạng nội bộ với PDF/DOCX.
 - **OCR** đi kèm dữ liệu cho Anh, Trung giản thể, Nhật, Hàn; ngôn ngữ khác sẽ dùng bộ tiếng Anh.
 - Gói cài đặt Electron cần được build trên đúng hệ điều hành đích (macOS cho `.dmg`, Windows cho `.exe`).
+- Vỏ Electron (`electron/main.cjs`) **chưa được chạy thử** trong môi trường phát triển (không tải được bộ header Electron để biên dịch SQLite). Toàn bộ ứng dụng đã được kiểm thử qua trình duyệt Chromium thật với `npm run app`; nếu Electron gặp trục trặc, cách chạy bằng trình duyệt vẫn đầy đủ tính năng.
