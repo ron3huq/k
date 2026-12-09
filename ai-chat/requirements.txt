@@ -1,0 +1,4 @@
+pywebview>=5.0
+mss>=9.0
+pillow>=10.0
+requests>=2.31

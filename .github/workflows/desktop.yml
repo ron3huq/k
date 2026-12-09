@@ -1,0 +1,51 @@
+name: Build Roblox Translate desktop app
+
+on:
+  push:
+    branches: [claude/determined-curie-69oslr]
+    paths: ["ai-chat/**", "roblox-translate/**", ".github/workflows/desktop.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r ai-chat/requirements.txt pyinstaller
+      - name: Unit tests
+        working-directory: ai-chat
+        run: |
+          python test_core.py
+          python test_engine.py
+      - name: Bundle the web page and icon
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force ai-chat/web | Out-Null
+          Copy-Item roblox-translate/index.html, roblox-translate/manifest.json, roblox-translate/icon.svg, roblox-translate/icon-192.png, roblox-translate/icon-512.png, roblox-translate/sw.js ai-chat/web/
+          python -c "from PIL import Image; Image.open('roblox-translate/icon-512.png').save('ai-chat/icon.ico', sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])"
+      - name: Build exe
+        working-directory: ai-chat
+        run: pyinstaller --noconfirm --onefile --windowed --name RobloxTranslate --icon icon.ico --add-data "web;web" main.py
+      - name: Self-test the exe
+        shell: pwsh
+        working-directory: ai-chat
+        run: |
+          $p = Start-Process dist/RobloxTranslate.exe -ArgumentList "--selftest" -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "selftest timeout" }
+          Get-Content selftest.txt
+          if (-not (Select-String -Path selftest.txt -Pattern "^PASS")) { throw "selftest failed" }
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete desktop-latest --yes --cleanup-tag 2>$null
+          $notes = "Roblox Translate cho Windows: dịch + AI Chat (khoanh vùng chat, AI trả lời hộ, Roblox PC / MuMu / Discord). Tải RobloxTranslate.exe, bấm đúp để chạy. Nếu Windows hiện 'Windows protected your PC': bấm More info -> Run anyway. Build từ commit ${{ github.sha }}."
+          gh release create desktop-latest ai-chat/dist/RobloxTranslate.exe --title "Roblox Translate (Windows)" --notes "$notes" --target ${{ github.sha }} --latest

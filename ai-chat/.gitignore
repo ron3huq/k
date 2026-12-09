@@ -1,0 +1,7 @@
+web/
+build/
+dist/
+*.spec
+icon.ico
+selftest.txt
+__pycache__/

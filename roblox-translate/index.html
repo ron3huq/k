@@ -97,12 +97,51 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 .res,.comp,.hint,.status{width:100%;max-width:760px;margin-inline:auto}
 .me,.tag{margin-right:max(0px,calc((100% - 760px)/2))}
 @media(max-width:600px){.hint span:last-child{display:none}}
+
+/* ---- desktop AI Chat tab ---- */
+.tabs{display:none;gap:2px;background:var(--card);border-radius:10px;padding:3px;box-shadow:var(--sh);margin-right:4px}
+body.desk .tabs{display:flex}body.desk .mode{display:none}
+.tabs button{white-space:nowrap;padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;color:var(--mute)}
+.tabs button.on{background:var(--acc);color:var(--acc-ink)}
+#ai{display:none;flex:1;overflow-y:auto;padding:12px 10px 30px}
+body.aion #ai{display:block}body.aion #log,body.aion footer,body.aion #search,body.aion #banner{display:none!important}
+.ai-w{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+.box{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:12px 14px}
+.box>summary{cursor:pointer;font-weight:700;font-size:14px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.box>summary::after{content:"▾";color:var(--mute)}.box[open]>summary::after{content:"▴"}
+.box>summary~*{margin-top:10px}
+.hero{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.big{font-size:15px;font-weight:700;flex:1;min-width:160px;display:flex;align-items:center;gap:8px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--mute)}
+.pulse.on{background:#ff5a5a;box-shadow:0 0 0 4px rgba(255,90,90,.2);animation:pl 1.4s ease-in-out infinite}
+@keyframes pl{50%{box-shadow:0 0 0 7px rgba(255,90,90,.05)}}
+.btn.red{background:#e5382e;color:#fff}
+.row2{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row2 .btn{flex:1;min-width:130px}
+.kbd{font:600 11px ui-monospace,monospace;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--mute)}
+.draft{border:1.5px dashed #ff8a8a}
+.draft .out{cursor:default}
+.lab{font-size:12px;color:var(--mute);margin:10px 0 5px;font-weight:600}
+.lab:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{padding:7px 11px;border-radius:20px;background:var(--bg);font-size:13px;border:1px solid var(--line)}
+.chips button.on{background:var(--acc);color:var(--acc-ink);border-color:var(--acc);font-weight:600}
+.ev{font-size:12.5px;display:flex;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}.ev b{flex:none;color:var(--mute);font-weight:500;font-variant-numeric:tabular-nums}
+.ev.err span{color:var(--bad)}.ev.sent span{color:var(--ok)}.ev.draft span{color:var(--acc)}.ev.skip span{color:var(--mute)}
+.person{padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.person:last-child{border:0}.person b{display:flex;justify-content:space-between;align-items:center}
+.person ul{margin:4px 0 0;padding-left:18px;color:var(--mute)}
+.x{color:var(--bad);font-size:12px;padding:4px 8px}
+.warn{font-size:12px;color:#b26b00;background:color-mix(in srgb,#ffb020 14%,transparent);border-radius:8px;padding:8px 10px;margin-top:8px}
+.desk-only{display:none}body.desk .desk-only{display:block}body.desk .web-only{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
 <header>
   <h1><span class="dot" id="dot" title="kết nối"></span>Roblox Translate <span class="mode" id="mode">…</span></h1>
+  <div class="tabs" role="tablist"><button id="tTr" class="on">Dịch</button><button id="tAi">AI Chat</button></div>
   <button class="ib" id="bSearch" title="Tìm trong lịch sử" aria-label="Tìm">🔍</button>
   <button class="ib" id="bClear" title="Xoá lịch sử" aria-label="Xoá lịch sử">🗑</button>
   <button class="ib" id="bSet" title="Cài đặt" aria-label="Cài đặt">⚙</button>
@@ -110,6 +149,76 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 <div id="search"><input id="q" type="search" placeholder="tìm trong lịch sử chat…" autocomplete="off"></div>
 <div id="banner"><span>Đang dùng <b>dịch thường</b>. Thêm key Gemini miễn phí để dịch Gen Z xịn hơn.</span><button class="btn" id="bBan">Thêm key</button></div>
 <main id="log"></main>
+<section id="ai"><div class="ai-w">
+  <div class="box">
+    <div class="hero"><div class="big"><span class="pulse" id="aiPulse"></span><span id="aiStatus">Chưa bật</span></div>
+      <button class="btn" id="aiToggle">Bật AI <span class="kbd">F6</span></button></div>
+    <div class="row2"><button class="btn ghost" id="aiRegion">✂ Khoanh vùng chat <span class="kbd">Ctrl+F6</span></button><button class="btn ghost" id="aiTr">Dịch 1 vùng <span class="kbd">F7</span></button></div>
+    <div class="small" id="aiHint" style="margin-top:8px"></div>
+  </div>
+  <div class="box draft" id="aiDraft" style="display:none">
+    <div class="lab" style="margin-top:0">AI định trả lời</div>
+    <div id="aiDraftMsgs"></div>
+    <div class="mean" id="aiDraftWhy"></div>
+    <div class="row2"><button class="btn" id="dSend">Gửi <span class="kbd">F8</span></button><button class="btn ghost" id="dRe">Viết lại</button><button class="btn ghost" id="dSkip">Bỏ <span class="kbd">Ctrl+F8</span></button></div>
+  </div>
+  <details class="box" open><summary>Bạn là ai</summary>
+    <div class="lab">Tên trong game (để AI biết đâu là tin của bạn) — cách nhau dấu phẩy</div>
+    <input class="field" id="aiNames" placeholder="vd: TomPro123, Tom">
+    <div class="lab">Tính cách / về bạn</div>
+    <textarea class="field" id="aiPersona" placeholder="vd: lớp 8, hay đùa, thích Blox Fruits, không bao giờ cho thông tin cá nhân" style="font-family:inherit;min-height:64px"></textarea>
+    <div class="lab">Tình huống hiện tại (càng rõ AI càng hiểu)</div>
+    <input class="field" id="aiSit" placeholder="vd: đang farm Blox Fruits cùng Tom và Ken, sắp đánh boss">
+    <div class="tg"><span>Tôi đang AFK<br><span class="small">AI biết bạn không ở máy: ai nhờ làm gì thì bảo "brb"</span></span><button class="sw" id="aiAfk" role="switch"></button></div>
+  </details>
+  <details class="box" open><summary>Phong cách nói</summary>
+    <div class="chips" id="aiStyle"></div>
+    <textarea class="field" id="aiCustom" placeholder="Tự mô tả phong cách, vd: nói như streamer, hay dùng 'bro'…" style="font-family:inherit;min-height:56px;display:none;margin-top:8px"></textarea>
+    <div class="lab">Trả lời bằng</div>
+    <div class="seg" data-ai="lang"><button data-v="match">Theo người nói</button><button data-v="en">Tiếng Anh</button><button data-v="vi">Tiếng Việt</button></div>
+    <div class="lab">Độ slang</div>
+    <div class="seg" data-ai="slang"><button data-v="chill">Nhẹ</button><button data-v="genz">Chuẩn</button><button data-v="heavy">Đậm</button></div>
+  </details>
+  <details class="box" open><summary>Cách hoạt động</summary>
+    <div class="lab">Khi nào trả lời</div>
+    <div class="seg" data-ai="policy"><button data-v="mentioned">Khi nói với tôi</button><button data-v="conversation">Đang chat với tôi</button><button data-v="all">Hoà vào cả chat</button></div>
+    <div class="lab">Gửi thế nào</div>
+    <div class="seg" data-ai="mode"><button data-v="suggest">Chỉ gợi ý</button><button data-v="hotkey">F8 để gửi</button><button data-v="auto">Tự gửi</button></div>
+    <div class="warn" id="aiAutoWarn" style="display:none">Tự gửi = AI chat thay bạn hoàn toàn. Roblox/Discord có thể coi là bot nếu gửi dồn dập: app đã giới hạn số tin/phút và đợi giống người gõ, nhưng rủi ro bị khoá acc vẫn có, bạn tự cân nhắc. An toàn nhất là "F8 để gửi".</div>
+    <div class="lab">Tốc độ</div>
+    <div class="seg" data-ai="speed"><button data-v="instant">Tức thì</button><button data-v="human">Như người thật</button></div>
+    <div class="lab">Bộ não AI</div>
+    <div class="seg" data-ai="brain"><button data-v="fast">Nhanh nhất</button><button data-v="smart">Thông minh hơn</button></div>
+    <div class="lab">Tối đa tin tự gửi mỗi phút</div>
+    <div class="seg" data-ai="max_per_min"><button data-v="3">3</button><button data-v="6">6</button><button data-v="10">10</button></div>
+    <div class="tg"><span>Chế độ an toàn<br><span class="small">chặn link, số, thông tin cá nhân · né filter ####</span></span><button class="sw" id="aiSafe" role="switch"></button></div>
+  </details>
+  <details class="box" open><summary>Gửi tới đâu</summary>
+    <div class="seg" data-ai="target"><button data-v="roblox">Roblox PC</button><button data-v="mumu">MuMu</button><button data-v="window">Discord / khác</button><button data-v="clipboard">Chỉ copy</button></div>
+    <div class="small" id="aiTargetHelp" style="margin-top:8px"></div>
+    <div id="aiMumu" style="display:none">
+      <div class="row2"><button class="btn ghost" id="mmRegion">Khoanh chat trong MuMu</button><button class="btn ghost" id="mmTap">Chọn ô nhập chat</button><button class="btn ghost" id="mmAdb">Chọn adb.exe</button></div>
+    </div>
+    <div class="lab">Cách nhập chữ</div>
+    <div class="seg" data-ai="send_method"><button data-v="paste">Dán (nhanh)</button><button data-v="type">Gõ từng chữ</button></div>
+  </details>
+  <details class="box" open><summary>Hoạt động gần đây</summary><div id="aiEvents"><div class="small">Chưa có gì.</div></div></details>
+  <details class="box"><summary>Bộ nhớ của AI</summary>
+    <div class="small">AI tự ghi nhớ những điều đáng nhớ về từng người (biệt danh, sở thích, đã hứa gì, bạn đã nói gì với họ) và đoạn chat gần đây, kể cả khi tắt app.</div>
+    <div id="aiPeople" style="margin-top:6px"></div>
+    <div class="row2"><button class="btn ghost" id="memFolder">Mở thư mục dữ liệu</button><button class="btn red" id="memClear">Xoá hết bộ nhớ</button></div>
+  </details>
+  <details class="box"><summary>Hướng dẫn nhanh</summary>
+    <ol class="steps" style="font-size:13px">
+      <li>Dán key Gemini ở ⚙ (tab Dịch). Điền <b>tên trong game</b> ở trên.</li>
+      <li>Bấm <b>Khoanh vùng chat</b>, kéo quanh khung chat (Roblox, Discord, MuMu…). Viền đỏ đứt nét mờ hiện quanh vùng, không chặn chuột, không ảnh hưởng game.</li>
+      <li>Bấm <b>Bật AI</b> (F6) rồi cứ chơi. Có tin mới, AI đọc và viết câu trả lời: hiện ở góc phải màn hình.</li>
+      <li>F8 gửi · Ctrl+F8 bỏ · F7 khoanh một chỗ bất kỳ để dịch nhanh.</li>
+      <li>Roblox PC: app tự bấm "/" mở chat, dán, Enter, chỉ khi bạn ngừng bấm phím chốc lát. MuMu: nối qua ADB, MuMu bị che vẫn đọc và gửi được.</li>
+    </ol>
+  </details>
+</div></section>
+
 <footer>
   <div class="comp">
     <textarea id="inp" rows="1" placeholder="gõ tiếng việt hoặc dán tiếng anh…" autocomplete="off" spellcheck="false"></textarea>
@@ -126,7 +235,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
   <div class="seg" data-k="slang"><button data-v="chill">Nhẹ</button><button data-v="genz">Chuẩn</button><button data-v="heavy">Đậm</button></div>
   <h3>Chiều dịch</h3>
   <div class="seg" data-k="dir"><button data-v="auto">Tự động</button><button data-v="vi-to-en">Việt→Anh</button><button data-v="en-to-vi">Anh→Việt</button></div>
-  <div class="tg"><span>Tự dán &amp; dịch khi quay lại app<br><span class="small">copy câu trong game → Alt+Tab → tự dịch (trình duyệt sẽ hỏi quyền 1 lần)</span></span><button class="sw" id="swAP" role="switch" aria-label="Tự dán"></button></div>
+  <div class="tg"><span>Tự dán &amp; dịch khi quay lại app<br><span class="small">copy câu trong game → Alt+Tab → tự dịch (chỉ bản link https; bản file thì Alt+Tab rồi Ctrl+V là tự dịch)</span></span><button class="sw" id="swAP" role="switch" aria-label="Tự dán"></button></div>
   <div class="tg"><span>Chế độ an toàn Roblox<br><span class="small">né từ dễ bị che thành ####</span></span><button class="sw" id="swSafe" role="switch" aria-label="Chế độ an toàn"></button></div>
   <h3>Key Gemini (miễn phí, mỗi dòng 1 key, tự xoay vòng)</h3>
   <textarea class="field" id="keys" placeholder="AIza...&#10;AIza..." spellcheck="false" autocomplete="off"></textarea>
@@ -139,6 +248,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
   <input class="field" id="gemUrl" placeholder="link Gem, vd https://gemini.google.com/gem/..." autocomplete="off" spellcheck="false">
   <div class="small">Có link Gem: nút G chỉ copy câu của bạn → mở Gem → bạn Ctrl+V, Enter. Chưa có: nút G copy kèm yêu cầu dịch đầy đủ → mở Gemini → Ctrl+V, Enter.</div>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="bTest">Kiểm tra key</button><button class="btn" id="bInstall" style="display:none">Cài app</button></div>
+  <p class="small web-only">💻 Muốn AI tự đọc chat và trả lời hộ (Roblox PC, MuMu, Discord)? Tải bản máy tính: <a href="https://github.com/ron3huq/k/releases/download/desktop-latest/RobloxTranslate.exe" target="_blank" rel="noopener">RobloxTranslate.exe</a></p>
   <p class="small" id="instTip">Cài như app: máy tính (Chrome/Edge) bấm biểu tượng cài trên thanh địa chỉ · Android: menu ⋮ → <i>Cài đặt ứng dụng</i> · iPhone (Safari): nút Chia sẻ → <i>Thêm vào MH chính</i>.</p>
 </div>
 <div id="toast"></div>
@@ -434,7 +544,7 @@ function render(m){const w=log.querySelector(`.grp[data-id="${m.id}"]`);if(w){co
 function renderAll(){
   log.textContent='';
   const list=query?msgs.filter(m=>(m.text+' '+(m.items||[]).map(i=>i.output+' '+i.meaning).join(' ')).toLowerCase().includes(query.toLowerCase())):msgs;
-  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Lười mode: copy câu trong game → Alt+Tab qua đây là tự dịch. Gõ tiếng Việt + Enter, bấm vào dòng chữ để copy.';log.append(e);return}
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Lười mode: copy câu trong game → Alt+Tab qua đây (Ctrl+V nếu chưa tự hiện) là tự dịch. Gõ tiếng Việt + Enter, bấm vào dòng chữ để copy.';log.append(e);return}
   for(const m of list)log.append(node(m));scrollEnd(true);
 }
 const scrollEnd=(inst)=>requestAnimationFrame(()=>{log.style.scrollBehavior=inst?'auto':'';log.scrollTop=log.scrollHeight});
@@ -470,7 +580,7 @@ for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{
   if(k==='theme'){document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('rt.theme',S.theme)}catch(_){}}else LS.set(k,S[k]);paintSeg();upd()});
 $('#swSafe').onclick=()=>{S.safe=!S.safe;LS.set('safe',S.safe);paintSeg()};
 const keysEl=$('#keys');keysEl.value=S.keys.join('\n');
-keysEl.addEventListener('input',()=>{S.keys=[...new Set(keysEl.value.split(/[\s,;]+/).map(s=>s.trim()).filter(s=>s.length>20))];bad.clear();LS.set('keys',S.keys);setMode();$('#keyst').textContent=S.keys.length?`${S.keys.length} key đã lưu`:''});
+keysEl.addEventListener('input',()=>{S.keys=[...new Set(keysEl.value.split(/[\s,;]+/).map(s=>s.trim()).filter(s=>s.length>20))];bad.clear();LS.set('keys',S.keys);setMode();window.pywebview?.api?.set_keys(S.keys);$('#keyst').textContent=S.keys.length?`${S.keys.length} key đã lưu`:''});
 $('#bTest').onclick=async()=>{
   const st=$('#keyst');if(!S.keys.length){st.textContent='chưa có key nào';return}
   st.textContent='đang kiểm tra…';const res=[];
@@ -483,10 +593,14 @@ addEventListener('online',net);addEventListener('offline',net);
 
 /* ---------- lazy mode: auto paste + translate when coming back to the app ---------- */
 let pulling=false;
+// file:// pages never remember the clipboard permission (browser asks every time), so auto-read only on the https app
+const canAutoRead=location.protocol==='https:'||location.hostname==='localhost';
+async function clipAllowed(){try{const st=await navigator.permissions.query({name:'clipboard-read'});return st.state!=='denied'}catch(e){return true}}
 async function pullClip(first){
-  if(!S.ap||pulling||!document.hasFocus()||!navigator.clipboard?.readText)return;
+  if(!S.ap||!canAutoRead||pulling||!document.hasFocus()||!navigator.clipboard?.readText)return;
   pulling=true;
   try{
+    if(!(await clipAllowed()))return;
     const t=(await navigator.clipboard.readText()).trim();
     if(first){lastClip=t;return}
     if(!t||t===lastClip||t.length>3000||inp.value.trim())return;
@@ -495,7 +609,9 @@ async function pullClip(first){
     inp.value=t;grow();upd();submit();
   }catch(e){}finally{pulling=false}
 }
-addEventListener('focus',()=>setTimeout(()=>pullClip(false),80));
+addEventListener('focus',()=>{if(!panel.classList.contains('on'))inp.focus();setTimeout(()=>pullClip(false),80)});
+// permission-free lazy path: Ctrl+V into the empty box translates right away
+inp.addEventListener('paste',()=>{if(!inp.value.trim())setTimeout(()=>{const t=inp.value.trim();if(!t)return;lastClip=t;if(msgs.length&&msgs[msgs.length-1].text===t&&Date.now()-msgs[msgs.length-1].ts<15000){inp.value='';grow();upd();return}submit()},0)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>pullClip(false),120)});
 setTimeout(()=>pullClip(true),300);
 $('#swAP').onclick=()=>{S.ap=!S.ap;LS.set('ap',S.ap);paintSeg();if(S.ap)pullClip(true)};
@@ -535,6 +651,58 @@ let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();defer
 $('#bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#bInstall').style.display='none'};
 if(matchMedia('(display-mode: standalone)').matches)$('#instTip').style.display='none';
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+
+/* ---------- desktop: AI Chat tab (only inside the Windows app) ---------- */
+const AI={st:null};
+const STY=[['chill','Chill Gen Z'],['funny','Hài hước'],['friendly','Thân thiện'],['cool','Ngầu ít nói'],['hype','Sôi nổi'],['banter','Cà khịa nhẹ'],['polite','Lịch sự'],['tryhard','Pro gamer'],['flirty_no','Dễ thương'],['custom','Tự viết']];
+const TH={roblox:'App tự bấm "/" mở ô chat → dán → Enter. Cửa sổ Roblox phải đang mở phía trước (bạn đang chơi là được).',mumu:'Đọc và gửi qua ADB: MuMu bị che vẫn chạy. Bấm "Khoanh chat trong MuMu" và "Chọn ô nhập chat" 1 lần. Tiếng Việt gửi qua MuMu sẽ thành không dấu.',window:'Dán vào ô chat của cửa sổ đang mở (Discord, web…) rồi Enter.',clipboard:'Chỉ copy câu trả lời, bạn tự dán.'};
+function api(){return window.pywebview&&window.pywebview.api}
+function aiTab(on){document.body.classList.toggle('aion',on);$('#tTr').classList.toggle('on',!on);$('#tAi').classList.toggle('on',on);LS.set('aitab',on)}
+$('#tTr').onclick=()=>aiTab(false);$('#tAi').onclick=()=>aiTab(true);
+function setCfg(patch){api()?.set_cfg(patch).then(st=>window.rtAI.onState(st))}
+$('#aiStyle').innerHTML=STY.map(([v,l])=>`<button data-v="${v}">${l}</button>`).join('');
+$('#aiStyle').onclick=e=>{const b=e.target.closest('button');if(b)setCfg({style:b.dataset.v})};
+for(const g of document.querySelectorAll('[data-ai]'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;let v=b.dataset.v;if(g.dataset.ai==='max_per_min')v=+v;setCfg({[g.dataset.ai]:v})});
+const deb=(fn,ms=500)=>{let t;return(...a)=>{clearTimeout(t);t=setTimeout(()=>fn(...a),ms)}};
+for(const [id,k] of [['#aiNames','names'],['#aiPersona','persona'],['#aiSit','situation'],['#aiCustom','custom_style']]){const el=$(id);el.addEventListener('input',deb(()=>setCfg({[k]:el.value})))}
+$('#aiAfk').onclick=()=>setCfg({afk:!AI.st?.cfg.afk});$('#aiSafe').onclick=()=>setCfg({safe:!AI.st?.cfg.safe});
+$('#aiToggle').onclick=()=>{const a=api();if(!a)return;(AI.st?.running?a.stop():a.start()).then(st=>rtAI.onState(st))};
+$('#aiRegion').onclick=()=>api()?.pick_region();$('#aiTr').onclick=()=>api()?.snip_translate();
+$('#dSend').onclick=()=>api()?.send_draft();$('#dRe').onclick=()=>api()?.reroll();$('#dSkip').onclick=()=>api()?.skip_draft();
+$('#mmRegion').onclick=()=>api()?.mumu('region');$('#mmTap').onclick=()=>api()?.mumu('tap');$('#mmAdb').onclick=()=>api()?.pick_adb().then(st=>rtAI.onState(st));
+$('#memFolder').onclick=()=>api()?.open_folder();
+let memArm=0;$('#memClear').onclick=()=>{if(Date.now()-memArm>2500){memArm=Date.now();toast('bấm lần nữa để xoá hết bộ nhớ AI');return}api()?.forget('*').then(st=>rtAI.onState(st))};
+$('#aiPeople').addEventListener('click',e=>{const b=e.target.closest('[data-forget]');if(b)api()?.forget(b.dataset.forget).then(st=>rtAI.onState(st))});
+const setIf=(el,v)=>{if(document.activeElement!==el&&el.value!==(v||''))el.value=v||''};
+window.rtAI={onState(st){
+  if(!st)return;AI.st=st;const c=st.cfg;
+  $('#aiStatus').textContent=st.status||'';$('#aiPulse').classList.toggle('on',!!st.running);
+  const tg=$('#aiToggle');tg.firstChild.textContent=st.running?'Tắt AI ':'Bật AI ';tg.classList.toggle('red',!!st.running);
+  $('#aiHint').textContent=!st.hasKeys?'⚠ Chưa có key Gemini: dán ở ⚙ trong tab Dịch.':!c.region?'Chưa khoanh vùng chat.':(st.model?'Đang dùng '+st.model.replace('gemini-','gemini ')+' · ':'')+(c.source==='adb'?'Đọc chat trong MuMu qua ADB':'Vùng chat '+c.region[2]+'×'+c.region[3]);
+  setIf($('#aiNames'),c.names);setIf($('#aiPersona'),c.persona);setIf($('#aiSit'),c.situation);setIf($('#aiCustom'),c.custom_style);
+  $('#aiCustom').style.display=c.style==='custom'?'block':'none';
+  for(const b of $('#aiStyle').children)b.classList.toggle('on',b.dataset.v===c.style);
+  for(const g of document.querySelectorAll('[data-ai]'))for(const b of g.children)b.classList.toggle('on',String(c[g.dataset.ai])===b.dataset.v);
+  $('#aiAfk').classList.toggle('on',!!c.afk);$('#aiSafe').classList.toggle('on',!!c.safe);
+  $('#aiAutoWarn').style.display=c.mode==='auto'?'block':'none';
+  $('#aiTargetHelp').textContent=TH[c.target]||'';$('#aiMumu').style.display=c.target==='mumu'?'block':'none';
+  const d=st.draft,dr=$('#aiDraft');dr.style.display=d?'block':'none';
+  if(d){const box=$('#aiDraftMsgs');box.textContent='';for(const m of d.msgs){const o=document.createElement('div');o.className='out mono';o.style.margin='4px 0';o.textContent=m;box.append(o)}$('#aiDraftWhy').textContent=d.why||''}
+  const ev=$('#aiEvents');ev.textContent='';
+  const list=(st.events||[]).slice().reverse();
+  if(!list.length){ev.innerHTML='<div class="small">Chưa có gì.</div>'}
+  for(const e of list){const r=document.createElement('div');r.className='ev '+e.k;const t=document.createElement('b');t.textContent=e.t;const x=document.createElement('span');x.textContent=({read:'👀 ',draft:'✍ ',sent:'✓ ',skip:'· ',err:'⚠ ',tr:'🌐 ',info:'ℹ '}[e.k]||'')+e.x;r.append(t,x);ev.append(r)}
+  const pp=$('#aiPeople');pp.textContent='';const ppl=Object.entries(st.people||{});
+  if(!ppl.length){pp.innerHTML='<div class="small">Chưa nhớ ai.</div>'}
+  for(const [who,notes] of ppl){const d=document.createElement('div');d.className='person';const b=document.createElement('b');b.textContent=who;const x=document.createElement('button');x.className='x';x.textContent='quên';x.dataset.forget=who;b.append(x);const ul=document.createElement('ul');for(const n of notes){const li=document.createElement('li');li.textContent=n;ul.append(li)}d.append(b,ul);pp.append(d)}
+}};
+function deskInit(){
+  if(!api())return;document.body.classList.add('desk');
+  api().set_keys(S.keys);api().state().then(st=>rtAI.onState(st));
+  if(LS.get('aitab',false))aiTab(true);
+}
+addEventListener('pywebviewready',deskInit);if(window.pywebview)setTimeout(deskInit,0);
 
 window.__rt={detect,parseLines,styleEN,slangNotes,reset(){cool.clear();bad.clear()}};
 paintSeg();setMode();net();upd();renderAll();inp.focus();
