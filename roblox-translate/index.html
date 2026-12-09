@@ -383,7 +383,9 @@ function submit(){
   const em=log.querySelector('.empty');if(em)em.remove();
   log.appendChild(node(m));scrollEnd();run(m);
 }
-let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set('hist',msgs.map(({id,text,dir,items,status,ts,note,err})=>({id,text,dir,items,status:status==='loading'?'error':status,ts,note,err:status==='loading'?'bị ngắt giữa chừng':err}))),300)}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+addEventListener('pagehide',()=>{clearTimeout(saveT);saveNow()});
+function saveNow(){LS.set('hist',msgs.map(({id,text,dir,items,status,ts,note,err})=>({id,text,dir,items,status:status==='loading'?'error':status,ts,note,err:status==='loading'?'bị ngắt giữa chừng':err})))}
 
 /* ---------- render ---------- */
 function hl(el,txt){el.textContent='';if(!query){el.textContent=txt;return}const lo=txt.toLowerCase(),q=query.toLowerCase();let i=0,j;while((j=lo.indexOf(q,i))>=0){el.append(txt.slice(i,j));const mk=document.createElement('mark');mk.textContent=txt.slice(j,j+q.length);el.append(mk);i=j+q.length}el.append(txt.slice(i))}

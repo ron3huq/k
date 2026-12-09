@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Roblox Translate</title>
+<!-- Ban du phong 1 file: mo bang Chrome/Edge la dung duoc, khong can GitHub. Muon co link cho dien thoai: dua file nay (doi ten index.html) len host tinh mien phi bat ky (Cloudflare Pages, Netlify, Codeberg Pages...). -->
+<meta name="description" content="Dịch Việt ⇄ Anh Gen Z để chat Roblox / Discord">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RTranslate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMiIgZmlsbD0iIzNiNWJmZiIvPjxnIHRyYW5zZm9ybT0icm90YXRlKC0xMiAyNTYgMjU2KSI+PHJlY3QgeD0iOTYiIHk9IjEyMCIgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxNzAiIHJ4PSI0MCIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0xNTAgMjkwbC0yMCA1NiA3Mi01NnoiIGZpbGw9IiNmZmYiLz48dGV4dCB4PSIyMTEiIHk9IjIzNSIgZm9udC1mYW1pbHk9IkFyaWFsIEJsYWNrLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtd2VpZ2h0PSI5MDAiIGZvbnQtc2l6ZT0iOTYiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiMzYjViZmYiPlZpPC90ZXh0PjwvZz48ZyB0cmFuc2Zvcm09InJvdGF0ZSg4IDI1NiAyNTYpIj48cmVjdCB4PSIyMDAiIHk9IjI1MCIgd2lkdGg9IjIzMCIgaGVpZ2h0PSIxNjAiIHJ4PSI0MCIgZmlsbD0iIzExMTMxOCIvPjxwYXRoIGQ9Ik0zODAgNDEwbDIyIDUwLTcwLTUweiIgZmlsbD0iIzExMTMxOCIvPjx0ZXh0IHg9IjMxNSIgeT0iMzYwIiBmb250LWZhbWlseT0iQXJpYWwgQmxhY2ssQXJpYWwsc2Fucy1zZXJpZiIgZm9udC13ZWlnaHQ9IjkwMCIgZm9udC1zaXplPSI5MCIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZmlsbD0iI2ZmZiI+RW48L3RleHQ+PC9nPjwvc3ZnPgo=" type="image/svg+xml">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('rt.theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1b1d22;--mute:#80838c;--line:#e7e3da;--acc:#3b5bff;--acc-ink:#fff;--bad:#e5382e;--bad-bg:#fdeceb;--ok:#18a058;--sh:0 1px 2px rgba(30,25,10,.06),0 4px 14px rgba(30,25,10,.07);--me:#e9edff}
+:root[data-theme=dark]{--bg:#111318;--card:#1b1e25;--ink:#e9eaee;--mute:#8b8f9a;--line:#2a2e37;--acc:#6f87ff;--acc-ink:#0d0f14;--bad:#ff6b61;--bad-bg:#3a1c1b;--ok:#3ccf83;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);--me:#232a44}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;transition:background-color .25s,color .25s;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:5}
+header h1{font-size:16px;margin:0 auto 0 4px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+.dot.off{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.mode{font:600 11px/1 system-ui;color:var(--mute);padding:4px 6px;border-radius:6px;background:var(--card);box-shadow:var(--sh)}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.ib:hover,.ib:focus-visible{background:var(--card);outline:none;box-shadow:var(--sh)}
+#search{display:none;padding:8px 10px;border-bottom:1px solid var(--line)}
+#search.on{display:block}
+#search input,.field{width:100%;font:16px system-ui;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+#search input:focus,.field:focus{border-color:var(--acc)}
+#log{flex:1;overflow-y:auto;padding:14px 10px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.empty{margin:auto;text-align:center;color:var(--mute);max-width:330px;font-size:14px}
+.empty b{color:var(--ink)}
+.me{align-self:flex-end;max-width:85%;background:var(--me);padding:8px 12px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;word-break:break-word}
+.tag{font-size:11px;color:var(--mute);align-self:flex-end;margin-top:-8px}
+.res{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;transition:background-color .25s;border:1.5px solid transparent}
+.card.risk{border-color:var(--bad)}
+.row{display:flex;align-items:flex-start;gap:8px}
+.out{flex:1;font-size:17px;line-height:1.4;word-break:break-word;white-space:pre-wrap;cursor:pointer;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.out:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.vi .out{font-family:inherit;cursor:text;font-size:16px}
+.vi .out:hover{background:none}
+.cp{flex:none;width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-size:17px;display:grid;place-items:center;transition:background-color .2s}
+.cp.done{background:var(--ok)}
+.meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.cnt{font-size:11px;color:var(--mute)}
+.cnt.over{color:var(--bad);font-weight:700}
+.badge{font-size:11px;font-weight:600;color:var(--bad);background:var(--bad-bg);padding:2px 7px;border-radius:20px}
+.basic{font-size:11px;color:var(--mute);border:1px solid var(--line);padding:1px 6px;border-radius:20px}
+.mean{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.4}
+.status{font-size:13px;color:var(--mute);padding:4px 2px;display:flex;align-items:center;gap:8px}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center}
+.err span{flex:1}
+.btn{background:var(--acc);color:var(--acc-ink);border-radius:9px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.err .btn{background:var(--bad);color:#fff}
+footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.comp{display:flex;align-items:flex-end;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:6px 6px 6px 12px}
+#inp{flex:1;resize:none;border:0;outline:none;background:none;color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-height:calc(1.4em * 5 + 8px);padding:6px 0}
+#send{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.35}
+#gem{width:42px;height:42px;border-radius:11px;flex:none;display:grid;place-items:center;font:800 15px/1 system-ui;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#gem:disabled{opacity:.35}
+.steps{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.5}
+.hint{font-size:11px;color:var(--mute);margin:5px 4px 0;display:flex;justify-content:space-between;gap:8px}
+#panel{position:absolute;top:calc(54px + env(safe-area-inset-top));right:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--card);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px;display:none;z-index:20}
+#panel.on{display:block}
+#panel h3{font-size:12px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+#panel h3:first-child{margin-top:0}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:13px;min-height:36px}
+.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:600;color:var(--acc)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background-color .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(18px)}
+textarea.field{min-height:84px;font:13px/1.4 ui-monospace,monospace;resize:vertical}
+.small{font-size:12px;color:var(--mute);line-height:1.45;margin:6px 0 0}
+.small a{color:var(--acc)}
+.small ol{margin:4px 0;padding-left:18px}
+#keyst{font-size:12px;margin-top:6px}
+#banner{display:none;margin:10px 10px 0;background:var(--card);box-shadow:var(--sh);border-radius:12px;padding:10px 12px;font-size:13px;gap:10px;align-items:center}
+#banner.on{display:flex}
+#banner span{flex:1}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.res,.comp,.hint,.status{width:100%;max-width:760px;margin-inline:auto}
+.me,.tag{margin-right:max(0px,calc((100% - 760px)/2))}
+@media(max-width:600px){.hint span:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot" id="dot" title="kết nối"></span>Roblox Translate <span class="mode" id="mode">…</span></h1>
+  <button class="ib" id="bSearch" title="Tìm trong lịch sử" aria-label="Tìm">🔍</button>
+  <button class="ib" id="bClear" title="Xoá lịch sử" aria-label="Xoá lịch sử">🗑</button>
+  <button class="ib" id="bSet" title="Cài đặt" aria-label="Cài đặt">⚙</button>
+</header>
+<div id="search"><input id="q" type="search" placeholder="tìm trong lịch sử chat…" autocomplete="off"></div>
+<div id="banner"><span>Đang dùng <b>dịch thường</b>. Thêm key Gemini miễn phí để dịch Gen Z xịn hơn.</span><button class="btn" id="bBan">Thêm key</button></div>
+<main id="log"></main>
+<footer>
+  <div class="comp">
+    <textarea id="inp" rows="1" placeholder="gõ tiếng việt hoặc dán tiếng anh…" autocomplete="off" spellcheck="false"></textarea>
+    <button id="gem" title="Dịch bằng Gemini web (copy + mở Gemini)" aria-label="Mở Gemini web" disabled>G</button>
+    <button id="send" aria-label="Gửi" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+  <div class="hint"><span id="dirHint">tự nhận diện</span><span>Enter gửi · Shift+Enter xuống dòng · Esc xoá · ↑ sửa lại</span></div>
+</footer>
+
+<div id="panel" role="dialog" aria-label="Cài đặt">
+  <h3>Giao diện</h3>
+  <div class="seg" data-k="theme"><button data-v="light">☀ Sáng</button><button data-v="dark">☾ Tối</button></div>
+  <h3>Độ gắt slang</h3>
+  <div class="seg" data-k="slang"><button data-v="chill">Nhẹ</button><button data-v="genz">Chuẩn</button><button data-v="heavy">Đậm</button></div>
+  <h3>Chiều dịch</h3>
+  <div class="seg" data-k="dir"><button data-v="auto">Tự động</button><button data-v="vi-to-en">Việt→Anh</button><button data-v="en-to-vi">Anh→Việt</button></div>
+  <div class="tg"><span>Chế độ an toàn Roblox<br><span class="small">né từ dễ bị che thành ####</span></span><button class="sw" id="swSafe" role="switch" aria-label="Chế độ an toàn"></button></div>
+  <h3>Key Gemini (miễn phí, mỗi dòng 1 key, tự xoay vòng)</h3>
+  <textarea class="field" id="keys" placeholder="AIza...&#10;AIza..." spellcheck="false" autocomplete="off"></textarea>
+  <div id="keyst" class="small"></div>
+  <div class="small">Lấy key: <ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, đăng nhập Google</li><li>Bấm <b>Create API key</b> → copy → dán vào ô trên</li></ol>Key chỉ lưu trên máy này. Key ở <b>project khác nhau</b> mới có thêm lượt (cùng project thì chung lượt). Hết lượt hết key → app tự dùng Google Translate, vẫn luôn ra chữ.</div>
+  <h3>Dự phòng: Gemini web (nút G cạnh ô gõ)</h3>
+  <div class="small">Tạo 1 lần, sau đó không phải viết yêu cầu nữa:</div>
+  <ol class="steps"><li>Bấm <b>Copy hướng dẫn Gem</b> (trang tạo Gem tự mở)</li><li>Đặt tên <i>Roblox Translate</i>, dán vào ô <b>Instructions / Hướng dẫn</b> → <b>Save</b></li><li>Mở Gem đó, copy link trên thanh địa chỉ, dán vào ô dưới</li></ol>
+  <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="bGemCopy">Copy hướng dẫn Gem</button></div>
+  <input class="field" id="gemUrl" placeholder="link Gem, vd https://gemini.google.com/gem/..." autocomplete="off" spellcheck="false">
+  <div class="small">Có link Gem: nút G chỉ copy câu của bạn → mở Gem → bạn Ctrl+V, Enter. Chưa có: nút G copy kèm yêu cầu dịch đầy đủ → mở Gemini → Ctrl+V, Enter.</div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="bTest">Kiểm tra key</button><button class="btn" id="bInstall" style="display:none">Cài app</button></div>
+  <p class="small" id="instTip">Cài như app: máy tính (Chrome/Edge) bấm biểu tượng cài trên thanh địa chỉ · Android: menu ⋮ → <i>Cài đặt ứng dụng</i> · iPhone (Safari): nút Chia sẻ → <i>Thêm vào MH chính</i>.</p>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem('rt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rt.'+k,JSON.stringify(v))}catch(e){}}};
+const S={theme:document.documentElement.dataset.theme,slang:LS.get('slang','genz'),dir:LS.get('dir','auto'),safe:LS.get('safe',true),keys:LS.get('keys',[])};
+let msgs=LS.get('hist',[]);
+const cache=new Map(Object.entries(LS.get('cache',{})));
+const log=$('#log'),inp=$('#inp'),sendB=$('#send');
+let lastSent='',query='';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+
+/* ---------- language detection ---------- */
+const VI_D=/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+const VI_W=new Set('toi tao tui mik mk minh ban cau to ong ba anh em chi la ko k khong hong hok co gi j nay roi nha nhe ne nhen di dc duoc lam choi ai sao the vay troi oi qua thi ma nao bao nhieu chua xin loi cam on vui buon gioi nhung voi cho nguoi biet hieu nho thay muon can phai con dau lai ve nua cung chac hay khi neu vi nen da dang se dung oke ok? oki uk ukm um hic huhu kkk vl vcl dm dit cmm xuc pham ngua mat lam ha ha? a? hả nhi day kia luon that thiet sợ so ghet thich yeu ket game acc nick ngu dien hoi tra loi doi mua ban? tien free xin cho'.split(' '));
+const EN_W=new Set("i you he she it we they me my your our their is am are was were be been do does did don't can can't will won't would should could the a an and or but so to of in on at for with from that this what why how who when where yes no not just like lol lmao bro bruh sus ngl fr tbh idk gg ok okay hi hey hello thanks thank ty np brb afk wyd hbu omg wtf lowkey highkey cap no cap bet fam dude man guys guy good bad nice cool lit fire dead real really very too all get got go going come let's lets play game noob pro ez win lose won lost mb my bad please pls plz sorry friend friends trade want need know think see look here there now later today tmr cuz because u ur r im i'm you're that's it's".split(' '));
+const SYL=/^(ngh|ng|nh|ph|th|tr|kh|gh|qu|ch|gi|[bcdđghklmnpqrstvx])?(uye|uya|ươ|uo|ie|ia|ua|ưa|oa|oe|uy|ai|ao|au|ay|eo|eu|iu|oi|ui|[aeiouy])(ng|nh|ch|c|m|n|p|t|i|o|u|y)?$/;
+function detect(t){
+  if(VI_D.test(t))return'vi-to-en';
+  const w=t.toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+  if(!w.length)return'en-to-vi';
+  let vi=0,en=0;
+  for(const x of w){if(EN_W.has(x))en+=1;else if(VI_W.has(x))vi+=1;else if(SYL.test(x))vi+=.6;else en+=.8}
+  if(w.length<=2&&vi<2)return'en-to-vi';
+  return vi>en?'vi-to-en':'en-to-vi';
+}
+
+/* ---------- slang dictionary (fallback explanations) ---------- */
+const SLANG={sus:'đáng nghi',ngl:'nói thật thì',fr:'thật luôn',frfr:'thật sự luôn',tbh:'nói thật',idk:'không biết',mb:'my bad, lỗi tui, xin lỗi nha',gg:'good game, chơi hay / xong rồi',lol:'cười lớn',lmao:'cười bể bụng',brb:'đợi xíu quay lại',afk:'treo máy, không ở máy',wyd:'đang làm gì đó',hbu:'còn bạn thì sao',lowkey:'kiểu hơi hơi, ngầm ngầm',highkey:'rõ ràng luôn',cap:'nói xạo',nocap:'không xạo đâu',bet:'ok chơi, chốt',ong:'thề luôn (on god)',bruh:'trời ơi / ủa alo',w:'win, đỉnh',l:'thua, phế',ez:'dễ ẹc',noob:'gà, mới chơi',ty:'cảm ơn',np:'không có gì',smh:'lắc đầu ngán ngẩm',imo:'theo tui thì',rn:'bây giờ',ig:'chắc vậy',istg:'thề luôn',ikr:'đúng rồi đó',gtg:'phải đi rồi',ttyl:'nói chuyện sau nha',rizz:'tài tán tỉnh',mid:'bình thường, tầm thường',goated:'đỉnh của chóp',slay:'quá đỉnh',bussin:'ngon / xịn',deadass:'thật luôn, nghiêm túc',oof:'toang / đau thế',pog:'đỉnh quá',op:'quá mạnh',nerf:'giảm sức mạnh',buff:'tăng sức mạnh',ratio:'bị nhiều người phản đối hơn',simp:'mê muội ai đó',cringe:'ngượng muốn độn thổ',based:'chất, dám nói',sheesh:'trời đất ơi (khen)',fam:'người anh em',bro:'người anh em',wsg:'có gì không',hmu:'nhắn tui nha',tryhard:'chơi cố quá',toxic:'chơi xấu, nói lời độc',gl:'chúc may mắn',hf:'chơi vui nha',glhf:'chúc may mắn, chơi vui',pls:'làm ơn',plz:'làm ơn',u:'bạn',ur:'của bạn / bạn là',r:'là / à',k:'ok',kk:'ok',ok:'ok',idc:'không quan tâm',nvm:'thôi bỏ qua',ofc:'tất nhiên',omg:'trời ơi',wtf:'cái quái gì vậy',ily:'thương bạn',gn:'chúc ngủ ngon',sry:'xin lỗi',btw:'nhân tiện'};
+function slangNotes(t){const s=t.toLowerCase().replace(/no cap/g,'nocap').replace(/fr fr/g,'frfr');const seen=new Set(),out=[];for(const w of s.match(/[a-z]+/g)||[]){if(SLANG[w]&&!seen.has(w)&&w.length>1){seen.add(w);out.push(`"${w==='nocap'?'no cap':w==='frfr'?'fr fr':w}" = ${SLANG[w]}`)}}return out.join(' · ')}
+
+/* ---------- formatting rules (also used to clean AI output) ---------- */
+const isShout=t=>{const l=t.replace(/[^a-zA-ZÀ-ỹ]/g,'');return l.length>=4&&l===l.toUpperCase()&&l!==l.toLowerCase()};
+const VI_Q=/(\?|\b(ko|k|khong|không|hong|hông|chưa|chua|à|a|hả|ha|sao|gì|gi|j|nào|nao|đâu|dau|ai|mấy|may|bao nhiêu|bao nhieu|phải không|phai ko|chứ|chu|hem|hok|hông|nhỉ|nhi)\s*[?!.]*$)/i;
+function styleEN(line,shout,question){
+  let s=line.replace(/[“”"«»]/g,'').replace(/[‘’]/g,"'").replace(/[^\p{L}\p{N}' ?\n]/gu,' ').replace(/ +/g,' ').trim();
+  s=s.replace(/\?/g,'').trim();
+  s=shout?s.toUpperCase():s.toLowerCase();
+  if(question&&s)s+='?';
+  return s;
+}
+
+/* ---------- Gemini with key + model rotation ---------- */
+const G='https://generativelanguage.googleapis.com/v1beta/';
+const DEF_MODELS=['gemini-2.5-flash-lite','gemini-2.0-flash-lite','gemini-2.5-flash','gemini-2.0-flash'];
+const cool=new Map();
+for(const k of Object.keys(localStorage))if(k==='rt.models')localStorage.removeItem(k); // "key|model" -> until ts
+const bad=new Set(); // invalid keys this session
+let rr=0;
+async function modelsFor(key){
+  const c=LS.get('models2',null);
+  if(c&&c.t>Date.now()-864e5&&c.k===key.slice(-6))return c.m;
+  try{
+    const r=await fetch(G+'models?pageSize=200&key='+encodeURIComponent(key));
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
+    let m=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/image|tts|audio|live|thinking|native|exp|embed|computer/.test(n));
+    m.sort((a,b)=>{const p=n=>(n.includes('preview')?4:0)+(n.includes('lite')?0:2)+(/-\d{3}$|-\d{2}-\d{4}$/.test(n)?1:0);return p(a)-p(b)||ver(b)-ver(a)});
+    if(!m.length)throw 0;
+    // keep best few: newest flash, newest lite, plus defaults as backup
+    m=[...new Set([...m.slice(0,5),...DEF_MODELS])];
+    LS.set('models2',{t:Date.now(),k:key.slice(-6),m});return m;
+  }catch(e){return DEF_MODELS}
+}
+let noThinkOK=LS.get('nothink',{});
+async function geminiStream(key,model,sys,user,onText,signal){
+  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.85,maxOutputTokens:2048}};
+  const tryThink=noThinkOK[model]!==false;
+  if(tryThink){const v=parseFloat((model.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);if(v>=3)body.generationConfig.thinkingConfig={thinkingLevel:'minimal'};else if(v>=2.5)body.generationConfig.thinkingConfig={thinkingBudget:0}}
+  const r=await fetch(`${G}models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+  if(!r.ok){
+    const t=await r.text().catch(()=>'');
+    if(r.status===400&&tryThink&&/thinking/i.test(t)){noThinkOK[model]=false;LS.set('nothink',noThinkOK);return geminiStream(key,model,sys,user,onText,signal)}
+    const e=new Error('http '+r.status);e.status=r.status;e.body=t;
+    const m=t.match(/"retryDelay":\s*"(\d+)/);e.retry=m?+m[1]:null;throw e;
+  }
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!ln.startsWith('data:'))continue;
+      try{const j=JSON.parse(ln.slice(5));const p=j.candidates?.[0]?.content?.parts||[];for(const x of p)if(x.text&&!x.thought)full+=x.text;onText(full)}catch(e){}}}
+  if(!full.trim()){const e=new Error('empty');e.status=0;e.empty=true;throw e}
+  return full;
+}
+async function aiTranslate(sys,user,onText,onRetry,signal){
+  const keys=S.keys.filter(k=>!bad.has(k));
+  if(!keys.length){const e=new Error('nokey');e.nokey=true;throw e}
+  let netFails=0,lastErr;
+  for(let round=0;round<2;round++){
+    for(let ki=0;ki<keys.length;ki++){
+      const key=keys[(rr+ki)%keys.length];
+      const models=await modelsFor(key);
+      for(const model of models){
+        const ck=key+'|'+model;if((cool.get(ck)||0)>Date.now())continue;
+        try{const t=await geminiStream(key,model,sys,user,onText,signal);rr=(rr+ki+1)%keys.length;return{text:t,model}}
+        catch(e){
+          if(signal?.aborted)throw e;lastErr=e;
+          if(e.status===429){cool.set(ck,Date.now()+((e.retry||60)*1000));continue}
+          if(e.status===404){cool.set(ck,Date.now()+864e5);continue}
+          if(e.status===400&&/API_KEY_INVALID|API key not valid/i.test(e.body||'')||e.status===403){bad.add(key);break}
+          if(e.status>=500||e.empty){cool.set(ck,Date.now()+15000);continue}
+          if(!e.status||e instanceof TypeError){netFails++;if(netFails>3)throw Object.assign(e,{net:true});onRetry(netFails);await new Promise(r=>setTimeout(r,700*netFails));ki--;break}
+          continue;
+        }
+      }
+    }
+  }
+  const e=lastErr||new Error('quota');e.exhausted=true;throw e;
+}
+
+/* ---------- free fallback: Google Translate → MyMemory ---------- */
+async function basicTranslate(text,dir,signal){
+  const [sl,tl]=dir==='vi-to-en'?['vi','en']:['en','vi'];
+  try{
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`,{signal});
+    if(!r.ok)throw 0;const j=await r.json();return (j[0]||[]).map(x=>x[0]).join('');
+  }catch(e){
+    if(signal?.aborted)throw e;
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0,480))}&langpair=${sl}|${tl}`,{signal});
+    if(!r.ok)throw new Error('basic');const j=await r.json();return j.responseData?.translatedText||'';
+  }
+}
+function splitIdeas(t){return t.split(/\n+|(?<=[.!?…])\s+|\s*(?:,|;)\s+(?=\S{2,}\s\S)/).map(s=>s.trim()).filter(Boolean)}
+async function basicItems(text,dir,signal){
+  const parts=splitIdeas(text).slice(0,40);
+  const outs=await Promise.all(parts.map(p=>basicTranslate(p,dir,signal)));
+  return parts.map((p,i)=>{
+    if(dir==='vi-to-en'){const o=styleEN(outs[i],isShout(p),VI_Q.test(p.trim()));return{output:o,meaning:'bản dịch thường (Google Translate), chưa có slang',risk:riskCheck(o),basic:true}}
+    return{output:outs[i],meaning:slangNotes(p),risk:false,basic:true};
+  }).filter(x=>x.output);
+}
+function riskCheck(o){return /\d{3,}|https?:|www\.|\.com|discord|insta|snap|tiktok|phone|number|address|school|fuck|shit|bitch|damn|ass\b|sex|kys|kill yourself/i.test(o)}
+
+/* ---------- prompts ---------- */
+const LV={chill:'light: casual and clean, only very common slang (lol, bro, ngl), mostly plain casual english',genz:'normal gen z: natural slang a real teen uses (ngl, fr, lowkey, bro, bruh, tbh, deadass) but never forced',heavy:'heavy: lots of gen z / tiktok slang (fr fr, no cap, ong, bruh, deadass, lowkey, its giving, ate) while still readable'};
+function sysVI(){return `you translate vietnamese chat messages into english as a real gen z gamer would type in roblox or discord chat.
+input may be vietnamese without diacritics, abbreviations or teencode (ko=không, dc=được, j=gì, mk/mik=mình, m=mày, t=tao, vl=very, ...). understand it correctly.
+english style rules (strict):
+- all lowercase. exception: if the vietnamese is shouted in ALL CAPS, write the english in ALL CAPS. proper names keep their capital
+- no punctuation at all except apostrophes in contractions, and a ? at the end only if that message really is a question
+- split long or multi-idea input into several short separate messages, one per line, in order
+- slang level: ${LV[S.slang]}
+- sound like a native teen typing fast, not a translation. keep the original attitude (angry, hype, sad, joking)
+${S.safe?`- roblox safe mode ON: roblox chat replaces swear words, slurs, sexual words, numbers that look like phone numbers, links, social media names, real names, school names, addresses, asking for or giving personal info with ####. rephrase to avoid those while keeping the meaning and vibe (e.g. "wtf" -> "wth", "shit" -> "dang"). never invent phone numbers, links or personal info.`:'- never invent phone numbers, links or personal info'}
+output format, nothing else, no intro, no numbering, no code block. one line per message:
+english message || ngắn gọn bằng tiếng việt: nghĩa và sắc thái của câu tiếng anh này || R
+R is 1 if roblox would probably still filter part of this message, otherwise 0.
+examples:
+input: may xuc pham amie la tao da thay ngua mat lam roi do
+bro you really just disrespected me || mày vừa xúc phạm tao đó (tức) || 0
+ngl that's lowkey crossing a line for me || nói thật là hơi quá đáng với tao rồi || 0
+input: ban co nho toi ko
+do you even remember me? || bạn có còn nhớ tui không (hơi tủi) || 0
+input: GIOI QUA VAY TROI OI
+YOOO THAT'S INSANE || trời ơi giỏi quá vậy (hét lên khen) || 0`}
+function sysEN(){return `you help a vietnamese teen understand english chat messages from roblox or discord (slang, abbreviations, gamer talk, typos).
+translate the meaning into natural, easy vietnamese (cách nói của học sinh việt nam). do not translate into english again.
+output format, nothing else, no intro, no code block. one line per sentence or idea:
+bản dịch tiếng việt tự nhiên || giải thích ngắn các slang hoặc từ khó trong câu gốc, ví dụ "sus" = đáng nghi, "mb" = my bad, xin lỗi nha. để trống nếu không có || 0
+example:
+input: ngl that's kinda sus bro
+nói thật cái đó hơi đáng nghi đó bạn || "ngl" = not gonna lie, nói thật; "sus" = đáng nghi; "bro" = ông bạn || 0`}
+function userMsg(text,dir){
+  const ctx=msgs.filter(m=>m.items?.length).slice(-4).map(m=>`- ${m.text.slice(0,160)}`).join('\n');
+  return (ctx?`earlier chat for context only, do not translate it:\n${ctx}\n\n`:'')+`input: ${text}`;
+}
+function parseLines(raw,dir,final){
+  const lines=raw.replace(/```\w*/g,'').split('\n').map(s=>s.trim()).filter(Boolean).filter(s=>!/^input:/i.test(s));
+  return lines.map(l=>{
+    let [o,m='',r='0']=l.split('||').map(s=>s.trim());
+    o=o.replace(/^[-*\d.)\s]+(?=\S)/,'').replace(/^["']|["']$/g,'');
+    if(dir==='vi-to-en'){
+      const q=/\?\s*$/.test(o),sh=isShout(o);
+      o=styleEN(o,sh,q);
+    }
+    return{output:o,meaning:m,risk:dir==='vi-to-en'&&(r.startsWith('1')||(S.safe&&riskCheck(o)))};
+  }).filter(x=>x.output);
+}
+function chunks(t){
+  if(t.length<=500)return[t];
+  const ss=t.split(/(?<=[.!?…\n])\s*/),out=[];let cur='';
+  for(const s of ss){if((cur+' '+s).length>450&&cur){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}
+  if(cur)out.push(cur);
+  return out.flatMap(c=>c.length>900?c.match(/[\s\S]{1,450}(\s|$)/g):[c]);
+}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+
+/* ---------- send / translate ---------- */
+const ctrls=new Map();
+async function run(m){
+  ctrls.get(m.id)?.abort();const ac=new AbortController();ctrls.set(m.id,ac);
+  const t0=performance.now();
+  m.status='loading';m.err='';m.retry=0;m.items=[];render(m);
+  const ck=hash(m.text+'|'+m.dir+'|'+S.slang+'|'+S.safe);
+  if(S.keys.length&&cache.has(ck)){m.items=cache.get(ck);m.status='done';m.ms=Math.round(performance.now()-t0);m.cached=true;save();render(m);return}
+  const parts=chunks(m.text),slots=parts.map(()=>[]);
+  const sys=m.dir==='vi-to-en'?sysVI():sysEN();
+  let usedBasic=false,aiText=false;m.quick=false;m.model='';m.note='';
+  const aiAc=new AbortController();ac.signal.addEventListener('abort',()=>aiAc.abort());
+  const slow=setTimeout(()=>{if(!aiText)aiAc.abort()},9000);
+  // free quick translation shown instantly while the AI writes the gen z version
+  const quick=S.keys.length?basicItems(m.text,m.dir,ac.signal).catch(()=>null):null;
+  quick?.then(q=>{if(q?.length&&!aiText&&m.status==='loading'){m.items=q;m.quick=true;render(m)}});
+  try{
+    await Promise.all(parts.map(async(p,i)=>{
+      try{
+        const r=await aiTranslate(sys,userMsg(p,m.dir),txt=>{const it=parseLines(txt,m.dir,false);if(!it.length)return;aiText=true;m.quick=false;slots[i]=it;m.items=slots.flat();render(m)},n=>{m.retry=n;render(m)},aiAc.signal);m.model=r.model;
+        slots[i]=parseLines(r.text,m.dir,true);
+        if(!slots[i].length)slots[i]=[{output:r.text.trim(),meaning:'',risk:false}];
+      }catch(e){
+        if(ac.signal.aborted)throw e;
+        if(e.net)throw e;
+        const q=parts.length===1&&quick?await quick:null;
+        slots[i]=q?.length?q:await basicItems(p,m.dir,ac.signal);usedBasic=true;
+        if(aiAc.signal.aborted)m.note='AI trả lời chậm quá, đã dùng bản dịch nhanh';
+        else if(!e.nokey)m.note=bad.size&&bad.size>=S.keys.length?'key Gemini không hợp lệ, vào ⚙ để sửa — tạm dùng dịch thường':'AI đang hết lượt ở mọi key, đã tự chuyển sang dịch thường';
+      }
+      m.items=slots.flat();render(m);
+    }));
+    clearTimeout(slow);m.quick=false;
+    m.items=slots.flat();
+    m.status='done';m.ms=Math.round(performance.now()-t0);
+    if(!usedBasic&&m.items.length){cache.set(ck,m.items);if(cache.size>300)cache.delete(cache.keys().next().value);LS.set('cache',Object.fromEntries(cache))}
+  }catch(e){
+    clearTimeout(slow);
+    if(ac.signal.aborted&&m.status!=='loading')return;
+    m.status='error';
+    m.err=!navigator.onLine?'mất mạng rồi — kiểm tra wifi/4G rồi bấm thử lại':e.net||e instanceof TypeError?'không kết nối được sau 3 lần thử':'dịch bị lỗi ('+(e.message||'không rõ')+')';
+  }
+  setMode();save();render(m);
+}
+function submit(){
+  const text=inp.value.trim();if(!text)return;
+  const dir=S.dir==='auto'?detect(text):S.dir;
+  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,dir,items:[],status:'loading',ts:Date.now()};
+  msgs.push(m);if(msgs.length>200)msgs=msgs.slice(-200);
+  lastSent=text;inp.value='';grow();upd();
+  const em=log.querySelector('.empty');if(em)em.remove();
+  log.appendChild(node(m));scrollEnd();run(m);
+}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,300)}
+addEventListener('pagehide',()=>{clearTimeout(saveT);saveNow()});
+function saveNow(){LS.set('hist',msgs.map(({id,text,dir,items,status,ts,note,err})=>({id,text,dir,items,status:status==='loading'?'error':status,ts,note,err:status==='loading'?'bị ngắt giữa chừng':err})))}
+
+/* ---------- render ---------- */
+function hl(el,txt){el.textContent='';if(!query){el.textContent=txt;return}const lo=txt.toLowerCase(),q=query.toLowerCase();let i=0,j;while((j=lo.indexOf(q,i))>=0){el.append(txt.slice(i,j));const mk=document.createElement('mark');mk.textContent=txt.slice(j,j+q.length);el.append(mk);i=j+q.length}el.append(txt.slice(i))}
+function node(m){
+  const w=document.createElement('div');w.className='grp';w.dataset.id=m.id;
+  const me=document.createElement('div');me.className='me';
+  const tag=document.createElement('div');tag.className='tag';
+  const res=document.createElement('div');res.className='res';
+  w.append(me,tag,res);w.style.display='contents';fill(w,m);return w;
+}
+function fill(w,m){
+  const [me,tag,res]=w.children;hl(me,m.text);
+  tag.textContent=(m.dir==='vi-to-en'?'Việt → Anh':'Anh → Việt')+(m.cached?' · có sẵn':'')+(m.model?' · '+m.model.replace('gemini-',''):'')+(m.ms!=null?` · ${m.ms<1000?m.ms+'ms':(m.ms/1000).toFixed(1)+'s'}`:'');
+  res.textContent='';
+  for(const it of m.items||[]){
+    const c=document.createElement('div');c.className='card'+(it.risk?' risk':'')+(m.dir==='en-to-vi'?' vi':'');
+    const row=document.createElement('div');row.className='row';
+    const o=document.createElement('div');o.className='out'+(m.dir==='vi-to-en'?' mono':'');hl(o,it.output);
+    row.append(o);
+    if(m.dir==='vi-to-en'){
+      const b=document.createElement('button');b.className='cp';b.textContent='⧉';b.title='copy';b.setAttribute('aria-label','copy');
+      const go=()=>copy(it.output,b);b.onclick=go;o.onclick=go;o.title='bấm để copy';row.append(b);
+    }
+    c.append(row);
+    const meta=document.createElement('div');meta.className='meta';
+    if(m.dir==='vi-to-en'){const n=document.createElement('span');n.className='cnt'+(it.output.length>200?' over':'');n.textContent=it.output.length+'/200';meta.append(n)}
+    if(it.risk){const b=document.createElement('span');b.className='badge';b.textContent='⚠ có thể bị roblox che';meta.append(b)}
+    if(it.basic){const b=document.createElement('span');b.className='basic';b.textContent='dịch thường';meta.append(b)}
+    if(meta.children.length)c.append(meta);
+    if(it.meaning){const mn=document.createElement('div');mn.className='mean';hl(mn,it.meaning);c.append(mn)}
+    res.append(c);
+  }
+  if(m.note){const s=document.createElement('div');s.className='status';s.textContent='ℹ '+m.note;res.append(s)}
+  if(m.status==='loading'){
+    const s=document.createElement('div');s.className='status';s.innerHTML='<span class="spin"></span>';
+    s.append(m.retry?`đang thử lại (${Math.min(m.retry,3)}/3)…`:m.quick?'bản nhanh ở trên · AI đang viết bản Gen Z…':(m.items?.length?'đang viết…':'đang dịch…'));res.append(s);
+  }
+  if(m.status==='error'){
+    const e=document.createElement('div');e.className='err';const sp=document.createElement('span');sp.textContent='✕ '+(m.err||'lỗi');
+    const b=document.createElement('button');b.className='btn';b.textContent='thử lại';b.onclick=()=>run(m);const g=document.createElement('button');g.className='btn';g.textContent='Gemini web';g.onclick=()=>toGemini(m.text);e.append(sp,b,g);res.append(e);
+  }
+}
+function render(m){const w=log.querySelector(`.grp[data-id="${m.id}"]`);if(w){const nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<120;fill(w,m);if(nearEnd)scrollEnd()}}
+function renderAll(){
+  log.textContent='';
+  const list=query?msgs.filter(m=>(m.text+' '+(m.items||[]).map(i=>i.output+' '+i.meaning).join(' ')).toLowerCase().includes(query.toLowerCase())):msgs;
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Bấm vào dòng chữ để copy → dán vào Roblox/Discord.';log.append(e);return}
+  for(const m of list)log.append(node(m));scrollEnd(true);
+}
+const scrollEnd=(inst)=>requestAnimationFrame(()=>{log.style.scrollBehavior=inst?'auto':'';log.scrollTop=log.scrollHeight});
+async function copy(t,b){
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(!ok){toast('không copy được, hãy bôi đen để copy');return}
+  b.textContent='✓';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='⧉';b.classList.remove('done')},1500);
+}
+
+/* ---------- input ---------- */
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'}
+function upd(){const t=inp.value.trim();sendB.disabled=!t;$('#gem').disabled=!t&&!lastSent;$('#dirHint').textContent=S.dir!=='auto'?(S.dir==='vi-to-en'?'ép: Việt → Anh':'ép: Anh → Việt'):t?(detect(t)==='vi-to-en'?'tự nhận: Việt → Anh Gen Z':'tự nhận: Anh → giải nghĩa Việt'):'tự nhận diện'}
+inp.addEventListener('input',()=>{grow();upd()});
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}
+  else if(e.key==='Escape'){inp.value='';grow();upd()}
+  else if(e.key==='ArrowUp'&&!inp.value&&lastSent){e.preventDefault();inp.value=lastSent;grow();upd();inp.setSelectionRange(inp.value.length,inp.value.length)}
+});
+sendB.onclick=()=>{submit();inp.focus()};
+
+/* ---------- header / settings ---------- */
+$('#bSearch').onclick=()=>{const s=$('#search');s.classList.toggle('on');if(s.classList.contains('on'))$('#q').focus();else{query='';$('#q').value='';renderAll()}};
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();renderAll()});
+let clearArm=0;$('#bClear').onclick=()=>{if(Date.now()-clearArm>2500){clearArm=Date.now();toast('bấm 🗑 lần nữa để xoá hết');return}msgs=[];save();renderAll();toast('đã xoá lịch sử')};
+const panel=$('#panel');
+$('#bSet').onclick=e=>{e.stopPropagation();panel.classList.toggle('on')};
+$('#bBan').onclick=e=>{e.stopPropagation();panel.classList.add('on');$('#keys').focus()};
+document.addEventListener('click',e=>{if(panel.classList.contains('on')&&!panel.contains(e.target)&&e.target!==$('#bSet'))panel.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){panel.classList.remove('on');inp.focus()}});
+function paintSeg(){for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v);$('#swSafe').classList.toggle('on',S.safe);$('#swSafe').setAttribute('aria-checked',S.safe)}
+for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S[k]=b.dataset.v;
+  if(k==='theme'){document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('rt.theme',S.theme)}catch(_){}}else LS.set(k,S[k]);paintSeg();upd()});
+$('#swSafe').onclick=()=>{S.safe=!S.safe;LS.set('safe',S.safe);paintSeg()};
+const keysEl=$('#keys');keysEl.value=S.keys.join('\n');
+keysEl.addEventListener('input',()=>{S.keys=[...new Set(keysEl.value.split(/[\s,;]+/).map(s=>s.trim()).filter(s=>s.length>20))];bad.clear();LS.set('keys',S.keys);setMode();$('#keyst').textContent=S.keys.length?`${S.keys.length} key đã lưu`:''});
+$('#bTest').onclick=async()=>{
+  const st=$('#keyst');if(!S.keys.length){st.textContent='chưa có key nào';return}
+  st.textContent='đang kiểm tra…';const res=[];
+  for(const [i,k] of S.keys.entries()){try{const r=await fetch(G+'models?pageSize=1&key='+encodeURIComponent(k));res.push(`key ${i+1}: ${r.ok?'✓ dùng được':r.status===429?'⏳ đang hết lượt':'✕ sai/không dùng được'}`)}catch(e){res.push(`key ${i+1}: không kết nối được`)}}
+  st.textContent=res.join(' · ');
+};
+function setMode(){const ai=S.keys.filter(k=>!bad.has(k)).length;$('#mode').textContent=ai?'AI Gen Z':'dịch thường';$('#banner').classList.toggle('on',!ai)}
+function net(){$('#dot').classList.toggle('off',!navigator.onLine);$('#dot').title=navigator.onLine?'đã kết nối':'mất mạng'}
+addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- Gemini web helper ---------- */
+const GEM_RULES=()=>`Bạn là máy dịch chat Roblox/Discord cho một bạn người Việt. Tôi sẽ chỉ dán đúng câu cần dịch, không kèm yêu cầu gì. Tự nhận biết:
+
+A) Nếu là TIẾNG VIỆT (có thể không dấu, viết tắt, teencode: ko=không, dc=được, j=gì, mk=mình, m=mày, t=tao): dịch sang tiếng Anh như teen Gen Z native gõ chat game.
+- viết thường hết, trừ khi câu gốc VIẾT HOA (hét) thì viết HOA; tên riêng giữ hoa
+- không dấu câu, chỉ được dùng dấu ' trong từ viết tắt và dấu ? cuối câu NẾU thật sự là câu hỏi
+- câu dài nhiều ý thì tách thành nhiều tin ngắn, mỗi tin 1 dòng
+- slang ${S.slang==='chill'?'nhẹ, ít slang':S.slang==='heavy'?'đậm (fr fr, no cap, ong, bruh, deadass) nhưng vẫn dễ đọc':'vừa phải, tự nhiên (ngl, fr, lowkey, bro, tbh)'}, không gượng, không giống máy dịch
+- ${S.safe?'Roblox sẽ che (####) từ tục, số điện thoại, link, tên mạng xã hội, thông tin cá nhân: hãy né các từ đó mà vẫn giữ ý. ':''}không bao giờ tự bịa số điện thoại, link, thông tin cá nhân
+- mỗi tin nhắn nằm trong 1 khối code riêng (để tôi bấm copy), sau cùng 1 dòng "nghĩa:" giải thích ngắn bằng tiếng Việt. Không viết gì khác.
+
+B) Nếu là TIẾNG ANH / slang: dịch sang tiếng Việt dễ hiểu kiểu học sinh, rồi giải thích ngắn các slang khó (vd "sus" = đáng nghi, "mb" = my bad, xin lỗi nha). Câu ngắn kiểu gg, lol, ok cũng coi là tiếng Anh. Không viết gì khác.
+
+Ví dụ: "ban co nho toi ko" → do you even remember me?
+"GIOI QUA VAY TROI OI" → YOOO THAT'S INSANE`;
+const gemUrlEl=$('#gemUrl');gemUrlEl.value=LS.get('gemUrl','');
+gemUrlEl.addEventListener('input',()=>{const v=gemUrlEl.value.trim();LS.set('gemUrl',/^https:\/\/gemini\.google\.com\//.test(v)?v:'')});
+async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+$('#bGemCopy').onclick=async()=>{const ok=await clip(GEM_RULES());window.open('https://gemini.google.com/gems/create','rt_gemini');toast(ok?'đã copy hướng dẫn, dán vào ô Instructions':'không copy được')};
+async function toGemini(text){
+  text=(text||'').trim();if(!text)return;
+  const gem=LS.get('gemUrl','');
+  const payload=gem?text:GEM_RULES()+'\n\nCâu cần dịch:\n'+text;
+  const ok=await clip(payload);
+  window.open(gem||'https://gemini.google.com/app','rt_gemini');
+  toast(ok?'đã copy · qua Gemini bấm Ctrl+V rồi Enter':'không copy được');
+}
+$('#gem').onclick=()=>{const t=inp.value.trim()||lastSent;toGemini(t)};
+window.__toGemini=toGemini;
+
+/* ---------- PWA ---------- */
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInstall').style.display=''});
+$('#bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#bInstall').style.display='none'};
+if(matchMedia('(display-mode: standalone)').matches)$('#instTip').style.display='none';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+window.__rt={detect,parseLines,styleEN,slangNotes,reset(){cool.clear();bad.clear()}};
+paintSeg();setMode();net();upd();renderAll();inp.focus();
+}
+</script>
+</body>
+</html>
