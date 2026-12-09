@@ -49,7 +49,8 @@ jobs:
         working-directory: ai-chat
         run: |
           $p = Start-Process dist/RobloxTranslate.exe -ArgumentList "--selftest-ui" -PassThru
-          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "ui selftest timeout" }
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); Get-Content "$env:APPDATA/RobloxAIChat/log.txt" -ErrorAction SilentlyContinue; throw "ui selftest timeout" }
+          Get-Content "$env:APPDATA/RobloxAIChat/log.txt" -ErrorAction SilentlyContinue
           Get-Content selftest-ui.txt
           if (-not (Select-String -Path selftest-ui.txt -Pattern "^PASS")) { throw "ui selftest failed" }
       - name: Publish release

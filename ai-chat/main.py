@@ -529,6 +529,7 @@ def main():
     threading.Timer(1.0, lambda: [engine.note('err', f'Phím tắt {n} đang bị app khác dùng') for n in hk.failed]).start()
 
     url = install_web()
+    log("starting webview", url, "webview", getattr(webview, "__version__", "?"))
     w = webview.create_window("Roblox Translate", url="file:///" + url.replace("\\", "/"), js_api=bridge,
                               width=460, height=760, min_size=(340, 480), background_color="#f6f4ef")
     bridge.window = w
@@ -539,6 +540,9 @@ def main():
         """--selftest-ui: open the real window, confirm the page talks to Python, then close."""
         res = ["ui"]
         try:
+            log("ui_check start, waiting loaded")
+            res.append("loaded " + str(win.events.loaded.wait(40)))
+            log("loaded", res[-1])
             for _ in range(60):
                 time.sleep(0.5)
                 try:
@@ -565,4 +569,8 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        log("FATAL", traceback.format_exc())
+        raise
