@@ -264,7 +264,7 @@ export default function Reader() {
         <button className="icon-btn" onClick={() => setToc(true)} title="Mục lục (T)"><List size={18} /></button>
         <div className="min-w-0 flex-1 px-2 text-center">
           <div className="truncate text-sm font-medium">{ch.title_vi && lang === 'vi' ? ch.title_vi : (lang === 'en' && ch.title_en) || ch.title}</div>
-          <div className="truncate text-[11px] text-muted">{book.title_vi || book.title} · Chương {chapterIndex + 1}/{total} · {Math.round(pct)}%{ch.word_count > 0 && pct < 99 ? ` · còn ~${Math.max(1, Math.round(((100 - pct) / 100) * ch.word_count / 230))} phút` : ''}</div>
+          <div className="truncate text-[11px] text-muted">{book.title_vi || book.title} · Chương {chapterIndex + 1}/{total} · {Math.round(pct)}%{ch.word_count > 0 && pct < 99 ? ` · còn khoảng ${Math.max(1, Math.round(((100 - pct) / 100) * ch.word_count / 230))} phút` : ''}</div>
         </div>
         {book.kind !== 'original' && book.targets.includes('en') && (
           <Segmented value={reader.lang} onChange={(v2) => setReader({ lang: v2 })} options={[{ value: 'vi', label: 'VI' }, { value: 'en', label: 'EN' }]} />

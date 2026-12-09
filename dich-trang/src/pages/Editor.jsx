@@ -130,7 +130,7 @@ export default function Editor({ studio = false }) {
   return (
     <div className="flex h-full flex-col">
       {/* top bar */}
-      <header className="flex items-center gap-2 border-b border-line bg-surface/80 px-4 py-2 backdrop-blur">
+      <header className="glass mx-3 mt-3 flex items-center gap-2 overflow-x-auto rounded-2xl px-3 py-2 shadow-soft no-scrollbar">
         <button className="icon-btn" onClick={() => { if (!dirty || confirm('Bỏ các thay đổi chưa lưu?')) nav(isOriginal ? '/studio' : `/read/${bookId}/${chapterId}`); }}><ArrowLeft size={18} /></button>
         <div className="min-w-0">
           <div className="eyebrow">{isOriginal ? 'Xưởng viết' : 'Chế độ biên tập'}</div>
@@ -156,7 +156,7 @@ export default function Editor({ studio = false }) {
 
       <div className="flex min-h-0 flex-1">
         <div className="min-w-0 flex-1 overflow-y-auto">
-          <div className={`mx-auto px-6 pb-40 pt-12 ${compare ? 'max-w-[1400px]' : 'max-w-[46em]'}`}>
+          <div className={`mx-2 my-6 rounded-[2rem] border border-line bg-solid/[.88] px-6 pb-24 pt-12 shadow-soft backdrop-blur-2xl sm:mx-auto md:px-12 ${compare ? 'max-w-[1400px]' : 'max-w-[46em]'}`}>
             <input value={title} onChange={(e) => { setTitle(e.target.value); setDirty(true); }} placeholder="Tiêu đề chương"
               className="mb-10 w-full bg-transparent text-center font-display text-4xl outline-none placeholder:text-muted/40" />
             {compare && <div className="mb-3 grid grid-cols-3 gap-6 text-xs font-medium uppercase tracking-wider text-muted"><div>Nguyên văn</div><div>Bản dịch AI gốc (khoá)</div><div>Bản của bạn</div></div>}
