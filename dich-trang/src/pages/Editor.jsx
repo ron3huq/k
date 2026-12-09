@@ -143,7 +143,7 @@ export default function Editor({ studio = false }) {
         <button className="icon-btn" title="Đổi tiêu đề/đoạn" onClick={() => activeBlock && activeBlock.type !== 'img' && update(activeBlock.key, { type: activeBlock.type === 'h' ? 'p' : 'h' })}>{activeBlock?.type === 'h' ? <Pilcrow size={16} /> : <Heading size={16} />}</button>
         <button className="icon-btn" title="Chèn ảnh" onClick={() => fileRef.current.click()}><ImagePlus size={16} /></button>
         <input ref={fileRef} type="file" accept="image/*" hidden onChange={(e) => { if (e.target.files[0]) uploadImage(e.target.files[0]); e.target.value = ''; }} />
-        <AiMenu onRun={runAssist} disabled={!activeBlock || activeBlock.type === 'img'} />
+        <AiMenu onRun={runAssist} ready={!!activeBlock && activeBlock.type !== 'img'} />
         {undo.length > 0 && <button className="btn-ghost text-xs" onClick={doUndo}><Undo2 size={14} />Hoàn tác AI</button>}
         <div className="flex-1" />
         {!isOriginal && book.targets.includes('en') && <Segmented value={lang} onChange={(v) => { if (!dirty || confirm('Bỏ các thay đổi chưa lưu?')) setLang(v); }} options={[{ value: 'vi', label: 'Tiếng Việt' }, { value: 'en', label: 'English' }]} />}
@@ -176,7 +176,7 @@ export default function Editor({ studio = false }) {
                     </div>
                   )}
                   {/* block tools */}
-                  <div className={`absolute -left-12 top-1 flex flex-col gap-0.5 opacity-0 transition group-hover:opacity-100 ${active === b.key ? 'opacity-100' : ''}`}>
+                  <div className={`absolute -left-12 top-1 flex flex-col gap-0.5 transition ${active === b.key ? 'z-20 opacity-100' : 'pointer-events-none opacity-0 group-hover:pointer-events-auto group-hover:z-20 group-hover:opacity-100'}`}>
                     <button className="icon-btn h-7 w-7" title="Lên" onClick={() => move(b.key, -1)}><ArrowUp size={13} /></button>
                     <button className="icon-btn h-7 w-7" title="Xuống" onClick={() => move(b.key, 1)}><ArrowDown size={13} /></button>
                     <button className="icon-btn h-7 w-7" title="Thêm đoạn bên dưới" onClick={() => insertAfter(b.key, newPara())}><Plus size={13} /></button>
@@ -228,18 +228,19 @@ function ChapterPicker({ book, current, onPick, onAdd }) {
   );
 }
 
-function AiMenu({ onRun, disabled }) {
+function AiMenu({ onRun, ready }) {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState('');
   const btn = useRef(null);
   return (
     <>
-      <button ref={btn} className="btn-ghost shrink-0" data-testid="ai-menu" disabled={disabled} aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(!open)}><Wand2 size={15} />Trợ lý AI<ChevronDown size={13} /></button>
+      <button ref={btn} className="btn-ghost shrink-0" data-testid="ai-menu" aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(!open)}><Wand2 size={15} />Trợ lý AI<ChevronDown size={13} /></button>
       <Popover anchor={btn} open={open} onClose={() => setOpen(false)} width={300}>
         <div onMouseDown={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }}>
-          {AI_CMDS.map(([k, l]) => <button key={k} onClick={() => { setOpen(false); onRun(k); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-ink/5">{l}</button>)}
-          <form className="mt-1 border-t border-line p-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) { setOpen(false); onRun('custom', custom); setCustom(''); } }}>
-            <input className="input py-1.5 text-sm" placeholder="Lệnh tuỳ ý, vd: “viết lại theo ngôi thứ nhất”" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          {!ready && <p className="mx-1 mb-1 rounded-lg bg-accent/10 px-3 py-2 text-xs leading-relaxed text-ink/80">Bấm vào một đoạn văn trong chương trước, rồi chọn việc cho AI làm với đoạn đó.</p>}
+          {AI_CMDS.map(([k, l]) => <button key={k} disabled={!ready} onClick={() => { setOpen(false); onRun(k); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-ink/5">{l}</button>)}
+          <form className="mt-1 border-t border-line p-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim() && ready) { setOpen(false); onRun('custom', custom); setCustom(''); } }}>
+            <input className="input py-1.5 text-sm" disabled={!ready} placeholder="Lệnh tuỳ ý, vd: “viết lại theo ngôi thứ nhất”" value={custom} onChange={(e) => setCustom(e.target.value)} />
           </form>
         </div>
       </Popover>

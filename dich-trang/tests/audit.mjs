@@ -38,8 +38,9 @@ for (const [w, h] of [[360, 760], [768, 1000], [1360, 860]]) {
   await p.goto(`http://localhost:${PORT}/?noonboard#/edit/${id}/${ch}`); await p.waitForTimeout(1300);
   const ai = p.getByTestId('ai-menu');
   if (await ai.isVisible()) {
+    await p.locator('[contenteditable][data-key]').first().click();
     await ai.click(); await p.waitForTimeout(300);
-    const items = await p.evaluate(() => { const pop = document.querySelector('[data-popover]'); if (!pop) return 'no popover'; return [...pop.querySelectorAll('button')].map((x) => { const r = x.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 && x.contains(t) ? null : x.innerText; }).filter(Boolean); });
+    const items = await p.evaluate(() => { const pop = document.querySelector('[data-popover]'); if (!pop) return 'no popover'; return [...pop.querySelectorAll('button')].filter((x) => !x.disabled).map((x) => { const r = x.getBoundingClientRect(); const t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return r.bottom <= innerHeight && r.right <= innerWidth && r.left >= 0 && x.contains(t) ? null : x.innerText; }).filter(Boolean); });
     if (items === 'no popover' || items.length) { bad++; console.log(`✗ ${w} AI menu hidden:`, items); }
   } else { bad++; console.log(`✗ ${w} AI menu button not visible`); }
   if (errs.length) { bad++; console.log(`✗ ${w} errors`, errs); }
