@@ -126,6 +126,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
   <div class="seg" data-k="slang"><button data-v="chill">Nhẹ</button><button data-v="genz">Chuẩn</button><button data-v="heavy">Đậm</button></div>
   <h3>Chiều dịch</h3>
   <div class="seg" data-k="dir"><button data-v="auto">Tự động</button><button data-v="vi-to-en">Việt→Anh</button><button data-v="en-to-vi">Anh→Việt</button></div>
+  <div class="tg"><span>Tự dán &amp; dịch khi quay lại app<br><span class="small">copy câu trong game → Alt+Tab → tự dịch (trình duyệt sẽ hỏi quyền 1 lần)</span></span><button class="sw" id="swAP" role="switch" aria-label="Tự dán"></button></div>
   <div class="tg"><span>Chế độ an toàn Roblox<br><span class="small">né từ dễ bị che thành ####</span></span><button class="sw" id="swSafe" role="switch" aria-label="Chế độ an toàn"></button></div>
   <h3>Key Gemini (miễn phí, mỗi dòng 1 key, tự xoay vòng)</h3>
   <textarea class="field" id="keys" placeholder="AIza...&#10;AIza..." spellcheck="false" autocomplete="off"></textarea>
@@ -147,7 +148,8 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 'use strict';
 const $=s=>document.querySelector(s);
 const LS={get(k,d){try{const v=localStorage.getItem('rt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rt.'+k,JSON.stringify(v))}catch(e){}}};
-const S={theme:document.documentElement.dataset.theme,slang:LS.get('slang','genz'),dir:LS.get('dir','auto'),safe:LS.get('safe',true),keys:LS.get('keys',[])};
+const S={theme:document.documentElement.dataset.theme,slang:LS.get('slang','genz'),dir:LS.get('dir','auto'),safe:LS.get('safe',true),keys:LS.get('keys',[]),ap:LS.get('ap',true)};
+let lastClip='';
 let msgs=LS.get('hist',[]);
 const cache=new Map(Object.entries(LS.get('cache',{})));
 const log=$('#log'),inp=$('#inp'),sendB=$('#send');
@@ -432,13 +434,14 @@ function render(m){const w=log.querySelector(`.grp[data-id="${m.id}"]`);if(w){co
 function renderAll(){
   log.textContent='';
   const list=query?msgs.filter(m=>(m.text+' '+(m.items||[]).map(i=>i.output+' '+i.meaning).join(' ')).toLowerCase().includes(query.toLowerCase())):msgs;
-  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Bấm vào dòng chữ để copy → dán vào Roblox/Discord.';log.append(e);return}
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Lười mode: copy câu trong game → Alt+Tab qua đây là tự dịch. Gõ tiếng Việt + Enter, bấm vào dòng chữ để copy.';log.append(e);return}
   for(const m of list)log.append(node(m));scrollEnd(true);
 }
 const scrollEnd=(inst)=>requestAnimationFrame(()=>{log.style.scrollBehavior=inst?'auto':'';log.scrollTop=log.scrollHeight});
 async function copy(t,b){
-  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
-  if(!ok){toast('không copy được, hãy bôi đen để copy');return}
+  lastClip=t.trim();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(!ok){if(b)toast('không copy được, hãy bôi đen để copy');return false}
+  if(!b)return true;
   b.textContent='✓';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='⧉';b.classList.remove('done')},1500);
 }
 
@@ -462,7 +465,7 @@ $('#bSet').onclick=e=>{e.stopPropagation();panel.classList.toggle('on')};
 $('#bBan').onclick=e=>{e.stopPropagation();panel.classList.add('on');$('#keys').focus()};
 document.addEventListener('click',e=>{if(panel.classList.contains('on')&&!panel.contains(e.target)&&e.target!==$('#bSet'))panel.classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){panel.classList.remove('on');inp.focus()}});
-function paintSeg(){for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v);$('#swSafe').classList.toggle('on',S.safe);$('#swSafe').setAttribute('aria-checked',S.safe)}
+function paintSeg(){for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v);$('#swSafe').classList.toggle('on',S.safe);$('#swAP').classList.toggle('on',S.ap);$('#swSafe').setAttribute('aria-checked',S.safe)}
 for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S[k]=b.dataset.v;
   if(k==='theme'){document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('rt.theme',S.theme)}catch(_){}}else LS.set(k,S[k]);paintSeg();upd()});
 $('#swSafe').onclick=()=>{S.safe=!S.safe;LS.set('safe',S.safe);paintSeg()};
@@ -477,6 +480,25 @@ $('#bTest').onclick=async()=>{
 function setMode(){const ai=S.keys.filter(k=>!bad.has(k)).length;$('#mode').textContent=ai?'AI Gen Z':'dịch thường';$('#banner').classList.toggle('on',!ai)}
 function net(){$('#dot').classList.toggle('off',!navigator.onLine);$('#dot').title=navigator.onLine?'đã kết nối':'mất mạng'}
 addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- lazy mode: auto paste + translate when coming back to the app ---------- */
+let pulling=false;
+async function pullClip(first){
+  if(!S.ap||pulling||!document.hasFocus()||!navigator.clipboard?.readText)return;
+  pulling=true;
+  try{
+    const t=(await navigator.clipboard.readText()).trim();
+    if(first){lastClip=t;return}
+    if(!t||t===lastClip||t.length>3000||inp.value.trim())return;
+    lastClip=t;
+    if(msgs.length&&msgs[msgs.length-1].text===t)return;
+    inp.value=t;grow();upd();submit();
+  }catch(e){}finally{pulling=false}
+}
+addEventListener('focus',()=>setTimeout(()=>pullClip(false),80));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>pullClip(false),120)});
+setTimeout(()=>pullClip(true),300);
+$('#swAP').onclick=()=>{S.ap=!S.ap;LS.set('ap',S.ap);paintSeg();if(S.ap)pullClip(true)};
 
 /* ---------- Gemini web helper ---------- */
 const GEM_RULES=()=>`Bạn là máy dịch chat Roblox/Discord cho một bạn người Việt. Tôi sẽ chỉ dán đúng câu cần dịch, không kèm yêu cầu gì. Tự nhận biết:
