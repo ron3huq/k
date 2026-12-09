@@ -8,10 +8,10 @@ import { SceneCanvas } from './Backdrop.jsx';
 import { Slider, Toggle } from './ui.jsx';
 
 /** A live mini preview of a scene: still until hovered, then animated. */
-function SceneTile({ scene, active, onPick, label, badge }) {
+function SceneTile({ scene, active, onPick, label, badge, id }) {
   const [hover, setHover] = useState(false);
   return (
-    <button onClick={onPick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} data-scene={scene.id}
+    <button onClick={onPick} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)} data-scene={id || scene.id}
       className={`group relative aspect-[4/3] overflow-hidden rounded-2xl text-left transition duration-300 hover:-translate-y-1 hover:shadow-soft ${active ? 'ring-4 ring-accent ring-offset-2 ring-offset-transparent' : 'ring-1 ring-line'}`}>
       <SceneCanvas scene={scene} animate={hover} fps={24} />
       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2.5 pt-8">
@@ -63,7 +63,7 @@ export default function BackgroundPicker({ compact = false }) {
   return (
     <div className="space-y-6">
       <div className={`grid gap-3 ${compact ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4'}`}>
-        <SceneTile scene={autoNow} active={ui.scene === 'auto'} onPick={() => set({ scene: 'auto' })} label="Tự đổi theo giờ" badge={<span className="inline-flex items-center gap-1"><Clock size={10} />Bây giờ: {autoNow.name}</span>} />
+        <SceneTile id="auto" scene={autoNow} active={ui.scene === 'auto'} onPick={() => set({ scene: 'auto' })} label="Tự đổi theo giờ" badge={<span className="inline-flex items-center gap-1"><Clock size={10} />Bây giờ: {autoNow.name}</span>} />
         <button onClick={() => fileRef.current.click()} className="flex aspect-[4/3] flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-accent/50 bg-surface text-sm font-semibold text-accent transition hover:-translate-y-1 hover:bg-accent/10">
           <Upload size={22} />Ảnh / video của bạn<span className="text-[11px] font-normal text-muted">JPG, PNG, WEBP, GIF, MP4</span>
         </button>

@@ -1,7 +1,7 @@
 import { Router, upload } from '../router.js';
 import { getDb, mediaDir } from '../db/index.js';
 import { writeFile, removePath, extOf } from '../storage.js';
-import { createBook, runImport, colorFor } from '../parser/index.js';
+import { createBook, runImport, colorFor, assignVolumes } from '../parser/index.js';
 import { enqueueBook, bookProgress, pauseBook, resumeBook, cancelBook, enqueueRetranslate, verifyBook } from '../translator/queue.js';
 import { snapshotChapter } from '../translator/glossary.js';
 import { sanitizeInline, wordCount, stripTags } from '../translator/util.js';
@@ -11,17 +11,33 @@ import { emit } from '../events.js';
 export const books = Router();
 
 const parseJ = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
+const PRESET_TAG = { lightnovel: 'Light Novel', xianxia: 'Tiên hiệp', urban: 'Đô thị', western: 'Phương Tây', vietnamese: 'Thuần Việt', literal: 'Văn học' };
+/** Tags guessed from the AI book profile until the user sets their own. */
+function autoTags(b) {
+  const a = parseJ(b.analysis, null);
+  const t = [];
+  if (Array.isArray(a?.tags)) t.push(...a.tags);
+  else if (a?.genre) t.push(...String(a.genre).split(/[,;/]| và /).map((x) => x.trim()).filter((x) => x && x.length < 28).slice(0, 4));
+  if (!t.length && b.kind !== 'original') t.push(PRESET_TAG[b.preset] || 'Truyện dịch');
+  if (b.kind === 'original') t.push('Sáng tác');
+  return [...new Set(t.map((x) => x[0].toUpperCase() + x.slice(1)))].slice(0, 6);
+}
 
 function bookSummary(b) {
   const db = getDb();
   const prog = db.prepare(`SELECT p.*, c.idx AS chapter_idx, COALESCE(c.title_vi, c.title) AS chapter_title FROM progress p
     LEFT JOIN chapters c ON c.id=p.chapter_id WHERE p.book_id=?`).get(b.id);
-  const chapters = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(word_count),0) w FROM chapters WHERE book_id=?').get(b.id);
+  const chapters = db.prepare('SELECT COUNT(*) c, COALESCE(SUM(word_count),0) w, COUNT(DISTINCT volume) v FROM chapters WHERE book_id=?').get(b.id);
+  const latest = db.prepare(`SELECT c.id, c.idx, COALESCE(c.title_vi, c.title) AS title, MAX(x.updated_at) AS at FROM chapters c JOIN blocks x ON x.chapter_id=c.id
+    WHERE c.book_id=? AND x.vi IS NOT NULL AND x.vi!='' GROUP BY c.id ORDER BY c.idx DESC LIMIT 1`).get(b.id);
   return {
     ...b,
     targets: parseJ(b.targets, ['vi']),
     analysis: parseJ(b.analysis, null),
     import_report: parseJ(b.import_report, null),
+    tags: parseJ(b.tags, null) || autoTags(b),
+    volumes: chapters.v,
+    latest: latest || null,
     chapters: chapters.c,
     words: chapters.w,
     reading: prog || null,
@@ -68,7 +84,7 @@ books.get('/:id', (req, res) => {
   const db = getDb();
   const b = db.prepare('SELECT * FROM books WHERE id=?').get(req.params.id);
   if (!b) return res.status(404).json({ error: 'Không tìm thấy' });
-  const chapters = db.prepare(`SELECT c.id, c.idx, c.title, c.title_vi, c.title_en, c.word_count,
+  const chapters = db.prepare(`SELECT c.id, c.idx, c.title, c.title_vi, c.title_en, c.word_count, c.volume, c.updated_at,
       (SELECT COUNT(*) FROM blocks x WHERE x.chapter_id=c.id AND x.type IN ('p','h') AND TRIM(x.src)!='') AS total,
       (SELECT COUNT(*) FROM blocks x WHERE x.chapter_id=c.id AND x.type IN ('p','h') AND TRIM(x.src)!='' AND x.vi IS NOT NULL AND x.vi!='') AS done_vi,
       (SELECT COUNT(*) FROM blocks x WHERE x.chapter_id=c.id AND x.type IN ('p','h') AND TRIM(x.src)!='' AND x.en IS NOT NULL AND x.en!='') AS done_en,
@@ -79,10 +95,11 @@ books.get('/:id', (req, res) => {
 
 books.patch('/:id', (req, res) => {
   const db = getDb();
-  const allowed = ['title', 'title_vi', 'title_en', 'author', 'preset', 'custom_prompt', 'strict_mode', 'collection', 'cover_color', 'source_lang'];
+  const allowed = ['title', 'title_vi', 'title_en', 'author', 'preset', 'custom_prompt', 'strict_mode', 'collection', 'cover_color', 'source_lang', 'summary', 'favorite', 'rating', 'artist', 'status_label'];
   const sets = []; const vals = [];
   for (const k of allowed) if (k in req.body) { sets.push(`${k}=?`); vals.push(typeof req.body[k] === 'boolean' ? Number(req.body[k]) : req.body[k]); }
   if ('targets' in req.body) { sets.push('targets=?'); vals.push(JSON.stringify(req.body.targets)); }
+  if ('tags' in req.body) { sets.push('tags=?'); vals.push(JSON.stringify((req.body.tags || []).map((x) => String(x).trim()).filter(Boolean).slice(0, 12))); }
   if (sets.length) db.prepare(`UPDATE books SET ${sets.join(',')}, updated_at=datetime('now') WHERE id=?`).run(...vals, req.params.id);
   res.json(bookSummary(db.prepare('SELECT * FROM books WHERE id=?').get(req.params.id)));
 });
@@ -105,6 +122,19 @@ books.delete('/:id', (req, res) => {
   emit('library', {});
   res.json({ ok: true });
 });
+
+/** Volumes ("Tập"): start a new volume at a chapter, or rename one. */
+books.post('/:id/volumes', (req, res) => {
+  const db = getDb(); const { fromChapterId, name, rename } = req.body || {};
+  if (rename) db.prepare('UPDATE chapters SET volume=? WHERE book_id=? AND volume IS ?').run(name || null, req.params.id, rename);
+  else if (fromChapterId) {
+    const from = db.prepare('SELECT idx, volume FROM chapters WHERE id=?').get(fromChapterId);
+    if (!from) return res.status(404).json({ error: 'Không tìm thấy chương' });
+    db.prepare('UPDATE chapters SET volume=? WHERE book_id=? AND idx>=? AND volume IS ?').run(name || null, req.params.id, from.idx, from.volume);
+  }
+  res.json({ ok: true });
+});
+books.post('/:id/volumes/auto', (req, res) => res.json({ found: assignVolumes(Number(req.params.id)) }));
 
 books.post('/:id/opened', (req, res) => {
   getDb().prepare("UPDATE books SET last_opened_at=datetime('now') WHERE id=?").run(req.params.id);

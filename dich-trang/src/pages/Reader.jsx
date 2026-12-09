@@ -309,17 +309,19 @@ export default function Reader() {
       </div>
 
       {/* bottom bar */}
-      <motion.footer animate={{ y: chrome ? 0 : 90, opacity: chrome ? 1 : 0 }} className="glass fixed bottom-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-full px-3 py-1.5 shadow-soft">
+      <div className="safe-b pointer-events-none fixed inset-x-0 bottom-3 z-30 flex justify-center px-3">
+      <motion.footer animate={{ y: chrome ? 0 : 90, opacity: chrome ? 1 : 0 }} className={`glass flex min-w-0 max-w-full items-center gap-2 rounded-full px-2 py-1.5 shadow-soft sm:gap-3 sm:px-3 ${chrome ? 'pointer-events-auto' : ''}`}>
         <button className="icon-btn" onClick={() => go(-1)} disabled={!ch.nav.prev}><ChevronLeft size={18} /></button>
-        <input type="range" min={0} max={total - 1} value={Math.max(0, chapterIndex)} onChange={(e) => { const c = book.chapterList[Number(e.target.value)]; if (c) nav(`/read/${bookId}/${c.id}`); }} className="w-40 accent-[rgb(var(--accent))] md:w-72" />
-        <span className="w-16 text-center text-xs tabular-nums text-muted">{chapterIndex + 1}/{total}</span>
+        <input type="range" min={0} max={total - 1} value={Math.max(0, chapterIndex)} onChange={(e) => { const c = book.chapterList[Number(e.target.value)]; if (c) nav(`/read/${bookId}/${c.id}`); }} className="w-32 min-w-0 shrink accent-[rgb(var(--accent))] sm:w-40 md:w-72" />
+        <span className="w-14 shrink-0 text-center text-xs tabular-nums text-muted">{chapterIndex + 1}/{total}</span>
         <button className="icon-btn" onClick={() => go(1)} disabled={!ch.nav.next}><ChevronRight size={18} /></button>
       </motion.footer>
+      </div>
 
       {/* TTS bar */}
       <AnimatePresence>
         {ttsOn && (
-          <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="glass fixed bottom-20 right-4 z-30 w-80 rounded-2xl p-4 shadow-soft">
+          <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} className="glass fixed bottom-20 left-3 right-3 z-30 rounded-2xl p-4 shadow-soft sm:left-auto sm:right-4 sm:w-80">
             <div className="mb-3 flex items-center justify-between"><span className="text-sm font-medium">Nghe đọc</span><button className="icon-btn h-7 w-7" onClick={() => { narrator.current?.stop(); setTtsOn(false); setTtsPlaying(false); setSpeaking(null); }}><X size={14} /></button></div>
             <div className="flex items-center gap-2">
               {ttsPlaying ? <button className="btn-primary" onClick={() => { narrator.current.pause(); setTtsPlaying(false); }}><Pause size={14} />Dừng</button>
@@ -340,8 +342,8 @@ export default function Reader() {
       <AnimatePresence>
         {sel && (
           <motion.div initial={{ opacity: 0, y: 6, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0 }}
-            className="fixed z-40 flex items-center gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
-            style={{ left: Math.min(window.innerWidth - 380, Math.max(10, sel.x - 180)), top: Math.min(window.innerHeight - 64, Math.max(80, sel.y > 120 ? sel.y - 56 : sel.bottom + 10)) }} onMouseDown={(e) => e.preventDefault()}>
+            className="fixed z-40 flex max-w-[calc(100vw-16px)] flex-wrap items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-1.5 shadow-soft"
+            style={{ left: Math.max(8, Math.min(window.innerWidth - 8 - 330, sel.x - 165)), top: Math.min(window.innerHeight - 64, Math.max(80, sel.y > 120 ? sel.y - 56 : sel.bottom + 10)) }} onMouseDown={(e) => e.preventDefault()}>
             {COLORS.map((c) => <button key={c} onClick={() => addHighlight(c)} className="h-6 w-6 rounded-full border-2 border-surface transition hover:scale-110" style={{ background: SWATCH[c] }} title="Đánh dấu" />)}
             <span className="mx-1 h-5 w-px bg-line" />
             <button className="icon-btn h-8 w-8" title="Ghi chú" onClick={() => { setNoteFor({ ...sel, note: '' }); setSel(null); }}><MessageSquareText size={15} /></button>
@@ -356,13 +358,15 @@ export default function Reader() {
       {/* auto-scroll control */}
       <AnimatePresence>
         {auto && (
-          <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} className="glass fixed bottom-20 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1.5 shadow-soft" onClick={(e) => e.stopPropagation()}>
+          <div className="pointer-events-none fixed inset-x-0 bottom-20 z-30 flex justify-center px-3">
+          <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} className="glass pointer-events-auto flex items-center gap-2 rounded-full px-3 py-1.5 shadow-soft" onClick={(e) => e.stopPropagation()}>
             <ScrollText size={15} className="text-accent" /><span className="text-xs font-semibold">Tự cuộn</span>
             <button className="icon-btn h-8 w-8" onClick={() => setReader({ autoSpeed: Math.max(10, autoSpeed - 10) })}><Minus size={14} /></button>
             <span className="w-8 text-center text-xs tabular-nums">{autoSpeed}</span>
             <button className="icon-btn h-8 w-8" onClick={() => setReader({ autoSpeed: Math.min(200, autoSpeed + 10) })}><Plus size={14} /></button>
             <button className="icon-btn h-8 w-8" onClick={() => setAuto(false)}><Pause size={14} /></button>
           </motion.div>
+          </div>
         )}
       </AnimatePresence>
 

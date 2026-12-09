@@ -1,3 +1,4 @@
+import { cleanText, garbageScore } from './cleantext.js';
 import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs';
 import { joinLines, looksLikeChapter, isCjk, splitLongParagraph } from './structure.js';
@@ -133,7 +134,7 @@ function linesFromItems(items) {
       if (lastEnd != null && it.x - lastEnd > it.size * 0.18 && !s.endsWith(' ') && !it.str.startsWith(' ') && !(isCjk(s.slice(-1)) && isCjk(it.str[0]))) s += ' ';
       s += it.str; lastEnd = it.x + it.w;
     }
-    l.text = s.replace(/\s+/g, ' ').trim();
+    l.text = cleanText(s).replace(/\s+/g, ' ').trim();
   }
   return lines.filter((l) => l.text).sort((p, q) => q.y - p.y);
 }
@@ -239,10 +240,12 @@ export async function parsePdf(file, sink, { sourceLang = 'auto', ocr = true } =
         let images = [];
         try { images = await pageImages(page, viewport); } catch (e) { sink.warn?.(`Trang ${p}: không trích được ảnh (${e.message})`); }
 
-        // Scanned page (no text layer) → OCR fallback
-        if (textChars < 15) {
+        // Scanned page (no text layer) or text layer that decodes to garbage (broken font map) → OCR
+        const garbled = textChars >= 15 && garbageScore(lines.map((l) => l.text).join(' ')) > 0.22;
+        if (garbled) sink.warn?.(`Trang ${p}: lớp chữ của PDF bị lỗi mã — đọc lại bằng OCR.`);
+        if (textChars < 15 || garbled) {
           const fullPageScan = images.some(({ bbox }) => (bbox.x1 - bbox.x0) * (bbox.y1 - bbox.y0) > viewport.width * viewport.height * 0.5);
-          if (ocr && (fullPageScan || images.length === 0)) {
+          if (ocr && (garbled || fullPageScan || images.length === 0)) {
             ocrEngine ??= new OcrEngine(sourceLang);
             const scale = 2.2;
             const vp = page.getViewport({ scale });

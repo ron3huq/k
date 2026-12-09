@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Routes, Route, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Library as LibIcon, PenLine, ListOrdered, BarChart3, Settings as Cog, Search, Plus, ChevronsUpDown, Check, Download } from 'lucide-react';
@@ -82,7 +82,7 @@ function Shell({ children, onImport }) {
         <InstallButton />
         <ProfileSwitcher />
       </aside>
-      <main className="relative min-w-0 flex-1 overflow-auto">{children}</main>
+      <main className="relative min-w-0 flex-1 overflow-hidden">{children}</main>
       {/* phone: bottom tab bar with a big add button */}
       <nav className="safe-b fixed inset-x-0 bottom-0 z-40 px-3 pb-2 md:hidden">
         <div className="glass mx-auto flex max-w-md items-center justify-around rounded-[26px] px-2 py-1.5 shadow-soft">
@@ -115,27 +115,44 @@ function TabLink({ i }) {
   );
 }
 
+const KEEP = [
+  { path: '/', El: Library },
+  { path: '/studio', El: Studio },
+  { path: '/queue', El: Queue },
+  { path: '/stats', El: Stats },
+  { path: '/settings', El: Settings },
+];
+
 function Routed() {
   const loc = useLocation();
   const [importOpen, setImportOpen] = useState(false);
   const full = /^\/(read|edit|write)\//.test(loc.pathname);
-  const page = (
-    <AnimatePresence mode="wait">
-      <motion.div key={loc.pathname.split('/').slice(0, 3).join('/')} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.22 }} className="h-full">
-        <Routes location={loc}>
-          <Route path="/" element={<Library onImport={() => setImportOpen(true)} />} />
-          <Route path="/book/:id" element={<Book />} />
-          <Route path="/read/:bookId/:chapterId?" element={<Reader />} />
-          <Route path="/edit/:bookId/:chapterId" element={<Editor />} />
-          <Route path="/write/:bookId/:chapterId?" element={<Editor studio />} />
-          <Route path="/studio" element={<Studio />} />
-          <Route path="/queue" element={<Queue />} />
-          <Route path="/stats" element={<Stats />} />
-          <Route path="/settings" element={<Settings />} />
-        </Routes>
-      </motion.div>
-    </AnimatePresence>
+  const isTab = KEEP.some((k) => k.path === loc.pathname);
+  const seen = useRef(new Set());
+  if (isTab) seen.current.add(loc.pathname);
+  useEffect(() => { if (isTab) window.dispatchEvent(new Event('dt-tab-shown')); }, [loc.pathname, isTab]);
+  const onImport = () => setImportOpen(true);
+  // Main tabs stay mounted once visited: switching is instant, no reload flash, scroll position kept.
+  const kept = KEEP.filter((k) => seen.current.has(k.path)).map((k) => {
+    const on = k.path === loc.pathname;
+    return (
+      <div key={k.path} data-scroll className={`absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain ${on ? 'tab-in' : ''}`} style={{ display: on ? 'block' : 'none' }} aria-hidden={!on}>
+        <k.El onImport={onImport} />
+      </div>
+    );
+  });
+  const other = !isTab && (
+    <div key={loc.pathname.split('/').slice(0, 3).join('/')} data-scroll className={`tab-in absolute inset-0 overflow-x-hidden ${full ? 'overflow-y-hidden' : 'overflow-y-auto overscroll-contain'}`}>
+      <Routes location={loc}>
+        <Route path="/book/:id" element={<Book />} />
+        <Route path="/read/:bookId/:chapterId?" element={<Reader />} />
+        <Route path="/edit/:bookId/:chapterId" element={<Editor />} />
+        <Route path="/write/:bookId/:chapterId?" element={<Editor studio />} />
+        <Route path="*" element={<Library onImport={onImport} />} />
+      </Routes>
+    </div>
   );
+  const page = <div className="relative h-full">{kept}{other}</div>;
   return (
     <>
       <Backdrop />

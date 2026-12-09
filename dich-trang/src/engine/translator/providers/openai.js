@@ -1,9 +1,9 @@
 import { ProviderError, classifyHttp, fetchWithIdle } from './errors.js';
 
 /** OpenAI and any OpenAI-compatible endpoint (OpenRouter, LM Studio, vLLM, DeepSeek...). */
-export function makeOpenAI({ id, name, defaultBase, defaultModel, models, needsKey = true }) {
+export function makeOpenAI({ id, name, defaultBase, defaultModel, models, needsKey = true, free = false, keyUrl = '', maxOut = 0, tokenParam = 'max_completion_tokens', note = '' }) {
   return {
-    meta: { id, name, needsKey, defaultModel, models, configurableBaseUrl: id !== 'openai' },
+    meta: { id, name, needsKey, defaultModel, models, configurableBaseUrl: !['openai', 'groq', 'openrouter', 'mistral', 'cerebras'].includes(id), free, keyUrl, note },
     async complete({ apiKey, baseUrl, model, system, messages, maxTokens = 32000, effort = 'high' }) {
       if (needsKey && !apiKey) throw new ProviderError('auth', `Chưa có API key cho ${name}.`);
       const base = (baseUrl || defaultBase || '').replace(/\/$/, '');
@@ -11,12 +11,12 @@ export function makeOpenAI({ id, name, defaultBase, defaultModel, models, needsK
       const body = {
         model: model || defaultModel,
         messages: [{ role: 'system', content: system }, ...messages],
-        max_completion_tokens: maxTokens,
+        [tokenParam]: maxOut ? Math.min(maxOut, maxTokens) : maxTokens,
       };
       if (id === 'openai' && /^(o\d|gpt-5)/.test(body.model)) body.reasoning_effort = effort === 'max' || effort === 'xhigh' ? 'high' : effort;
       const res = await fetchWithIdle(`${base}/chat/completions`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}) },
+        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}), ...(id === 'openrouter' ? { 'X-Title': 'Dich Trang' } : {}) },
         body: JSON.stringify(body),
       });
       if (!res.ok) throw classifyHttp(res.status, res.text, res.headers.get('retry-after'));

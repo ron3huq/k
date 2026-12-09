@@ -45,7 +45,7 @@ try {
   await page.keyboard.press('m');
   await page.waitForFunction(() => Object.keys(localStorage).some((k) => k.startsWith('dt.bm.') && JSON.parse(localStorage[k]).length === 1));
   pass('bookmark saved with one key press (M)');
-  const sc = page.locator('div.overflow-y-auto').first();
+  const sc = page.locator('div.overflow-y-auto:visible').first();
   const before = await sc.evaluate((el) => el.scrollTop);
   await page.keyboard.press('a'); await sleep(1500);
   assert.ok((await sc.evaluate((el) => el.scrollTop)) > before + 20); pass('auto-scroll moves the page by itself (A)');

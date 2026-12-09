@@ -1,8 +1,9 @@
 import { ProviderError, classifyHttp, fetchWithIdle } from './errors.js';
 
 export const meta = {
-  id: 'gemini', name: 'Google Gemini', needsKey: true,
-  defaultModel: 'gemini-2.5-pro', models: ['gemini-2.5-pro', 'gemini-2.5-flash'],
+  id: 'gemini', name: 'Google Gemini', needsKey: true, free: true, keyUrl: 'https://aistudio.google.com/apikey',
+  note: 'Miễn phí, dịch văn chương tốt nhất trong nhóm miễn phí',
+  defaultModel: 'gemini-2.5-flash', models: ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-pro'],
 };
 
 export async function complete({ apiKey, baseUrl, model, system, messages, maxTokens = 32000 }) {

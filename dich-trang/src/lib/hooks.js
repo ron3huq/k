@@ -1,17 +1,23 @@
 import { useEffect, useRef, useState, useCallback } from 'react';
 import { api, onEvent } from './api.js';
 
+// Stale-while-revalidate cache: revisiting a page shows the last data instantly, then refreshes quietly.
+const cache = new Map();
 export function useFetch(url, deps = []) {
-  const [data, setData] = useState(null);
+  const [data, setData] = useState(() => (url ? cache.get(url) ?? null : null));
   const [error, setError] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(() => !(url && cache.has(url)));
   const load = useCallback(async () => {
     if (!url) return;
-    try { setData(await api.get(url)); setError(null); } catch (e) { setError(e.message); } finally { setLoading(false); }
+    try { const d = await api.get(url); cache.set(url, d); setData(d); setError(null); } catch (e) { setError(e.message); } finally { setLoading(false); }
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [url, ...deps]);
-  useEffect(() => { setLoading(true); load(); }, [load]);
-  return { data, error, loading, reload: load, setData };
+  useEffect(() => {
+    if (url && cache.has(url)) { setData(cache.get(url)); setLoading(false); } else setLoading(true);
+    load();
+  }, [load]);
+  const set = useCallback((v) => setData((old) => { const n = typeof v === 'function' ? v(old) : v; if (url) cache.set(url, n); return n; }), [url]);
+  return { data, error, loading, reload: load, setData: set };
 }
 
 export function useEvents(handler, deps = []) {
@@ -29,6 +35,9 @@ export function useLiveReload(reload, types, ms = 800) {
     if (t.current) return;
     t.current = setTimeout(() => { t.current = null; reload(); }, ms);
   });
+  // kept-alive tabs refresh quietly whenever they come back into view
+  const r = useRef(reload); r.current = reload;
+  useEffect(() => { const f = () => r.current(); window.addEventListener('dt-tab-shown', f); return () => window.removeEventListener('dt-tab-shown', f); }, []);
 }
 
 export function useLocal(key, initial) {

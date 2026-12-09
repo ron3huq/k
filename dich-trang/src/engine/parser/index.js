@@ -7,6 +7,7 @@ import { parseDocx } from './docx.js';
 import { parseText } from './text.js';
 import { guessLang } from './structure.js';
 import { wordCount } from '../translator/util.js';
+import { cleanText } from './cleantext.js';
 import { enqueueBook } from '../translator/queue.js';
 
 const COLORS = ['#7c5c3b', '#3f5e5a', '#6b4e71', '#8a5a44', '#2f4858', '#5b6b3a', '#7a3b3b', '#4b5d7a', '#8c6d3f', '#3d4f6b'];
@@ -44,6 +45,7 @@ function makeSink(bookId) {
     },
     block(type, src, meta) {
       if (!state.chapterId) sink.chapter('Mở đầu');
+      if (type === 'p' || type === 'h') src = cleanText(src).replace(/[ \t]{2,}/g, ' ').trim();
       if (type !== 'sep' && !String(src).trim()) return;
       state.words += wordCount(src);
       state.pending.push([state.chapterId, bookId, state.blockIdx++, type, src, meta ? JSON.stringify(meta) : null]);
@@ -130,6 +132,24 @@ export async function createBook({ title, author, file, text, preset = 'western'
   return id;
 }
 
+/** Light-novel style "Tập" (volumes): a short chapter titled Volume/Tập/Quyển/第…卷 starts a new volume. */
+const VOLUME_RE = /^\s*(volume|vol\.?|tập|tap|quyển|quyen|book|cuốn)\s*[\dIVXLC一二三四五六七八九十]+|^\s*第\s*[\d一二三四五六七八九十百]+\s*[卷部]|^\s*제\s*\d+\s*권/i;
+export function assignVolumes(bookId) {
+  const db = getDb();
+  const chs = db.prepare('SELECT id, title, word_count FROM chapters WHERE book_id=? ORDER BY idx').all(bookId);
+  let vol = null; let any = false;
+  const set = db.prepare('UPDATE chapters SET volume=? WHERE id=?');
+  db.transaction(() => {
+    for (const c of chs) {
+      const m = (c.title || '').match(VOLUME_RE);
+      if (m && (c.word_count || 0) < 1500) { vol = c.title.trim().slice(0, 120); any = true; }
+      else if (m && /^\s*(volume|tập|quyển)/i.test(c.title)) { vol = m[0].trim(); any = true; }
+      set.run(vol, c.id);
+    }
+  })();
+  return any;
+}
+
 const importing = new Set();
 export async function runImport(bookId, { autoTranslate = true } = {}) {
   if (importing.has(bookId)) return;
@@ -153,6 +173,7 @@ export async function runImport(bookId, { autoTranslate = true } = {}) {
     await sink.finish();
     cleanupEmpty(bookId);
     autoSplitChapters(bookId);
+    assignVolumes(bookId);
     const nBlocks = db.prepare("SELECT COUNT(*) c FROM blocks WHERE book_id=? AND type IN ('p','h')").get(bookId).c;
     if (!nBlocks) throw new Error(report.pages ? `Không trích xuất được chữ nào từ ${report.pages} trang (PDF có thể chỉ chứa ảnh không nhận dạng được).` : 'Không tìm thấy nội dung văn bản.');
     if (lang === 'auto') {

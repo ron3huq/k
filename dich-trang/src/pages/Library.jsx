@@ -94,7 +94,7 @@ function VirtualGrid({ books }) {
   const [w, setW] = useState(1000);
   const [scroll, setScroll] = useState({ top: 0, h: 900 });
   useEffect(() => {
-    const el = ref.current; const sc = el.closest('main');
+    const el = ref.current; const sc = el.closest('[data-scroll]');
     const upd = () => { setW(el.clientWidth); const r = el.getBoundingClientRect(); setScroll({ top: -r.top + (sc?.getBoundingClientRect().top || 0), h: sc?.clientHeight || window.innerHeight }); };
     upd();
     const ro = new ResizeObserver(upd); ro.observe(el);

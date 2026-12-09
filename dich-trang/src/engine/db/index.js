@@ -35,6 +35,11 @@ export function openProfile(id) {
 function migrate(d) {
   const cols = d.prepare('PRAGMA table_info(books)').all().map((c) => c.name);
   if (!cols.includes('collection')) d.exec('ALTER TABLE books ADD COLUMN collection TEXT');
+  for (const [c, t] of [['tags', 'TEXT'], ['summary', 'TEXT'], ['favorite', 'INTEGER NOT NULL DEFAULT 0'], ['rating', 'INTEGER NOT NULL DEFAULT 0'], ['artist', 'TEXT'], ['status_label', 'TEXT']]) {
+    if (!cols.includes(c)) d.exec(`ALTER TABLE books ADD COLUMN ${c} ${t}`);
+  }
+  const ccols = d.prepare('PRAGMA table_info(chapters)').all().map((c) => c.name);
+  if (!ccols.includes('volume')) d.exec('ALTER TABLE chapters ADD COLUMN volume TEXT');
 }
 
 export function getDb() {

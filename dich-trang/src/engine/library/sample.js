@@ -33,11 +33,11 @@ export function createSampleBook() {
   if (existing) return existing.id;
   let bookId;
   db.transaction(() => {
-    bookId = db.prepare("INSERT INTO books(title, title_vi, author, source_lang, source_format, preset, targets, cover_color, status, collection) VALUES(?,?,?,'en','sample','western','[\"vi\"]','#2f80ed','done','Truyện mẫu')")
-      .run(STORY.title, STORY.title_vi, STORY.author).lastInsertRowid;
+    bookId = db.prepare("INSERT INTO books(title, title_vi, author, source_lang, source_format, preset, targets, cover_color, status, collection, summary, tags, status_label) VALUES(?,?,?,'en','sample','western','[\"vi\"]','#2f80ed','done','Truyện mẫu',?,?,'Đã hoàn thành')")
+      .run(STORY.title, STORY.title_vi, STORY.author, 'Ở vịnh Liễu, bà Mara vẫn thắp ngọn hải đăng mỗi chiều dù làng chài đã có đèn điện. Một ngày sương mù, cậu bé áo mưa vàng mang tới lá thư đầu tiên gửi ngọn hải đăng sau bốn mươi năm — và một lời cảm ơn khiến bà giữ lửa cháy lâu hơn.', JSON.stringify(['Đời thường', 'Ấm áp', 'Biển', 'Truyện ngắn'])).lastInsertRowid;
     STORY.chapters.forEach((c, i) => {
       const words = c.paras.reduce((n, [, vi]) => n + vi.split(/\s+/).length, 0);
-      const ch = db.prepare('INSERT INTO chapters(book_id, idx, title, title_vi, word_count) VALUES(?,?,?,?,?)').run(bookId, i + 1, c.title, c.title_vi, words).lastInsertRowid;
+      const ch = db.prepare('INSERT INTO chapters(book_id, idx, title, title_vi, word_count, volume) VALUES(?,?,?,?,?,?)').run(bookId, i + 1, c.title, c.title_vi, words, 'Tập 1 — Ngọn hải đăng').lastInsertRowid;
       c.paras.forEach(([en, vi], k) => db.prepare("INSERT INTO blocks(chapter_id, book_id, idx, type, src, vi, vi_ai) VALUES(?,?,?,'p',?,?,?)").run(ch, bookId, k, en, vi, vi));
     });
   })();

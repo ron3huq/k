@@ -1,3 +1,4 @@
+import { cleanText } from '../parser/cleantext.js';
 /** Word count that also works for CJK (counts ideographs/kana/hangul as ~0.6 word each). */
 export function wordCount(text = '') {
   const cjk = (text.match(/[぀-ヿ㐀-鿿가-힯豈-﫿]/g) || []).length;
@@ -51,7 +52,7 @@ export function escapeHtml(s = '') {
 
 /** Translations may carry light formatting from the editor. Only these tags survive. */
 export function sanitizeInline(html = '') {
-  return String(html)
+  return cleanText(String(html))
     .replace(/<(script|style)[\s\S]*?<\/\1>/gi, '')
     .replace(/<(?!\/?(b|strong|i|em|u|s|br|sup|sub|mark)\b)[^>]*>/gi, '')
     .replace(/\s(on\w+|style|class)=("[^"]*"|'[^']*'|[^\s>]+)/gi, '');

@@ -5,6 +5,7 @@ import { buildSystem, loadPrompt, fill } from './prompts.js';
 import { relevantGlossary, pronounText, mergeAnalysis } from './glossary.js';
 import { parseJsonLoose, parseMarkers, tailWords, stripTags, wordCount } from './util.js';
 import { log } from './log.js';
+import { cleanText } from '../parser/cleantext.js';
 
 /**
  * TRANSLATION PIPELINE (hidden from the user, only the final text is stored):
@@ -30,8 +31,8 @@ export async function ensureBookProfile(bookId) {
   const user = `Tên tác phẩm (nguyên văn): ${book.title}\nTác giả: ${book.author || 'không rõ'}\nPreset người dùng chọn: ${book.preset}\n\nPHẦN MỞ ĐẦU:\n${sample}`;
   const { text } = await callModel('translate', { system, messages: [{ role: 'user', content: user }], maxTokens: 16000 });
   const profile = parseJsonLoose(text) || { note: text.slice(0, 2000) };
-  db.prepare("UPDATE books SET analysis=?, title_vi=COALESCE(title_vi,?), title_en=COALESCE(title_en,?), updated_at=datetime('now') WHERE id=?")
-    .run(JSON.stringify(profile), profile.title_translation || null, profile.title_en || null, bookId);
+  db.prepare("UPDATE books SET analysis=?, title_vi=COALESCE(title_vi,?), title_en=COALESCE(title_en,?), summary=COALESCE(summary,?), updated_at=datetime('now') WHERE id=?")
+    .run(JSON.stringify(profile), profile.title_translation || null, profile.title_en || null, profile.summary_vi || null, bookId);
   if (Array.isArray(profile.main_characters)) {
     mergeAnalysis(bookId, {
       terms: profile.main_characters.filter((c) => c?.name).map((c) => ({
@@ -218,7 +219,7 @@ export async function translateJob(job) {
   const tx = db.transaction(() => {
     for (const k of keys) {
       const b = keyToBlock.get(k);
-      const v = final.get(k).trim();
+      const v = cleanText(final.get(k)).trim();
       if (b === 'title') {
         db.prepare(`UPDATE chapters SET title_${col}=?, updated_at=datetime('now') WHERE id=?`).run(v, chapter.id);
       } else if (job.kind === 'retranslate') {

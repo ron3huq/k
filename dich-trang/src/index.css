@@ -58,3 +58,9 @@ mark.hl-sky { background: rgb(56 189 248 / .3); } mark.hl-lime { background: rgb
 .no-scrollbar::-webkit-scrollbar { display: none; } .no-scrollbar { scrollbar-width: none; }
 [contenteditable]:focus { outline: none; }
 [contenteditable][data-ph]:empty:before { content: attr(data-ph); color: rgb(var(--muted) / .6); }
+
+/* page/tab switch: one quick, GPU-only fade-rise — no waiting for the old page to leave */
+@keyframes tab-in { from { opacity: 0; transform: translate3d(0, 6px, 0); } to { opacity: 1; transform: none; } }
+.tab-in { animation: tab-in .18s cubic-bezier(.2,.8,.2,1) both; }
+[data-scroll] { scroll-behavior: auto; -webkit-overflow-scrolling: touch; }
+@media (prefers-reduced-motion: reduce) { .tab-in { animation: none; } }
