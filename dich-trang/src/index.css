@@ -64,3 +64,11 @@ mark.hl-sky { background: rgb(56 189 248 / .3); } mark.hl-lime { background: rgb
 .tab-in { animation: tab-in .18s cubic-bezier(.2,.8,.2,1) both; }
 [data-scroll] { scroll-behavior: auto; -webkit-overflow-scrolling: touch; }
 @media (prefers-reduced-motion: reduce) { .tab-in { animation: none; } }
+
+/* Vietnamese stacks marks above AND below letters (Ể, ệ, ạ, ỵ). Gradient text is painted only inside
+   its own box, and truncated / clamped text is cut at its box — so give the box room for the marks
+   (padding) and take that room back (negative margin) so the layout does not move. */
+.grad-text, .eyebrow { padding-block: .16em .22em; margin-block: -.16em -.22em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.truncate { padding-block: .14em; margin-block: -.14em; }
+[class*="line-clamp-"] { padding-block: .14em; margin-block: -.14em; }
+h1, h2, h3 { text-rendering: optimizeLegibility; }

@@ -16,7 +16,7 @@ export function makeOpenAI({ id, name, defaultBase, defaultModel, models, needsK
       if (id === 'openai' && /^(o\d|gpt-5)/.test(body.model)) body.reasoning_effort = effort === 'max' || effort === 'xhigh' ? 'high' : effort;
       const res = await fetchWithIdle(`${base}/chat/completions`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}), ...(id === 'openrouter' ? { 'X-Title': 'Dich Trang' } : {}) },
+        headers: { 'content-type': 'application/json', ...(apiKey ? { authorization: `Bearer ${apiKey}` } : {}), ...(id === 'openrouter' ? { 'X-Title': 'TuhuLib' } : {}) },
         body: JSON.stringify(body),
       });
       if (!res.ok) throw classifyHttp(res.status, res.text, res.headers.get('retry-after'));

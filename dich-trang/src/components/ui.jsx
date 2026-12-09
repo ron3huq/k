@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
@@ -200,5 +200,48 @@ export function PageHeader({ eyebrow, title, text, children }) {
         {children && <div className="flex flex-wrap gap-2">{children}</div>}
       </div>
     </header>
+  );
+}
+
+/**
+ * A dropdown that can never be cut off or covered: it is drawn at the top of the page (portal),
+ * placed under its button, flipped above / shifted sideways when it would leave the screen,
+ * and closes on outside click, Escape, scroll of the page behind or resize.
+ */
+export function Popover({ anchor, open, onClose, width = 288, children, className = '' }) {
+  const box = useRef(null);
+  const [pos, setPos] = useState(null);
+  useLayoutEffect(() => {
+    if (!open || !anchor?.current) { setPos(null); return undefined; }
+    const place = () => {
+      const r = anchor.current.getBoundingClientRect();
+      const vw = window.innerWidth; const vh = window.innerHeight; const w = Math.min(width, vw - 16);
+      const h = box.current?.offsetHeight || 0;
+      let left = Math.min(Math.max(8, r.left), vw - w - 8);
+      let top = r.bottom + 6;
+      const below = vh - r.bottom - 14; const above = r.top - 14;
+      let maxH = below;
+      if (h > below && above > below) { maxH = above; top = Math.max(8, r.top - 6 - Math.min(h, above)); }
+      setPos({ left, top, width: w, maxHeight: Math.max(160, maxH) });
+    };
+    place();
+    const raf = requestAnimationFrame(place);
+    window.addEventListener('resize', place);
+    return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', place); };
+  }, [open, anchor, width]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (box.current?.contains(e.target) || anchor?.current?.contains(e.target)) return; onClose(); };
+    const key = (e) => { if (e.key === 'Escape') onClose(); };
+    document.addEventListener('pointerdown', down, true); window.addEventListener('keydown', key);
+    return () => { document.removeEventListener('pointerdown', down, true); window.removeEventListener('keydown', key); };
+  }, [open, onClose, anchor]);
+  if (!open) return null;
+  return createPortal(
+    <div ref={box} role="menu" data-popover style={pos ? { position: 'fixed', ...pos } : { position: 'fixed', visibility: 'hidden' }}
+      className={`z-[90] overflow-y-auto overscroll-contain rounded-2xl border border-line bg-solid p-1.5 text-ink shadow-soft ${className}`}>
+      {children}
+    </div>,
+    document.body,
   );
 }

@@ -1,7 +1,7 @@
 import { Router } from '../router.js';
 import { getDb, getSetting, setSetting, readProfiles, writeProfiles, openProfile, currentProfile, profileDir } from '../db/index.js';
 import { getGlossary, getPronouns, replaceEverywhere } from '../translator/glossary.js';
-import { listProviders, providerConfig, testProvider } from '../translator/providers/index.js';
+import { listProviders, providerConfig, testProvider, splitKeys, clearResting, providerStatus } from '../translator/providers/index.js';
 import { listPresets } from '../translator/prompts.js';
 import { queueOverview, setGlobalPause, retryWaiting, startQueue, stopQueue } from '../translator/queue.js';
 import { resumeImports } from '../parser/index.js';
@@ -100,11 +100,14 @@ const mask = (k) => (k ? `${k.slice(0, 5)}…${k.slice(-4)}` : '');
 misc.get('/settings', (req, res) => {
   const providers = listProviders().map((p) => {
     const c = providerConfig(p.id);
-    return { ...p, configured: !!c.apiKey || !p.needsKey, keyPreview: mask(c.apiKey), baseUrl: c.baseUrl, model: c.model, effort: c.effort };
+    const keys = splitKeys(c.apiKey);
+    return { ...p, configured: keys.length > 0 || !p.needsKey, keys, keyCount: keys.length, keyPreview: keys.map(mask).join(', '), baseUrl: c.baseUrl, model: c.model, effort: c.effort };
   });
   res.json({
     providers,
-    defaultProvider: getSetting('defaultProvider', 'anthropic'),
+    resting: providerStatus(),
+    autoFallback: getSetting('autoFallback', true),
+    defaultProvider: getSetting('defaultProvider', 'gemini'),
     routing: getSetting('routing', {}),
     queue: getSetting('queue', {}),
     pipeline: getSetting('pipeline', {}),
@@ -119,16 +122,22 @@ misc.put('/settings', (req, res) => {
     const all = getSetting('providers', {});
     for (const [id, cfg] of Object.entries(b.providers)) {
       all[id] = { ...(all[id] || {}) };
-      for (const k of ['apiKey', 'baseUrl', 'model', 'effort']) if (k in cfg) all[id][k] = cfg[k];
+      for (const k of ['apiKey', 'baseUrl', 'model', 'effort']) if (k in cfg) all[id][k] = k === 'apiKey' ? splitKeys(cfg[k]).join('\n') : cfg[k];
+      if (Array.isArray(cfg.addKeys)) all[id].apiKey = splitKeys(`${all[id].apiKey || ''}\n${cfg.addKeys.join('\n')}`).join('\n');
     }
     setSetting('providers', all);
+    clearResting();
     retryWaiting(); // a new key may unblock jobs waiting on auth/quota
   }
-  for (const k of ['defaultProvider', 'routing', 'queue', 'pipeline', 'ui', 'reader']) if (k in b) setSetting(k, b[k]);
+  for (const k of ['defaultProvider', 'routing', 'queue', 'pipeline', 'ui', 'reader', 'autoFallback']) if (k in b) setSetting(k, b[k]);
   res.json({ ok: true });
 });
 misc.post('/providers/:id/test', async (req, res) => {
-  try { const t = await testProvider(req.params.id, req.body || {}); res.json({ ok: true, reply: t.slice(0, 200) }); } catch (e) { res.json({ ok: false, kind: e.kind, error: e.message }); }
+  try {
+    const t = await testProvider(req.params.id, req.body || {});
+    const good = t.results.filter((r) => r.ok);
+    res.json({ ok: good.length > 0, results: t.results, okCount: good.length, total: t.results.length, error: good.length ? null : t.results[0]?.error, reply: good[0]?.text?.slice(0, 200) });
+  } catch (e) { res.json({ ok: false, kind: e.kind, error: e.message, results: [] }); }
 });
 misc.get('/presets', (req, res) => {
   res.json({ builtin: listPresets(), custom: getDb().prepare('SELECT * FROM custom_presets ORDER BY id').all() });

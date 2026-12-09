@@ -16,21 +16,28 @@ export class ProviderError extends Error {
 
 const QUOTA_PATTERNS = /(insufficient[_ ]quota|credit balance|billing|quota exceeded|exceeded your current quota|payment required|out of credits|RESOURCE_EXHAUSTED.*(billing|quota)|plan and billing)/i;
 
+/** The provider's own error text, without the JSON wrapping. */
+function detail(bodyText) {
+  try { const j = JSON.parse(bodyText); const m = j.error?.message || j.message || j.detail || (typeof j.error === 'string' ? j.error : ''); if (m) return String(m).slice(0, 220); } catch { /* not JSON */ }
+  return String(bodyText || '').replace(/\s+/g, ' ').slice(0, 220);
+}
+
 export function classifyHttp(status, bodyText = '', retryAfterHeader) {
   const retryAfterMs = retryAfterHeader ? Math.max(0, Number(retryAfterHeader) * 1000 || 0) : undefined;
-  const msg = `HTTP ${status}: ${String(bodyText).slice(0, 500)}`;
-  if (status === 402 || QUOTA_PATTERNS.test(bodyText)) return new ProviderError('quota', msg, { status, retryAfterMs });
-  if (status === 401 || status === 403) return new ProviderError('auth', msg, { status });
-  if (status === 429) return new ProviderError('rate_limit', msg, { status, retryAfterMs });
-  if (status === 408) return new ProviderError('timeout', msg, { status });
-  if (status >= 500) return new ProviderError('server', msg, { status, retryAfterMs });
-  return new ProviderError('bad_request', msg, { status });
+  const d = detail(bodyText);
+  if (status === 402 || QUOTA_PATTERNS.test(bodyText)) return new ProviderError('quota', `Tài khoản này hết lượt hoặc cần nạp tiền. App sẽ dùng key/AI khác nếu có. (${d})`, { status, retryAfterMs });
+  if (status === 401 || status === 403) return new ProviderError('auth', `Key không đúng, đã bị xoá, hoặc không có quyền. Hãy kiểm tra lại key. (${d})`, { status });
+  if (status === 429) return new ProviderError('rate_limit', `Tạm hết lượt miễn phí — app tự chờ rồi dịch tiếp. (${d})`, { status, retryAfterMs });
+  if (status === 404) return new ProviderError('model_gone', `Mẫu AI này không còn hoặc không có với key này. (${d})`, { status });
+  if (status === 408) return new ProviderError('timeout', 'Máy chủ AI phản hồi quá lâu, sẽ thử lại.', { status });
+  if (status >= 500) return new ProviderError('server', `Máy chủ AI đang lỗi tạm thời, sẽ thử lại. (${d})`, { status, retryAfterMs });
+  return new ProviderError('bad_request', `AI từ chối yêu cầu: ${d}`, { status });
 }
 
 export function classifyFetchFailure(err) {
   if (err instanceof ProviderError) return err;
   if (err?.name === 'AbortError') return new ProviderError('timeout', 'Kết nối bị treo quá lâu, sẽ thử lại');
-  return new ProviderError('network', `Lỗi mạng: ${err?.message || err}`);
+  return new ProviderError('network', `Không kết nối được tới máy chủ AI (mạng yếu hoặc bị chặn). Sẽ thử lại. (${err?.message || err})`);
 }
 
 /**

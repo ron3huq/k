@@ -7,7 +7,7 @@ import { api, onEvent } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useHotkey } from '../lib/hooks.js';
 import { safeHtml, plain, wordsOf } from '../lib/text.js';
-import { Modal, Segmented, Media } from '../components/ui.jsx';
+import { Modal, Segmented, Media, Popover } from '../components/ui.jsx';
 import { SidePanel } from '../components/ReaderPanels.jsx';
 
 const AI_CMDS = [
@@ -215,37 +215,35 @@ export default function Editor({ studio = false }) {
 
 function ChapterPicker({ book, current, onPick, onAdd }) {
   const [open, setOpen] = useState(false);
+  const btn = useRef(null);
   const c = book.chapterList.find((x) => x.id === current);
   return (
-    <div className="relative">
-      <button className="btn-ghost max-w-[260px]" onClick={() => setOpen(!open)}><span className="truncate">{c?.title_vi || c?.title}</span><ChevronDown size={14} /></button>
-      {open && <>
-        <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-        <div className="absolute left-0 top-full z-40 mt-1 max-h-[60vh] w-80 overflow-y-auto rounded-xl border border-line bg-surface p-1 shadow-soft">
-          {book.chapterList.map((x, i) => <button key={x.id} onClick={() => { setOpen(false); onPick(x.id); }} className={`block w-full truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-ink/5 ${x.id === current ? 'text-accent' : ''}`}>{i + 1}. {x.title_vi || x.title}</button>)}
-          {onAdd && <button onClick={() => { setOpen(false); onAdd(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-accent hover:bg-accent/10"><FilePlus2 size={14} />Thêm chương mới</button>}
-        </div>
-      </>}
-    </div>
+    <>
+      <button ref={btn} className="btn-ghost min-w-0 max-w-[260px] shrink" aria-expanded={open} onClick={() => setOpen(!open)}><span className="truncate">{c?.title_vi || c?.title}</span><ChevronDown size={14} className="shrink-0" /></button>
+      <Popover anchor={btn} open={open} onClose={() => setOpen(false)} width={340}>
+        {book.chapterList.map((x, i) => <button key={x.id} onClick={() => { setOpen(false); onPick(x.id); }} className={`block w-full truncate rounded-lg px-3 py-2 text-left text-sm hover:bg-ink/5 ${x.id === current ? 'font-semibold text-accent' : ''}`}>{i + 1}. {x.title_vi || x.title}</button>)}
+        {onAdd && <button onClick={() => { setOpen(false); onAdd(); }} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-accent hover:bg-accent/10"><FilePlus2 size={14} />Thêm chương mới</button>}
+      </Popover>
+    </>
   );
 }
 
 function AiMenu({ onRun, disabled }) {
   const [open, setOpen] = useState(false);
   const [custom, setCustom] = useState('');
+  const btn = useRef(null);
   return (
-    <div className="relative">
-      <button className="btn-ghost" disabled={disabled} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(!open)}><Wand2 size={15} />Trợ lý AI<ChevronDown size={13} /></button>
-      {open && <>
-        <div className="fixed inset-0 z-30" onClick={() => setOpen(false)} />
-        <div className="absolute left-0 top-full z-40 mt-1 w-72 rounded-xl border border-line bg-surface p-1 shadow-soft" onMouseDown={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }}>
+    <>
+      <button ref={btn} className="btn-ghost shrink-0" data-testid="ai-menu" disabled={disabled} aria-expanded={open} onMouseDown={(e) => e.preventDefault()} onClick={() => setOpen(!open)}><Wand2 size={15} />Trợ lý AI<ChevronDown size={13} /></button>
+      <Popover anchor={btn} open={open} onClose={() => setOpen(false)} width={300}>
+        <div onMouseDown={(e) => { if (e.target.tagName !== 'INPUT') e.preventDefault(); }}>
           {AI_CMDS.map(([k, l]) => <button key={k} onClick={() => { setOpen(false); onRun(k); }} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-ink/5">{l}</button>)}
-          <form className="border-t border-line p-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) { setOpen(false); onRun('custom', custom); setCustom(''); } }}>
-            <input className="input py-1.5 text-sm" placeholder="Lệnh tuỳ ý, vd: “viết lại theo giọng kể ngôi thứ nhất”" value={custom} onChange={(e) => setCustom(e.target.value)} />
+          <form className="mt-1 border-t border-line p-2" onSubmit={(e) => { e.preventDefault(); if (custom.trim()) { setOpen(false); onRun('custom', custom); setCustom(''); } }}>
+            <input className="input py-1.5 text-sm" placeholder="Lệnh tuỳ ý, vd: “viết lại theo ngôi thứ nhất”" value={custom} onChange={(e) => setCustom(e.target.value)} />
           </form>
         </div>
-      </>}
-    </div>
+      </Popover>
+    </>
   );
 }
 

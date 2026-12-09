@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Library as LibIcon, PenLine, ListOrdered, BarChart3, Settings as Cog, Search, Plus, ChevronsUpDown, Check, Download } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store.jsx';
 import { api } from './lib/api.js';
-import { Toasts } from './components/ui.jsx';
+import { Toasts, Popover } from './components/ui.jsx';
 import Backdrop from './components/Backdrop.jsx';
 import Onboarding from './components/Onboarding.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
@@ -21,27 +21,24 @@ import Settings from './pages/Settings.jsx';
 function ProfileSwitcher() {
   const { profiles, setProfiles, toast } = useApp();
   const [open, setOpen] = useState(false);
+  const btn = useRef(null);
   if (!profiles?.list) return null;
   const active = profiles.list.find((p) => p.id === profiles.active);
   const sw = async (id) => { await api.post(`/profiles/${id}/switch`); setProfiles(await api.get('/profiles')); setOpen(false); toast('Đã chuyển tủ sách', 'success'); window.location.hash = '#/'; window.location.reload(); };
   const add = async () => { const name = prompt('Tên tủ sách mới (cho một người dùng khác trên máy này):'); if (!name) return; const { id } = await api.post('/profiles', { name }); await sw(id); };
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2.5 rounded-2xl px-1.5 py-2 text-left hover:bg-ink/10">
+      <button ref={btn} onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-2.5 rounded-2xl px-1.5 py-2 text-left hover:bg-ink/10">
         <span className="grad-bg flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold text-white">{active?.name?.[0] || 'T'}</span>
         <span className="hidden min-w-0 flex-1 lg:block"><span className="block truncate text-sm font-medium">{active?.name}</span><span className="text-[11px] text-muted">Tủ sách</span></span>
         <ChevronsUpDown size={14} className="hidden text-muted lg:block" />
       </button>
-      <AnimatePresence>
-        {open && (
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-12 left-0 z-50 w-56 rounded-2xl border border-line bg-solid/90 p-1.5 shadow-soft backdrop-blur-xl">
-            {profiles.list.map((p) => (
-              <button key={p.id} onClick={() => sw(p.id)} className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-ink/5">{p.name}{p.id === profiles.active && <Check size={14} className="text-accent" />}</button>
-            ))}
-            <button onClick={add} className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-line px-3 py-2 text-sm text-muted hover:bg-ink/5"><Plus size={14} />Tủ sách mới</button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <Popover anchor={btn} open={open} onClose={() => setOpen(false)} width={240}>
+        {profiles.list.map((p) => (
+          <button key={p.id} onClick={() => sw(p.id)} className="flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-ink/5"><span className="min-w-0 truncate">{p.name}</span>{p.id === profiles.active && <Check size={14} className="shrink-0 text-accent" />}</button>
+        ))}
+        <button onClick={add} className="mt-1 flex w-full items-center gap-2 rounded-xl border-t border-line px-3 py-2 text-sm text-muted hover:bg-ink/5"><Plus size={14} />Tủ sách mới</button>
+      </Popover>
     </div>
   );
 }

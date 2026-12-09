@@ -6,11 +6,12 @@ import { useApp } from '../lib/store.jsx';
 import { useFetch } from '../lib/hooks.js';
 import { BUILTIN_THEMES } from '../lib/theme.js';
 import BackgroundPicker from '../components/BackgroundPicker.jsx';
+import KeyManager from '../components/KeyManager.jsx';
 import { MOODS } from '../lib/fonts.js';
 import { Toggle, Modal, PRESET_NAMES } from '../components/ui.jsx';
 
 const SECTIONS = [
-  ['look', 'Phông nền', ImageIcon], ['theme', 'Giấy & chữ khi đọc', Palette], ['ai', 'AI & API key', KeyRound], ['pipeline', 'Quy trình dịch', Workflow],
+  ['look', 'Phông nền', ImageIcon], ['theme', 'Giấy & chữ khi đọc', Palette], ['ai', 'AI dịch & key', KeyRound], ['pipeline', 'Quy trình dịch', Workflow],
   ['presets', 'Phong cách dịch', Scroll], ['data', 'Dữ liệu & sao lưu', Database], ['profiles', 'Tủ sách (nhiều người dùng)', Users],
 ];
 
@@ -71,7 +72,7 @@ function ProviderCard({ p, onSaved }) {
       <div className="mt-4 flex items-center gap-2">
         <button className="btn-primary" onClick={save}><Save size={14} />Lưu</button>
         <button className="btn-outline" onClick={runTest}>{test?.loading ? <Loader2 size={14} className="animate-spin" /> : <PlugZap size={14} />}Kiểm tra kết nối</button>
-        {test && !test.loading && <span className={`text-sm ${test.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{test.ok ? 'Kết nối tốt ✓' : test.error}</span>}
+        {test && !test.loading && <span className={`text-sm ${test.ok ? 'text-emerald-600' : 'text-rose-600'}`}>{test.ok ? 'Kết nối tốt' : test.error}</span>}
       </div>
     </div>
   );
@@ -80,27 +81,70 @@ function ProviderCard({ p, onSaved }) {
 function AiSection() {
   const { settings, reloadSettings, toast } = useApp();
   const [routing, setRouting] = useState(null);
+  const [open, setOpen] = useState(null);
   useEffect(() => { if (settings) setRouting({ defaultProvider: settings.defaultProvider, ...settings.routing }); }, [settings]);
   if (!settings || !routing) return <Loader2 className="animate-spin text-muted" />;
+  const P = Object.fromEntries(settings.providers.map((p) => [p.id, p]));
+  const gemini = P.gemini;
+  const freeOthers = settings.providers.filter((p) => p.free && p.id !== 'gemini');
+  const paid = settings.providers.filter((p) => ['anthropic', 'openai'].includes(p.id));
+  const custom = settings.providers.filter((p) => ['ollama', 'openai_compatible'].includes(p.id));
+  const total = settings.providers.reduce((n, p) => n + (p.needsKey ? p.keyCount || 0 : 0), 0);
+  const restingCount = Object.keys(settings.resting || {}).length;
   const roles = [['translate', 'Dịch (phân tích, dịch, tự rà soát)'], ['verify', 'Kiểm tra đối chiếu (Strict Mode)'], ['assist', 'Trợ lý biên tập & Xưởng viết']];
+  const Row = ({ p }) => (
+    <div className="rounded-2xl border border-line">
+      <button className="flex w-full items-center gap-3 px-4 py-3 text-left" onClick={() => setOpen(open === p.id ? null : p.id)} aria-expanded={open === p.id}>
+        <span className="min-w-0 flex-1"><span className="block font-semibold">{p.name}</span>{p.note && <span className="block text-xs text-muted">{p.note}</span>}</span>
+        {p.keyCount > 0 ? <span className="chip shrink-0 border-emerald-500/30 text-emerald-600"><Check size={11} />{p.keyCount} key</span> : <span className="chip shrink-0">Chưa có key</span>}
+      </button>
+      {open === p.id && <div className="border-t border-line p-4"><KeyManager provider={p} keys={p.keys} onChange={reloadSettings} compact /></div>}
+    </div>
+  );
   return (
     <>
-      <Section title="Nhà cung cấp AI" text="Key chỉ được lưu ngay trên thiết bị của bạn, gửi thẳng tới nhà cung cấp AI — không qua máy chủ nào khác. Không có giới hạn nào do ứng dụng áp đặt.">
-        <div className="space-y-4">{settings.providers.map((p) => <ProviderCard key={p.id} p={p} onSaved={reloadSettings} />)}</div>
-      </Section>
-      <Section title="Phân công mô hình" text="Có thể dùng mô hình mạnh để dịch và mô hình rẻ hơn cho trợ lý biên tập.">
-        <div className="mb-4"><label className="label">Nhà cung cấp mặc định</label><select className="input max-w-sm" value={routing.defaultProvider} onChange={(e) => setRouting({ ...routing, defaultProvider: e.target.value })}>{settings.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
-        <div className="space-y-3">
-          {roles.map(([r, l]) => (
-            <div key={r} className="grid items-end gap-3 md:grid-cols-[1fr_200px_200px]">
-              <div className="text-sm">{l}</div>
-              <select className="input" value={routing[r]?.provider || ''} onChange={(e) => setRouting({ ...routing, [r]: { ...routing[r], provider: e.target.value || undefined } })}><option value="">(mặc định)</option>{settings.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-              <input className="input" placeholder="Mô hình (tuỳ chọn)" value={routing[r]?.model || ''} onChange={(e) => setRouting({ ...routing, [r]: { ...routing[r], model: e.target.value || undefined } })} />
-            </div>
-          ))}
+      <Section title="Dịch miễn phí, không giới hạn" text="Key chỉ lưu trên thiết bị này và gửi thẳng tới dịch vụ AI.">
+        <div className="mb-5 grid gap-3 rounded-2xl bg-accent/[.07] p-4 text-sm leading-relaxed sm:grid-cols-3">
+          <div><b className="block">1 · Thêm key</b><span className="text-muted">Mỗi key Gemini có lượt miễn phí riêng mỗi ngày.</span></div>
+          <div><b className="block">2 · App tự xoay vòng</b><span className="text-muted">Key nào hết lượt thì nghỉ, key khác dịch tiếp ngay.</span></div>
+          <div><b className="block">3 · Không bao giờ dừng hẳn</b><span className="text-muted">Hết sạch lượt thì app chờ rồi tự dịch tiếp — truyện dài mấy cũng xong.</span></div>
         </div>
-        <button className="btn-primary mt-5" onClick={async () => { const { defaultProvider, ...rest } = routing; await api.put('/settings', { defaultProvider, routing: rest }); reloadSettings(); toast('Đã lưu phân công', 'success'); }}><Save size={14} />Lưu</button>
+        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-display text-xl font-bold">Google Gemini <span className="ml-1 align-middle text-xs font-semibold text-emerald-600">khuyên dùng</span></h3>
+          <span className="text-xs text-muted">Đang có {total} key{restingCount ? ` · ${restingCount} key đang nghỉ chờ lượt mới` : ''}</span>
+        </div>
+        {gemini && <KeyManager provider={gemini} keys={gemini.keys} onChange={reloadSettings} />}
+        <p className="mt-3 text-xs leading-relaxed text-muted">Muốn dịch nhanh hơn: tạo key ở nhiều tài khoản Google khác nhau (các key trong cùng một tài khoản dùng chung lượt). App tự chọn mẫu Gemini tốt nhất còn dùng được — Google đổi tên mẫu cũng không ảnh hưởng.</p>
       </Section>
+
+      <Section title="AI miễn phí khác (không bắt buộc)" text="Thêm key ở đây để có thêm lượt dịch khi mọi key Gemini đang nghỉ. Mỗi dịch vụ chỉ cần đăng ký miễn phí.">
+        <div className="space-y-2">{freeOthers.map((p) => <Row key={p.id} p={p} />)}</div>
+        <div className="mt-4"><Toggle checked={settings.autoFallback !== false} onChange={async (v) => { await api.put('/settings', { autoFallback: v }); reloadSettings(); }} label="Tự chuyển sang AI khác khi AI đang dùng hết lượt" hint="Nên bật. Tắt đi thì chỉ dùng AI mặc định." /></div>
+      </Section>
+
+      <Section title="AI trả phí (không bắt buộc)" text="Chỉ dùng nếu bạn đã có tài khoản trả tiền. Không có cũng dịch bình thường.">
+        <div className="space-y-2">{paid.map((p) => <Row key={p.id} p={p} />)}</div>
+      </Section>
+
+      <details className="card mb-6 p-5 md:p-7">
+        <summary className="cursor-pointer font-display text-xl font-bold">Nâng cao</summary>
+        <div className="mt-5 space-y-4">{custom.map((p) => <ProviderCard key={p.id} p={p} onSaved={reloadSettings} />)}</div>
+        <div className="mt-6">
+          <h3 className="mb-1 font-semibold">Phân công mô hình</h3>
+          <p className="mb-4 text-sm text-muted">Mặc định dùng Gemini cho mọi việc. Chỉ đổi khi bạn biết mình cần gì.</p>
+          <div className="mb-4"><label className="label">AI mặc định</label><select className="input max-w-sm" value={routing.defaultProvider} onChange={(e) => setRouting({ ...routing, defaultProvider: e.target.value })}>{settings.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></div>
+          <div className="space-y-3">
+            {roles.map(([r, l]) => (
+              <div key={r} className="grid items-end gap-3 md:grid-cols-[1fr_200px_200px]">
+                <div className="text-sm">{l}</div>
+                <select className="input" value={routing[r]?.provider || ''} onChange={(e) => setRouting({ ...routing, [r]: { ...routing[r], provider: e.target.value || undefined } })}><option value="">(mặc định)</option>{settings.providers.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
+                <input className="input" placeholder="Mô hình (tự chọn)" value={routing[r]?.model || ''} onChange={(e) => setRouting({ ...routing, [r]: { ...routing[r], model: e.target.value || undefined } })} />
+              </div>
+            ))}
+          </div>
+          <button className="btn-primary mt-5" onClick={async () => { const { defaultProvider, ...rest } = routing; await api.put('/settings', { defaultProvider, routing: rest }); reloadSettings(); toast('Đã lưu phân công', 'success'); }}><Save size={14} />Lưu</button>
+        </div>
+      </details>
     </>
   );
 }

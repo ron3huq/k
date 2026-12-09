@@ -1,39 +1,24 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpen, KeyRound, Loader2, Upload, ExternalLink, Check } from 'lucide-react';
+import { ArrowRight, BookOpen, Loader2, Upload, Check } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import BackgroundPicker from './BackgroundPicker.jsx';
+import KeyManager from './KeyManager.jsx';
 
-const PROVIDERS = [
-  { id: 'gemini', name: 'Google Gemini', hint: 'Có gói miễn phí — dễ nhất để bắt đầu', link: 'https://aistudio.google.com/apikey', model: 'gemini-2.5-flash', ph: 'AIza…' },
-  { id: 'anthropic', name: 'Claude', hint: 'Văn chương mượt nhất', link: 'https://console.anthropic.com/settings/keys', ph: 'sk-ant-…' },
-  { id: 'openai', name: 'OpenAI', hint: 'GPT', link: 'https://platform.openai.com/api-keys', ph: 'sk-…' },
-];
+const GEMINI = { id: 'gemini', name: 'Gemini', keyUrl: 'https://aistudio.google.com/apikey', free: true };
 
 /** First-run welcome: 3 quick steps, every one skippable. */
 export default function Onboarding({ onImport }) {
-  const { ui, setUi, reloadSettings, toast } = useApp();
+  const { ui, setUi, reloadSettings, settings } = useApp();
   const nav = useNavigate();
   const [step, setStep] = useState(0);
-  const [prov, setProv] = useState(PROVIDERS[0]);
-  const [key, setKey] = useState('');
   const [busy, setBusy] = useState(false);
-  const [keyOk, setKeyOk] = useState(false);
+  const geminiKeys = settings?.providers?.find((p) => p.id === 'gemini')?.keys || [];
   if (ui.onboarded || /[?&]noonboard/.test(window.location.search)) return null;
   const done = () => setUi((u) => ({ ...u, onboarded: true }));
 
-  const saveKey = async () => {
-    setBusy(true);
-    try {
-      const t = await api.post(`/providers/${prov.id}/test`, { apiKey: key.trim(), model: prov.model });
-      if (!t.ok) { toast(t.error || 'Key chưa đúng', 'error'); return; }
-      await api.put('/settings', { providers: { [prov.id]: { apiKey: key.trim(), ...(prov.model ? { model: prov.model } : {}) } }, defaultProvider: prov.id });
-      await reloadSettings(); setKeyOk(true); toast('Đã kết nối AI — sẵn sàng dịch!', 'success');
-      setTimeout(() => setStep(2), 600);
-    } catch (e) { toast(e.message, 'error'); } finally { setBusy(false); }
-  };
   const sample = async () => { setBusy(true); try { const { id } = await api.post('/books/sample'); done(); nav(`/read/${id}`); } finally { setBusy(false); } };
 
   const steps = [
@@ -46,22 +31,20 @@ export default function Onboarding({ onImport }) {
     </div>,
     <div key="1">
       <div className="eyebrow">Bước 2 / 3</div>
-      <h2 className="mt-1 font-display text-3xl font-bold md:text-4xl">Kết nối “bộ não” dịch thuật</h2>
-      <p className="mt-2 text-sm text-muted">App dùng AI để dịch văn chương. Dán một API key là xong — key chỉ nằm trên máy bạn. Chưa có? Bấm “Lấy key” (Gemini có gói miễn phí, mất khoảng 1 phút).</p>
-      <div className="mt-5 grid gap-2 sm:grid-cols-3">
-        {PROVIDERS.map((p) => (
-          <button key={p.id} onClick={() => setProv(p)} className={`rounded-2xl border p-3 text-left transition ${prov.id === p.id ? 'border-accent bg-accent/10 ring-2 ring-accent/40' : 'border-line bg-surface hover:border-accent/50'}`}>
-            <div className="text-sm font-bold">{p.name}</div><div className="text-xs text-muted">{p.hint}</div>
-          </button>
-        ))}
-      </div>
-      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-        <input className="input flex-1 font-mono" type="password" autoComplete="off" placeholder={`Dán API key ${prov.name} (${prov.ph})`} value={key} onChange={(e) => setKey(e.target.value)} />
-        <a className="btn-outline shrink-0" href={prov.link} target="_blank" rel="noreferrer"><ExternalLink size={14} />Lấy key</a>
-      </div>
+      <h2 className="mt-1 font-display text-3xl font-bold md:text-4xl">Kết nối AI dịch — miễn phí</h2>
+      <p className="mt-2 text-sm leading-relaxed text-muted">App dịch bằng Google Gemini, miễn phí. Key chỉ lưu trên máy bạn.</p>
+      <ol className="mt-4 space-y-2 text-sm">
+        {[
+          <>Bấm <b>Lấy key miễn phí</b> bên dưới, đăng nhập Google.</>,
+          <>Bấm <b>Create API key</b> rồi bấm sao chép (key dạng <span className="font-mono">AIzaSy…</span>).</>,
+          <>Dán vào ô dưới rồi bấm <b>Kiểm tra &amp; thêm key</b>.</>,
+        ].map((t, i) => <li key={i} className="flex gap-3"><span className="grad-bg flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white">{i + 1}</span><span className="pt-0.5">{t}</span></li>)}
+      </ol>
+      <div className="mt-4 rounded-2xl border border-line bg-solid/50 p-4"><KeyManager provider={GEMINI} keys={geminiKeys} onChange={reloadSettings} compact /></div>
+      <p className="mt-3 text-xs leading-relaxed text-muted">Mẹo: mỗi key có lượt miễn phí riêng mỗi ngày. Thêm nhiều key (tạo ở các tài khoản Google khác nhau) thì dịch nhanh hơn — app tự xoay vòng, key nào hết lượt sẽ nghỉ và tự dùng lại khi có lượt mới.</p>
       <div className="mt-5 flex items-center justify-between gap-2">
         <button className="btn-ghost" onClick={() => setStep(2)}>Để sau</button>
-        <button className="btn-primary px-6 py-3" disabled={!key.trim() || busy} onClick={saveKey}>{busy ? <Loader2 size={16} className="animate-spin" /> : keyOk ? <Check size={16} /> : <KeyRound size={16} />}Kết nối</button>
+        <button className="btn-primary px-6 py-3" data-testid="onboarding-next" onClick={() => setStep(2)}>{geminiKeys.length ? <><Check size={16} />Tiếp tục</> : <>Bỏ qua<ArrowRight size={16} /></>}</button>
       </div>
     </div>,
     <div key="2">

@@ -215,10 +215,11 @@ function handleError(job, err) {
     case 'quota':
       db.prepare("UPDATE jobs SET status='waiting_quota', attempts=?, last_error=?, next_attempt_at=?, updated_at=datetime('now') WHERE id=?")
         .run(attempts, msg, Date.now() + s.quotaPollMs, job.id);
-      log(job.id, job.book_id, 'warn', 'Tài khoản API hết hạn mức/hết tiền — tạm dừng, chờ nạp thêm. Sẽ tự kiểm tra lại định kỳ.');
-      emit('alert', { kind: 'quota', bookId: job.book_id, message: 'Tạm dừng - chờ nạp thêm hạn mức API' });
+      log(job.id, job.book_id, 'warn', 'Mọi key đều tạm hết lượt — app tự thử lại định kỳ và dịch tiếp, không cần làm gì. Thêm key Gemini khác trong Cài đặt để dịch nhanh hơn.');
+      emit('alert', { kind: 'quota', bookId: job.book_id, message: 'Mọi key tạm hết lượt — sẽ tự dịch tiếp khi có lượt mới' });
       return;
     case 'auth':
+    case 'model_gone':
       db.prepare("UPDATE jobs SET status='waiting_auth', attempts=?, last_error=?, updated_at=datetime('now') WHERE id=?").run(attempts, msg, job.id);
       log(job.id, job.book_id, 'warn', `Lỗi xác thực/cấu hình: ${e.message}`);
       emit('alert', { kind: 'auth', bookId: job.book_id, message: e.message });

@@ -161,7 +161,7 @@ export default function Library({ onImport }) {
           <div className="relative flex flex-wrap items-end justify-between gap-5">
             <div>
               <div className="eyebrow">{greet}</div>
-              <h1 className="grad-text mt-2 font-display text-4xl font-bold leading-[1.05] md:text-6xl">Tủ truyện<br className="sm:hidden" /> của bạn</h1>
+              <h1 className="grad-text mt-2 font-display text-4xl font-bold leading-[1.18] md:text-6xl">Tủ truyện<br className="sm:hidden" /> của bạn</h1>
               {books && <div className="mt-4 flex flex-wrap gap-2 text-xs font-semibold">
                 <span className="rounded-full bg-accent/15 px-3 py-1 text-accent">{fmtNum(books.length)} tác phẩm</span>
                 <span className="rounded-full bg-accent2/15 px-3 py-1 text-accent2">{fmtNum(books.reduce((n, b) => n + (b.chapters || 0), 0))} chương</span>
