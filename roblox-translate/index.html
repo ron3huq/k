@@ -68,6 +68,9 @@ footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px s
 #inp{flex:1;resize:none;border:0;outline:none;background:none;color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-height:calc(1.4em * 5 + 8px);padding:6px 0}
 #send{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
 #send:disabled{opacity:.35}
+#gem{width:42px;height:42px;border-radius:11px;flex:none;display:grid;place-items:center;font:800 15px/1 system-ui;color:var(--acc);background:color-mix(in srgb,var(--acc) 12%,transparent)}
+#gem:disabled{opacity:.35}
+.steps{margin:6px 0 0;padding-left:18px;font-size:12px;color:var(--mute);line-height:1.5}
 .hint{font-size:11px;color:var(--mute);margin:5px 4px 0;display:flex;justify-content:space-between;gap:8px}
 #panel{position:absolute;top:calc(54px + env(safe-area-inset-top));right:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--card);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px;display:none;z-index:20}
 #panel.on{display:block}
@@ -110,6 +113,7 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
 <footer>
   <div class="comp">
     <textarea id="inp" rows="1" placeholder="gõ tiếng việt hoặc dán tiếng anh…" autocomplete="off" spellcheck="false"></textarea>
+    <button id="gem" title="Dịch bằng Gemini web (copy + mở Gemini)" aria-label="Mở Gemini web" disabled>G</button>
     <button id="send" aria-label="Gửi" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
   </div>
   <div class="hint"><span id="dirHint">tự nhận diện</span><span>Enter gửi · Shift+Enter xuống dòng · Esc xoá · ↑ sửa lại</span></div>
@@ -127,6 +131,12 @@ mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;bord
   <textarea class="field" id="keys" placeholder="AIza...&#10;AIza..." spellcheck="false" autocomplete="off"></textarea>
   <div id="keyst" class="small"></div>
   <div class="small">Lấy key: <ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, đăng nhập Google</li><li>Bấm <b>Create API key</b> → copy → dán vào ô trên</li></ol>Key chỉ lưu trên máy này. Key ở <b>project khác nhau</b> mới có thêm lượt (cùng project thì chung lượt). Hết lượt hết key → app tự dùng Google Translate, vẫn luôn ra chữ.</div>
+  <h3>Dự phòng: Gemini web (nút G cạnh ô gõ)</h3>
+  <div class="small">Tạo 1 lần, sau đó không phải viết yêu cầu nữa:</div>
+  <ol class="steps"><li>Bấm <b>Copy hướng dẫn Gem</b> (trang tạo Gem tự mở)</li><li>Đặt tên <i>Roblox Translate</i>, dán vào ô <b>Instructions / Hướng dẫn</b> → <b>Save</b></li><li>Mở Gem đó, copy link trên thanh địa chỉ, dán vào ô dưới</li></ol>
+  <div style="display:flex;gap:8px;margin:8px 0;flex-wrap:wrap"><button class="btn" id="bGemCopy">Copy hướng dẫn Gem</button></div>
+  <input class="field" id="gemUrl" placeholder="link Gem, vd https://gemini.google.com/gem/..." autocomplete="off" spellcheck="false">
+  <div class="small">Có link Gem: nút G chỉ copy câu của bạn → mở Gem → bạn Ctrl+V, Enter. Chưa có: nút G copy kèm yêu cầu dịch đầy đủ → mở Gemini → Ctrl+V, Enter.</div>
   <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="bTest">Kiểm tra key</button><button class="btn" id="bInstall" style="display:none">Cài app</button></div>
   <p class="small" id="instTip">Cài như app: máy tính (Chrome/Edge) bấm biểu tượng cài trên thanh địa chỉ · Android: menu ⋮ → <i>Cài đặt ứng dụng</i> · iPhone (Safari): nút Chia sẻ → <i>Thêm vào MH chính</i>.</p>
 </div>
@@ -176,12 +186,13 @@ function styleEN(line,shout,question){
 
 /* ---------- Gemini with key + model rotation ---------- */
 const G='https://generativelanguage.googleapis.com/v1beta/';
-const DEF_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
-const cool=new Map(); // "key|model" -> until ts
+const DEF_MODELS=['gemini-2.5-flash-lite','gemini-2.0-flash-lite','gemini-2.5-flash','gemini-2.0-flash'];
+const cool=new Map();
+for(const k of Object.keys(localStorage))if(k==='rt.models')localStorage.removeItem(k); // "key|model" -> until ts
 const bad=new Set(); // invalid keys this session
 let rr=0;
 async function modelsFor(key){
-  const c=LS.get('models',null);
+  const c=LS.get('models2',null);
   if(c&&c.t>Date.now()-864e5&&c.k===key.slice(-6))return c.m;
   try{
     const r=await fetch(G+'models?pageSize=200&key='+encodeURIComponent(key));
@@ -189,18 +200,18 @@ async function modelsFor(key){
     const j=await r.json();
     const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
     let m=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/image|tts|audio|live|thinking|native|exp|embed|computer/.test(n));
-    m.sort((a,b)=>{const p=n=>(n.includes('preview')?2:0)+(n.includes('lite')?1:0)+(/-\d{3}$|-\d{2}-\d{4}$/.test(n)?.5:0);return ver(b)-ver(a)||p(a)-p(b)});
+    m.sort((a,b)=>{const p=n=>(n.includes('preview')?4:0)+(n.includes('lite')?0:2)+(/-\d{3}$|-\d{2}-\d{4}$/.test(n)?1:0);return p(a)-p(b)||ver(b)-ver(a)});
     if(!m.length)throw 0;
     // keep best few: newest flash, newest lite, plus defaults as backup
     m=[...new Set([...m.slice(0,5),...DEF_MODELS])];
-    LS.set('models',{t:Date.now(),k:key.slice(-6),m});return m;
+    LS.set('models2',{t:Date.now(),k:key.slice(-6),m});return m;
   }catch(e){return DEF_MODELS}
 }
 let noThinkOK=LS.get('nothink',{});
 async function geminiStream(key,model,sys,user,onText,signal){
   const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.85,maxOutputTokens:2048}};
   const tryThink=noThinkOK[model]!==false;
-  if(tryThink)body.generationConfig.thinkingConfig={thinkingBudget:0};
+  if(tryThink){const v=parseFloat((model.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);if(v>=3)body.generationConfig.thinkingConfig={thinkingLevel:'minimal'};else if(v>=2.5)body.generationConfig.thinkingConfig={thinkingBudget:0}}
   const r=await fetch(`${G}models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
   if(!r.ok){
     const t=await r.text().catch(()=>'');
@@ -329,25 +340,34 @@ async function run(m){
   if(S.keys.length&&cache.has(ck)){m.items=cache.get(ck);m.status='done';m.ms=Math.round(performance.now()-t0);m.cached=true;save();render(m);return}
   const parts=chunks(m.text),slots=parts.map(()=>[]);
   const sys=m.dir==='vi-to-en'?sysVI():sysEN();
-  let usedBasic=false;
+  let usedBasic=false,aiText=false;m.quick=false;m.model='';m.note='';
+  const aiAc=new AbortController();ac.signal.addEventListener('abort',()=>aiAc.abort());
+  const slow=setTimeout(()=>{if(!aiText)aiAc.abort()},9000);
+  // free quick translation shown instantly while the AI writes the gen z version
+  const quick=S.keys.length?basicItems(m.text,m.dir,ac.signal).catch(()=>null):null;
+  quick?.then(q=>{if(q?.length&&!aiText&&m.status==='loading'){m.items=q;m.quick=true;render(m)}});
   try{
     await Promise.all(parts.map(async(p,i)=>{
       try{
-        const r=await aiTranslate(sys,userMsg(p,m.dir),txt=>{slots[i]=parseLines(txt,m.dir,false);m.items=slots.flat();render(m)},n=>{m.retry=n;render(m)},ac.signal);
+        const r=await aiTranslate(sys,userMsg(p,m.dir),txt=>{const it=parseLines(txt,m.dir,false);if(!it.length)return;aiText=true;m.quick=false;slots[i]=it;m.items=slots.flat();render(m)},n=>{m.retry=n;render(m)},aiAc.signal);m.model=r.model;
         slots[i]=parseLines(r.text,m.dir,true);
         if(!slots[i].length)slots[i]=[{output:r.text.trim(),meaning:'',risk:false}];
       }catch(e){
         if(ac.signal.aborted)throw e;
         if(e.net)throw e;
-        slots[i]=await basicItems(p,m.dir,ac.signal);usedBasic=true;
-        if(!e.nokey)m.note=bad.size&&bad.size>=S.keys.length?'key Gemini không hợp lệ, vào ⚙ để sửa — tạm dùng dịch thường':'AI đang hết lượt ở mọi key, đã tự chuyển sang dịch thường';
+        const q=parts.length===1&&quick?await quick:null;
+        slots[i]=q?.length?q:await basicItems(p,m.dir,ac.signal);usedBasic=true;
+        if(aiAc.signal.aborted)m.note='AI trả lời chậm quá, đã dùng bản dịch nhanh';
+        else if(!e.nokey)m.note=bad.size&&bad.size>=S.keys.length?'key Gemini không hợp lệ, vào ⚙ để sửa — tạm dùng dịch thường':'AI đang hết lượt ở mọi key, đã tự chuyển sang dịch thường';
       }
       m.items=slots.flat();render(m);
     }));
+    clearTimeout(slow);m.quick=false;
     m.items=slots.flat();
     m.status='done';m.ms=Math.round(performance.now()-t0);
     if(!usedBasic&&m.items.length){cache.set(ck,m.items);if(cache.size>300)cache.delete(cache.keys().next().value);LS.set('cache',Object.fromEntries(cache))}
   }catch(e){
+    clearTimeout(slow);
     if(ac.signal.aborted&&m.status!=='loading')return;
     m.status='error';
     m.err=!navigator.onLine?'mất mạng rồi — kiểm tra wifi/4G rồi bấm thử lại':e.net||e instanceof TypeError?'không kết nối được sau 3 lần thử':'dịch bị lỗi ('+(e.message||'không rõ')+')';
@@ -376,7 +396,7 @@ function node(m){
 }
 function fill(w,m){
   const [me,tag,res]=w.children;hl(me,m.text);
-  tag.textContent=(m.dir==='vi-to-en'?'Việt → Anh':'Anh → Việt')+(m.cached?' · có sẵn':'')+(m.ms!=null?` · ${m.ms<1000?m.ms+'ms':(m.ms/1000).toFixed(1)+'s'}`:'');
+  tag.textContent=(m.dir==='vi-to-en'?'Việt → Anh':'Anh → Việt')+(m.cached?' · có sẵn':'')+(m.model?' · '+m.model.replace('gemini-',''):'')+(m.ms!=null?` · ${m.ms<1000?m.ms+'ms':(m.ms/1000).toFixed(1)+'s'}`:'');
   res.textContent='';
   for(const it of m.items||[]){
     const c=document.createElement('div');c.className='card'+(it.risk?' risk':'')+(m.dir==='en-to-vi'?' vi':'');
@@ -399,11 +419,11 @@ function fill(w,m){
   if(m.note){const s=document.createElement('div');s.className='status';s.textContent='ℹ '+m.note;res.append(s)}
   if(m.status==='loading'){
     const s=document.createElement('div');s.className='status';s.innerHTML='<span class="spin"></span>';
-    s.append(m.retry?`đang thử lại (${Math.min(m.retry,3)}/3)…`:(m.items?.length?'đang viết…':'đang dịch…'));res.append(s);
+    s.append(m.retry?`đang thử lại (${Math.min(m.retry,3)}/3)…`:m.quick?'bản nhanh ở trên · AI đang viết bản Gen Z…':(m.items?.length?'đang viết…':'đang dịch…'));res.append(s);
   }
   if(m.status==='error'){
     const e=document.createElement('div');e.className='err';const sp=document.createElement('span');sp.textContent='✕ '+(m.err||'lỗi');
-    const b=document.createElement('button');b.className='btn';b.textContent='thử lại';b.onclick=()=>run(m);e.append(sp,b);res.append(e);
+    const b=document.createElement('button');b.className='btn';b.textContent='thử lại';b.onclick=()=>run(m);const g=document.createElement('button');g.className='btn';g.textContent='Gemini web';g.onclick=()=>toGemini(m.text);e.append(sp,b,g);res.append(e);
   }
 }
 function render(m){const w=log.querySelector(`.grp[data-id="${m.id}"]`);if(w){const nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<120;fill(w,m);if(nearEnd)scrollEnd()}}
@@ -422,7 +442,7 @@ async function copy(t,b){
 
 /* ---------- input ---------- */
 function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'}
-function upd(){const t=inp.value.trim();sendB.disabled=!t;$('#dirHint').textContent=S.dir!=='auto'?(S.dir==='vi-to-en'?'ép: Việt → Anh':'ép: Anh → Việt'):t?(detect(t)==='vi-to-en'?'tự nhận: Việt → Anh Gen Z':'tự nhận: Anh → giải nghĩa Việt'):'tự nhận diện'}
+function upd(){const t=inp.value.trim();sendB.disabled=!t;$('#gem').disabled=!t&&!lastSent;$('#dirHint').textContent=S.dir!=='auto'?(S.dir==='vi-to-en'?'ép: Việt → Anh':'ép: Anh → Việt'):t?(detect(t)==='vi-to-en'?'tự nhận: Việt → Anh Gen Z':'tự nhận: Anh → giải nghĩa Việt'):'tự nhận diện'}
 inp.addEventListener('input',()=>{grow();upd()});
 inp.addEventListener('keydown',e=>{
   if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}
@@ -455,6 +475,36 @@ $('#bTest').onclick=async()=>{
 function setMode(){const ai=S.keys.filter(k=>!bad.has(k)).length;$('#mode').textContent=ai?'AI Gen Z':'dịch thường';$('#banner').classList.toggle('on',!ai)}
 function net(){$('#dot').classList.toggle('off',!navigator.onLine);$('#dot').title=navigator.onLine?'đã kết nối':'mất mạng'}
 addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- Gemini web helper ---------- */
+const GEM_RULES=()=>`Bạn là máy dịch chat Roblox/Discord cho một bạn người Việt. Tôi sẽ chỉ dán đúng câu cần dịch, không kèm yêu cầu gì. Tự nhận biết:
+
+A) Nếu là TIẾNG VIỆT (có thể không dấu, viết tắt, teencode: ko=không, dc=được, j=gì, mk=mình, m=mày, t=tao): dịch sang tiếng Anh như teen Gen Z native gõ chat game.
+- viết thường hết, trừ khi câu gốc VIẾT HOA (hét) thì viết HOA; tên riêng giữ hoa
+- không dấu câu, chỉ được dùng dấu ' trong từ viết tắt và dấu ? cuối câu NẾU thật sự là câu hỏi
+- câu dài nhiều ý thì tách thành nhiều tin ngắn, mỗi tin 1 dòng
+- slang ${S.slang==='chill'?'nhẹ, ít slang':S.slang==='heavy'?'đậm (fr fr, no cap, ong, bruh, deadass) nhưng vẫn dễ đọc':'vừa phải, tự nhiên (ngl, fr, lowkey, bro, tbh)'}, không gượng, không giống máy dịch
+- ${S.safe?'Roblox sẽ che (####) từ tục, số điện thoại, link, tên mạng xã hội, thông tin cá nhân: hãy né các từ đó mà vẫn giữ ý. ':''}không bao giờ tự bịa số điện thoại, link, thông tin cá nhân
+- mỗi tin nhắn nằm trong 1 khối code riêng (để tôi bấm copy), sau cùng 1 dòng "nghĩa:" giải thích ngắn bằng tiếng Việt. Không viết gì khác.
+
+B) Nếu là TIẾNG ANH / slang: dịch sang tiếng Việt dễ hiểu kiểu học sinh, rồi giải thích ngắn các slang khó (vd "sus" = đáng nghi, "mb" = my bad, xin lỗi nha). Câu ngắn kiểu gg, lol, ok cũng coi là tiếng Anh. Không viết gì khác.
+
+Ví dụ: "ban co nho toi ko" → do you even remember me?
+"GIOI QUA VAY TROI OI" → YOOO THAT'S INSANE`;
+const gemUrlEl=$('#gemUrl');gemUrlEl.value=LS.get('gemUrl','');
+gemUrlEl.addEventListener('input',()=>{const v=gemUrlEl.value.trim();LS.set('gemUrl',/^https:\/\/gemini\.google\.com\//.test(v)?v:'')});
+async function clip(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}a.remove();return ok}}
+$('#bGemCopy').onclick=async()=>{const ok=await clip(GEM_RULES());window.open('https://gemini.google.com/gems/create','rt_gemini');toast(ok?'đã copy hướng dẫn, dán vào ô Instructions':'không copy được')};
+async function toGemini(text){
+  text=(text||'').trim();if(!text)return;
+  const gem=LS.get('gemUrl','');
+  const payload=gem?text:GEM_RULES()+'\n\nCâu cần dịch:\n'+text;
+  const ok=await clip(payload);
+  window.open(gem||'https://gemini.google.com/app','rt_gemini');
+  toast(ok?'đã copy · qua Gemini bấm Ctrl+V rồi Enter':'không copy được');
+}
+$('#gem').onclick=()=>{const t=inp.value.trim()||lastSent;toGemini(t)};
+window.__toGemini=toGemini;
 
 /* ---------- PWA ---------- */
 let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInstall').style.display=''});
