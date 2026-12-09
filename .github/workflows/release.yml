@@ -103,7 +103,7 @@ jobs:
     defaults: { run: { working-directory: . } }
     steps:
       - uses: actions/download-artifact@v4
-        with: { path: out, merge-multiple: true }
+        with: { path: out, merge-multiple: true, pattern: '{web,android,desktop-*}' }
       - run: ls -la out
       - uses: softprops/action-gh-release@v2
         with:
