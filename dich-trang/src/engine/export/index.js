@@ -138,7 +138,7 @@ export async function toDocx(bookId, lang) {
     }
   }
   const doc = new Document({
-    creator: 'Dịch Trang', title: data.title,
+    creator: 'TuhuLib', title: data.title,
     styles: { default: { document: { run: { font: 'Times New Roman', size: 26 } } } },
     features: { updateFields: true },
     sections: [{ properties: {}, footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ children: [PageNumber.CURRENT] })] })] }) }, children }],
@@ -151,7 +151,7 @@ export async function toPdf(bookId, lang) {
   const data = await collectBook(bookId, lang);
   const fonts = await Promise.all(['DejaVuSerif.ttf', 'DejaVuSerif-Bold.ttf', 'DejaVuSerif-Italic.ttf', 'DejaVuSerif-BoldItalic.ttf'].map(font));
   return new Promise((resolve, reject) => {
-    const doc = new PDFDocument({ size: 'A5', margins: { top: 60, bottom: 60, left: 55, right: 55 }, bufferPages: true, font: fonts[0], info: { Title: data.title, Author: data.author, Creator: 'Dịch Trang' } });
+    const doc = new PDFDocument({ size: 'A5', margins: { top: 60, bottom: 60, left: 55, right: 55 }, bufferPages: true, font: fonts[0], info: { Title: data.title, Author: data.author, Creator: 'TuhuLib' } });
     const chunks = [];
     doc.on('data', (c) => chunks.push(c));
     doc.on('end', () => resolve({ buffer: new Blob(chunks, { type: 'application/pdf' }), ext: 'pdf', mime: 'application/pdf', title: data.title }));

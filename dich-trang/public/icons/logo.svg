@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+  <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="60" y1="16" x2="452" y2="496"><stop offset="0" stop-color="#05265f"/><stop offset=".52" stop-color="#0a5fd3"/><stop offset="1" stop-color="#16c4ea"/></linearGradient>
+  <radialGradient id="glow" cx="256" cy="190" r="210" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#7fd6ff" stop-opacity=".55"/><stop offset="1" stop-color="#7fd6ff" stop-opacity="0"/></radialGradient>
+  <clipPath id="tile"><rect x="16" y="16" width="480" height="480" rx="116"/></clipPath>
+</defs>
+<g clip-path="url(#tile)">
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <rect width="512" height="512" fill="url(#glow)"/>
+  <g transform="">
+  <!-- page block (thickness) -->
+  <g fill="#bfe4ff">
+    <path d="M248 270 C210 246 156 240 100 252 L100 156 C156 142 212 152 248 180 Z"/>
+    <path d="M264 270 C302 246 356 240 412 252 L412 156 C356 142 300 152 264 180 Z"/>
+  </g>
+  <g fill="#ffffff">
+    <path d="M248 256 C210 232 156 226 100 238 L100 138 C156 124 212 134 248 162 Z"/>
+    <path d="M264 256 C302 232 356 226 412 238 L412 138 C356 124 300 134 264 162 Z"/>
+  </g>
+  <!-- spine going down into the fist -->
+  <rect x="249" y="160" width="14" height="124" rx="7" fill="#bfe4ff"/>
+  <!-- forearm (tapers toward the wrist) -->
+  <path d="M226 340 L286 340 L304 520 L208 520 Z" fill="#ffffff"/>
+  <!-- fist: four knuckles on top, cut out from what is behind it -->
+  <path d="M204 300 L204 288 A13 13 0 0 1 230 288 A13 13 0 0 1 256 288 A13 13 0 0 1 282 288 A13 13 0 0 1 308 288 L308 330 C308 346 296 358 280 358 L232 358 C216 358 204 346 204 330 Z" fill="url(#bg)" stroke="url(#bg)" stroke-width="14" stroke-linejoin="round"/>
+  <path d="M204 300 L204 288 A13 13 0 0 1 230 288 A13 13 0 0 1 256 288 A13 13 0 0 1 282 288 A13 13 0 0 1 308 288 L308 330 C308 346 296 358 280 358 L232 358 C216 358 204 346 204 330 Z" fill="#ffffff"/>
+  <!-- knuckle creases -->
+  <g stroke="url(#bg)" stroke-width="6" stroke-linecap="round"><path d="M230 290 V304"/><path d="M256 290 V304"/><path d="M282 290 V304"/></g>
+  <!-- thumb: one diagonal stroke across the front -->
+  <path d="M214 336 C240 322 268 318 296 320" stroke="url(#bg)" stroke-width="7" stroke-linecap="round" fill="none"/>
+  <!-- coral ribbon -->
+  <path d="M322 128 L346 126 L346 218 L334 206 L322 218 Z" fill="#ff7a59"/>
+</g>
+</g>
+</svg>

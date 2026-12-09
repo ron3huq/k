@@ -4,13 +4,14 @@ import { writeFile, removePath, extOf } from '../storage.js';
 import { createBook, runImport, colorFor, assignVolumes } from '../parser/index.js';
 import { enqueueBook, bookProgress, pauseBook, resumeBook, cancelBook, enqueueRetranslate, verifyBook } from '../translator/queue.js';
 import { snapshotChapter } from '../translator/glossary.js';
-import { sanitizeInline, wordCount, stripTags } from '../translator/util.js';
+import { sanitizeInline, wordCount, stripTags, escapeHtml } from '../translator/util.js';
+import { cleanText } from '../parser/cleantext.js';
 import { createSampleBook } from './sample.js';
 import { emit } from '../events.js';
 
 export const books = Router();
 
-const parseJ = (s, d) => { try { return s ? JSON.parse(s) : d; } catch { return d; } };
+const parseJ = (s, d) => { if (s && typeof s === 'object') return s; try { return s ? JSON.parse(s) : d; } catch { return d; } };
 const PRESET_TAG = { lightnovel: 'Light Novel', xianxia: 'Tiên hiệp', urban: 'Đô thị', western: 'Phương Tây', vietnamese: 'Thuần Việt', literal: 'Văn học' };
 /** Tags guessed from the AI book profile until the user sets their own. */
 function autoTags(b) {
@@ -19,7 +20,7 @@ function autoTags(b) {
   if (Array.isArray(a?.tags)) t.push(...a.tags);
   else if (a?.genre) t.push(...String(a.genre).split(/[,;/]| và /).map((x) => x.trim()).filter((x) => x && x.length < 28).slice(0, 4));
   if (!t.length && b.kind !== 'original') t.push(PRESET_TAG[b.preset] || 'Truyện dịch');
-  if (b.kind === 'original') t.push('Sáng tác');
+  if (b.kind === 'original') t.push(b.origin === 'translated' ? 'Truyện dịch' : 'Sáng tác');
   return [...new Set(t.map((x) => x[0].toUpperCase() + x.slice(1)))].slice(0, 6);
 }
 
@@ -46,7 +47,7 @@ function bookSummary(b) {
 }
 
 books.get('/', (req, res) => {
-  const rows = getDb().prepare('SELECT * FROM books ORDER BY COALESCE(last_opened_at, created_at) DESC').all();
+  const rows = getDb().prepare("SELECT * FROM books WHERE merge_into IS NULL OR status='error' ORDER BY COALESCE(last_opened_at, created_at) DESC").all();
   res.json(rows.map(bookSummary));
 });
 
@@ -58,6 +59,7 @@ books.post('/import', upload.single('file'), async (req, res) => {
       title: b.title, author: b.author, preset: b.preset || 'western', targets,
       sourceLang: b.sourceLang || 'auto', customPrompt: b.customPrompt || '', strict: b.strict === 'true' || b.strict === true,
       autoTranslate: b.autoTranslate !== 'false' && b.autoTranslate !== false, collection: b.collection || null,
+      asWork: parseJ(b.asWork, null),
       ...(req.file ? { file: req.file } : { text: b.text ?? '' }),
     });
     res.json({ id });
@@ -72,12 +74,21 @@ books.post('/sample', (req, res) => res.json({ id: createSampleBook() }));
 /** Writing Studio: a brand-new original work (no source file). */
 books.post('/new', (req, res) => {
   const db = getDb();
-  const { title = 'Truyện mới', author = '', genre = '', synopsis = '' } = req.body || {};
-  const id = db.prepare("INSERT INTO books(title, title_vi, author, kind, source_format, status, cover_color, targets, analysis) VALUES(?,?,?, 'original', 'studio', 'done', ?, '[\"vi\"]', ?)")
-    .run(title, title, author, colorFor(title), JSON.stringify({ genre, synopsis })).lastInsertRowid;
-  const ch = db.prepare("INSERT INTO chapters(book_id, idx, title, title_vi) VALUES(?,1,'Chương 1','Chương 1')").run(id).lastInsertRowid;
-  db.prepare("INSERT INTO blocks(chapter_id, book_id, idx, type, src, vi) VALUES(?,?,0,'p','','')").run(ch, id);
-  res.json({ id });
+  const b = req.body || {};
+  const title = String(b.title || '').trim() || 'Truyện mới';
+  const tags = Array.isArray(b.tags) ? b.tags.map((x) => String(x).trim()).filter(Boolean).slice(0, 12) : null;
+  const id = db.prepare(`INSERT INTO books(title, title_vi, author, kind, source_format, status, cover_color, targets, analysis, origin, alt_title, artist, translator, source_note, status_label, summary, tags)
+    VALUES(?,?,?, 'original', 'studio', 'done', ?, '["vi"]', ?, ?,?,?,?,?,?,?,?)`)
+    .run(title, title, b.author || '', colorFor(title), JSON.stringify({ genre: b.genre || (tags || []).join(', '), synopsis: b.synopsis || b.summary || '' }),
+      b.origin === 'translated' ? 'translated' : 'own', b.alt_title || null, b.artist || null, b.translator || null, b.source_note || null,
+      b.status_label || 'Đang tiến hành', b.summary || b.synopsis || null, tags ? JSON.stringify(tags) : null).lastInsertRowid;
+  let ch = null;
+  if (b.firstChapter !== false) {
+    ch = db.prepare("INSERT INTO chapters(book_id, idx, title, title_vi, volume) VALUES(?,1,'Chương 1','Chương 1',?)").run(id, b.volume || null).lastInsertRowid;
+    db.prepare("INSERT INTO blocks(chapter_id, book_id, idx, type, src, vi) VALUES(?,?,0,'p','','')").run(ch, id);
+  }
+  emit('library', {});
+  res.json({ id, chapterId: ch });
 });
 
 books.get('/:id', (req, res) => {
@@ -95,7 +106,7 @@ books.get('/:id', (req, res) => {
 
 books.patch('/:id', (req, res) => {
   const db = getDb();
-  const allowed = ['title', 'title_vi', 'title_en', 'author', 'preset', 'custom_prompt', 'strict_mode', 'collection', 'cover_color', 'source_lang', 'summary', 'favorite', 'rating', 'artist', 'status_label'];
+  const allowed = ['title', 'title_vi', 'title_en', 'author', 'preset', 'custom_prompt', 'strict_mode', 'collection', 'cover_color', 'source_lang', 'summary', 'favorite', 'rating', 'artist', 'status_label', 'origin', 'translator', 'source_note', 'alt_title'];
   const sets = []; const vals = [];
   for (const k of allowed) if (k in req.body) { sets.push(`${k}=?`); vals.push(typeof req.body[k] === 'boolean' ? Number(req.body[k]) : req.body[k]); }
   if ('targets' in req.body) { sets.push('targets=?'); vals.push(JSON.stringify(req.body.targets)); }
@@ -228,14 +239,27 @@ chapters.put('/:id', (req, res) => {
 
 chapters.post('/', (req, res) => {
   const db = getDb();
-  const { book_id, title = 'Chương mới', after_idx } = req.body || {};
+  const { book_id, after_idx, volume, text } = req.body || {};
+  const title = cleanText(String(req.body?.title || '').trim()) || 'Chương mới';
   const max = db.prepare('SELECT COALESCE(MAX(idx),0) m FROM chapters WHERE book_id=?').get(book_id).m;
-  const idx = after_idx != null ? after_idx + 1 : max + 1;
-  db.transaction(() => {
+  // a new chapter in a volume goes right after that volume's last chapter
+  let idx = after_idx != null ? after_idx + 1 : max + 1;
+  if (after_idx == null && volume !== undefined) {
+    const last = db.prepare('SELECT MAX(idx) m FROM chapters WHERE book_id=? AND volume IS ?').get(book_id, volume || null).m;
+    if (last != null) idx = last + 1;
+  }
+  const paras = String(text || '').replace(/\r/g, '').split(/\n+/).map((x) => cleanText(x).replace(/[ \t]{2,}/g, ' ').trim()).filter(Boolean);
+  const id = db.transaction(() => {
     db.prepare('UPDATE chapters SET idx=idx+1 WHERE book_id=? AND idx>=?').run(book_id, idx);
+    const cid = db.prepare('INSERT INTO chapters(book_id, idx, title, title_vi, volume, word_count) VALUES(?,?,?,?,?,?)')
+      .run(book_id, idx, title, title, volume || null, paras.reduce((n, p) => n + wordCount(p), 0)).lastInsertRowid;
+    const ins = db.prepare("INSERT INTO blocks(chapter_id, book_id, idx, type, src, vi) VALUES(?,?,?,'p',?,?)");
+    if (!paras.length) ins.run(cid, book_id, 0, '', '');
+    paras.forEach((p, i) => { const h = escapeHtml(p); ins.run(cid, book_id, i, p, h); });
+    db.prepare("UPDATE books SET updated_at=datetime('now') WHERE id=?").run(book_id);
+    return cid;
   })();
-  const id = db.prepare('INSERT INTO chapters(book_id, idx, title, title_vi) VALUES(?,?,?,?)').run(book_id, idx, title, title).lastInsertRowid;
-  db.prepare("INSERT INTO blocks(chapter_id, book_id, idx, type, src, vi) VALUES(?,?,0,'p','','')").run(id, book_id);
+  emit('library', {});
   res.json({ id });
 });
 

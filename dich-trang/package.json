@@ -1,7 +1,7 @@
 {
   "name": "dich-trang",
   "version": "1.0.0",
-  "description": "Dịch Trang — đọc & dịch truyện, chạy ngay trên máy bạn",
+  "description": "TuhuLib — đọc, dịch và đăng truyện, chạy ngay trên máy bạn",
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "node scripts/copy-assets.mjs && vite",
@@ -63,8 +63,8 @@
   "type": "module",
   "build": {
     "appId": "app.dichtrang.desktop",
-    "productName": "Dich Trang",
-    "artifactName": "DichTrang-${os}-${arch}.${ext}",
+    "productName": "TuhuLib",
+    "artifactName": "TuhuLib-${os}-${arch}.${ext}",
     "files": [
       "electron/**",
       "dist/**",
@@ -102,7 +102,7 @@
       "perMachine": false,
       "runAfterFinish": true,
       "createDesktopShortcut": true,
-      "shortcutName": "Dịch Trang"
+      "shortcutName": "TuhuLib"
     },
     "linux": {
       "target": [

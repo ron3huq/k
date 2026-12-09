@@ -109,7 +109,7 @@ function cleanupEmpty(bookId) {
  * Create a book from an uploaded file (already saved to disk) or pasted text and parse it in the background.
  * Returns the new book id immediately.
  */
-export async function createBook({ title, author, file, text, preset = 'western', targets = ['vi'], sourceLang = 'auto', customPrompt = '', strict = false, autoTranslate = true, collection = null }) {
+export async function createBook({ title, author, file, text, preset = 'western', targets = ['vi'], sourceLang = 'auto', customPrompt = '', strict = false, autoTranslate = true, collection = null, asWork = null }) {
   const db = getDb();
   const originalName = file?.name || '';
   const format = text != null ? 'paste' : formatOf(originalName);
@@ -128,6 +128,12 @@ export async function createBook({ title, author, file, text, preset = 'western'
   const name = title?.trim() || (originalName ? baseName(originalName) : (text || '').trim().split('\n')[0].slice(0, 60)) || 'Tác phẩm chưa đặt tên';
   const id = db.prepare(`INSERT INTO books(title, author, source_format, source_file, preset, custom_prompt, targets, source_lang, strict_mode, cover_color, status, source_checksum, collection)
     VALUES(?,?,?,?,?,?,?,?,?,?,'importing',?,?)`).run(name, author || null, format, stored, preset, customPrompt || '', JSON.stringify(targets), sourceLang, strict ? 1 : 0, colorFor(name), checksum, collection).lastInsertRowid;
+  if (asWork) {
+    const w = asWork;
+    db.prepare(`UPDATE books SET kind='original', title_vi=?, origin=?, translator=?, source_note=?, alt_title=?, artist=?, status_label=?, summary=?, tags=?, merge_into=?, merge_volume=? WHERE id=?`)
+      .run(name, w.origin || 'translated', w.translator || null, w.source_note || null, w.alt_title || null, w.artist || null, w.status_label || null, w.summary || null,
+        w.tags ? JSON.stringify(w.tags) : null, w.merge_into || null, w.merge_volume || null, id);
+  }
   runImport(id, { autoTranslate }).catch(() => {});
   return id;
 }
@@ -183,8 +189,16 @@ export async function runImport(bookId, { autoTranslate = true } = {}) {
     const t = report.title && report.title.length > 2 && !/^(untitled|microsoft word)/i.test(report.title) && book.source_format !== 'paste' ? report.title : null;
     db.prepare("UPDATE books SET status='ready', source_lang=?, title=COALESCE(?, title), author=COALESCE(author, ?), import_report=?, updated_at=datetime('now') WHERE id=?")
       .run(lang, t, report.author || null, JSON.stringify({ ...report, warnings: sink.state.warnings.slice(0, 200), blocks: nBlocks }), bookId);
+    const fresh = db.prepare('SELECT kind, merge_into, merge_volume FROM books WHERE id=?').get(bookId);
+    if (fresh.kind === 'original') {
+      // a ready-made translation / own manuscript: the imported text IS the final Vietnamese text
+      db.prepare("UPDATE blocks SET vi=src WHERE book_id=? AND type IN ('p','h')").run(bookId);
+      db.prepare('UPDATE chapters SET title_vi=title WHERE book_id=?').run(bookId);
+      db.prepare("UPDATE books SET status='done', title_vi=COALESCE(title_vi, title) WHERE id=?").run(bookId);
+      if (fresh.merge_into) { mergeInto(bookId, fresh.merge_into, fresh.merge_volume); emit('library', {}); return; }
+    }
     emit('import', { bookId, done: 1, total: 1, finished: true });
-    if (autoTranslate) {
+    if (autoTranslate && fresh.kind !== 'original') {
       try { enqueueBook(bookId); } catch { /* the queue retries later */ }
     }
   } catch (e) {
@@ -195,6 +209,18 @@ export async function runImport(bookId, { autoTranslate = true } = {}) {
   } finally {
     importing.delete(bookId);
   }
+}
+
+/** Move every chapter of a freshly imported temp book to the end of another book, then drop the temp book. */
+function mergeInto(fromId, toId, volume) {
+  const db = getDb();
+  const max = db.prepare('SELECT COALESCE(MAX(idx),0) m FROM chapters WHERE book_id=?').get(toId).m;
+  db.transaction(() => {
+    db.prepare('UPDATE chapters SET book_id=?, idx=idx+?, volume=COALESCE(?, volume) WHERE book_id=?').run(toId, max, volume || null, fromId);
+    db.prepare('UPDATE blocks SET book_id=? WHERE book_id=?').run(toId, fromId);
+    db.prepare("UPDATE books SET updated_at=datetime('now') WHERE id=?").run(toId);
+    db.prepare('DELETE FROM books WHERE id=?').run(fromId);
+  })();
 }
 
 /** Imports interrupted by a crash are restarted on launch. */

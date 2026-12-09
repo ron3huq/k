@@ -1,5 +1,5 @@
 /**
- * Dịch Trang engine — runs entirely inside this Web Worker (no server):
+ * TuhuLib engine — runs entirely inside this Web Worker (no server):
  * SQLite library (OPFS), file parsers, the persistent translation queue, exports and backups.
  * The UI talks to it with HTTP-style requests over postMessage (see src/lib/api.js).
  */

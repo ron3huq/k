@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
@@ -10,19 +12,25 @@ export function Media({ src, ...props }) {
 }
 
 export function Modal({ open, onClose, children, width = 'max-w-2xl', title, subtitle }) {
-  return (
+  useEffect(() => {
+    if (!open) return undefined;
+    const k = (e) => { if (e.key === 'Escape') onClose?.(); };
+    window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k);
+  }, [open, onClose]);
+  // rendered at the top of the page so no tab bar, header or scroll area can ever cover it
+  return createPortal(
     <AnimatePresence>
       {open && (
-        <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+        <motion.div className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
           <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={onClose} />
           <motion.div
-            className={`relative w-full ${width} max-h-[92vh] overflow-auto rounded-4xl bg-solid/90 shadow-soft border border-line backdrop-blur-2xl`}
+            className={`safe-b relative w-full ${width} max-h-[94dvh] overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-4xl border border-line bg-solid/95 shadow-soft backdrop-blur-2xl sm:max-h-[90dvh] sm:rounded-4xl`}
             initial={{ y: 24, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 12, scale: 0.98, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
           >
             {title && (
-              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-solid/80 px-7 py-5 backdrop-blur-xl">
-                <div><h2 className="font-display text-2xl font-semibold">{title}</h2>{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
+              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-solid/90 px-5 py-4 backdrop-blur-xl sm:px-7 sm:py-5">
+                <div className="min-w-0"><h2 className="break-words font-display text-xl font-semibold sm:text-2xl">{title}</h2>{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
                 <button className="icon-btn" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
               </div>
             )}
@@ -30,7 +38,8 @@ export function Modal({ open, onClose, children, width = 'max-w-2xl', title, sub
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
 
@@ -38,15 +47,15 @@ export function Toasts() {
   const { toasts } = useApp();
   const icon = { success: CheckCircle2, error: AlertTriangle, info: Info };
   return (
-    <div className="pointer-events-none fixed bottom-24 right-4 z-[70] md:bottom-5 md:right-5 flex flex-col gap-2">
+    <div className="pointer-events-none fixed inset-x-4 bottom-24 z-[70] flex flex-col items-center gap-2 md:inset-x-auto md:bottom-5 md:right-5 md:items-end">
       <AnimatePresence>
         {toasts.map((t) => {
           const I = icon[t.kind] || Info;
           return (
-            <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 40 }}
-              className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-line bg-solid/90 px-4 py-3 text-sm shadow-soft backdrop-blur-xl">
-              <I size={18} className={t.kind === 'error' ? 'text-rose-500' : t.kind === 'success' ? 'text-emerald-600' : 'text-accent'} />
-              <span className="leading-snug">{t.msg}</span>
+            <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 8 }}
+              className="pointer-events-auto flex w-max max-w-full items-start gap-3 md:max-w-sm rounded-2xl border border-line bg-solid/90 px-4 py-3 text-sm shadow-soft backdrop-blur-xl">
+              <I size={18} className={'mt-px shrink-0 ' + (t.kind === 'error' ? 'text-rose-500' : t.kind === 'success' ? 'text-emerald-600' : 'text-accent')} />
+              <span className="min-w-0 break-words leading-snug">{t.msg}</span>
             </motion.div>
           );
         })}
@@ -98,11 +107,16 @@ export function BookCover({ book, className = '', size = 'md', showProgress = fa
             {pattern === 3 && [...Array(7)].map((_, i) => <path key={i} d={`M-10 ${30 + i * 16} Q 30 ${18 + i * 16} 55 ${32 + i * 16} T 110 ${26 + i * 16}`} fill="none" stroke="#fff" strokeOpacity={0.12 + i * 0.03} strokeWidth="2.5" />)}
             {pattern === 4 && <><rect x="18" y="22" width="64" height="64" rx="32" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1" /><path d="M50 30 L56 50 L76 54 L56 60 L50 80 L44 60 L24 54 L44 50Z" fill="#fff" fillOpacity=".55" /></>}
           </svg>
-          <div className="relative flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[.25em] opacity-90"><span className="h-1 w-1 rounded-full bg-white" />{book.kind === 'original' ? 'Sáng tác' : 'Bản dịch'}</div>
-          <div className="relative">
-            <div className={`font-display ${fs} font-bold leading-[1.12] drop-shadow-[0_2px_8px_rgb(0_0_0/.35)] [text-wrap:balance]`}>{title}</div>
-            {book.author && size !== 'sm' && <div className="mt-2 text-[9px] font-semibold uppercase tracking-[.18em] opacity-85">{book.author}</div>}
+          {size === 'sm' ? (
+            // too small for a title: one big initial reads better than squeezed text
+            <div className="relative m-auto font-display text-lg font-bold drop-shadow-[0_2px_6px_rgb(0_0_0/.35)]">{[...String(title || '?').trim()][0]?.toUpperCase()}</div>
+          ) : <>
+          <div className="relative flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[.25em] opacity-90"><span className="h-1 w-1 shrink-0 rounded-full bg-white" /><span className="truncate">{book.kind === 'original' && book.origin !== 'translated' ? 'Sáng tác' : 'Bản dịch'}</span></div>
+          <div className="relative min-w-0">
+            <div className={`line-clamp-4 break-words font-display ${fs} font-bold leading-[1.12] drop-shadow-[0_2px_8px_rgb(0_0_0/.35)] [text-wrap:balance]`}>{title}</div>
+            {book.author && <div className="mt-2 truncate text-[9px] font-semibold uppercase tracking-[.18em] opacity-85">{book.author}</div>}
           </div>
+          </>}
         </div>
       )}
       <div className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-black/35 via-white/15 to-transparent" />

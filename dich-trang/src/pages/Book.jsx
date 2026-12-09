@@ -355,14 +355,15 @@ export default function Book() {
           <div className="relative min-w-0 flex-1">
             <button onClick={() => nav('/')} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} />Thư viện</button>
             <div className="flex flex-wrap gap-1.5">
-              <span className="chip">{book.kind === 'original' ? 'Tự sáng tác' : PRESET_NAMES[book.preset] || book.preset}</span>
+              <span className="chip">{book.kind === 'original' ? (book.origin === 'translated' ? 'Bản dịch' : 'Tự sáng tác') : PRESET_NAMES[book.preset] || book.preset}</span>
+              {book.status_label && <span className="chip">{book.status_label}</span>}
               {book.kind !== 'original' && <span className="chip">{book.source_lang?.toUpperCase()} → {book.targets.map((t) => t.toUpperCase()).join(' + ')}</span>}
               {book.strict_mode ? <span className="chip"><ShieldCheck size={11} />Nghiêm ngặt</span> : null}
               {book.edited ? <span className="chip">Đã chỉnh sửa</span> : null}
             </div>
             <h1 className="mt-4 font-display text-3xl font-bold leading-tight md:text-5xl [text-wrap:balance]">{book.title_vi || book.title}</h1>
-            {book.title_vi && book.title_vi !== book.title && <p className="mt-2 text-lg italic text-muted">{book.title}</p>}
-            <p className="mt-3 text-sm text-muted">{book.author || 'Không rõ tác giả'} · {book.chapters} chương · {fmtNum(book.words)} chữ</p>
+            {(book.alt_title || (book.title_vi && book.title_vi !== book.title)) && <p className="mt-2 break-words text-lg italic text-muted">{book.alt_title || book.title}</p>}
+            <p className="mt-3 text-sm text-muted">{[book.author || 'Không rõ tác giả', book.artist && `Họa sĩ: ${book.artist}`, book.translator && `Dịch: ${book.translator}`, book.source_note && `Nguồn: ${book.source_note}`, `${book.chapters} chương`, `${fmtNum(book.words)} chữ`].filter(Boolean).join(' · ')}</p>
             <div className="mt-8 flex flex-wrap gap-2">
               {first && <Link to={`/read/${book.id}/${cont || first.id}`} className="btn-primary px-6 py-2.5"><BookOpen size={16} />{cont ? `Đọc tiếp · chương ${book.reading.chapter_idx}` : 'Bắt đầu đọc'}</Link>}
               {book.kind === 'original' && first && <Link to={`/write/${book.id}/${cont || first.id}`} className="btn-accent"><Pencil size={15} />Viết tiếp</Link>}

@@ -1,4 +1,4 @@
-# Dịch Trang 📚✨
+# TuhuLib
 
 Thả file truyện (PDF, EPUB, DOCX, TXT) vào là có **bản dịch tiếng Việt mượt như sách in**, đọc ngay trong một giao diện sống động với phông nền động do bạn chọn.
 
@@ -8,10 +8,10 @@ Thả file truyện (PDF, EPUB, DOCX, TXT) vào là có **bản dịch tiếng V
 
 | Máy của bạn | Tải tệp | Cách mở |
 |---|---|---|
-| 🪟 Windows | `DichTrang-win-x64.exe` | Bấm đúp. Nếu Windows báo "đã bảo vệ máy tính" → *Thông tin thêm* → *Vẫn chạy* (app chưa mua chữ ký số) |
-| 🍎 Mac | `DichTrang-mac-universal.dmg` | Kéo vào Applications. Lần đầu: chuột phải vào app → *Mở* |
+| 🪟 Windows | `TuhuLib-win-x64.exe` | Bấm đúp. Nếu Windows báo "đã bảo vệ máy tính" → *Thông tin thêm* → *Vẫn chạy* (app chưa mua chữ ký số) |
+| 🍎 Mac | `TuhuLib-mac-universal.dmg` | Kéo vào Applications. Lần đầu: chuột phải vào app → *Mở* |
 | 🐧 Linux | `.AppImage` | Chuột phải → Cho phép chạy → mở |
-| 🤖 Android | `DichTrang-android.apk` | Mở tệp → cho phép *cài ứng dụng từ nguồn này* |
+| 🤖 Android | `TuhuLib-android.apk` | Mở tệp → cho phép *cài ứng dụng từ nguồn này* |
 | 📱 iPhone / iPad | Bản web | Mở bằng Safari → nút Chia sẻ → *Thêm vào MH chính* |
 
 **Bản web** (dùng trên mọi máy, cài thành app 1 chạm): https://ron3huq.github.io/k/

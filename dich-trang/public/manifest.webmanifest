@@ -1,14 +1,14 @@
 {
-  "name": "Dịch Trang — đọc & dịch truyện",
-  "short_name": "Dịch Trang",
+  "name": "TuhuLib — thư viện truyện của bạn",
+  "short_name": "TuhuLib",
   "description": "Thả file truyện vào là có bản dịch tiếng Việt mượt như sách in. Chạy ngay trên máy bạn.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#1b1430",
-  "theme_color": "#8b5cff",
+  "background_color": "#071a3d",
+  "theme_color": "#0b4fb3",
   "lang": "vi",
   "categories": ["books", "education", "productivity"],
   "icons": [

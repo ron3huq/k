@@ -1,6 +1,6 @@
 {
   "appId": "app.dichtrang.reader",
-  "appName": "Dịch Trang",
+  "appName": "TuhuLib",
   "webDir": "dist",
   "android": { "allowMixedContent": false, "backgroundColor": "#1b1430" },
   "server": { "androidScheme": "https" }

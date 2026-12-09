@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, BookOpen, KeyRound, Loader2, Sparkles, Upload, ExternalLink, Check } from 'lucide-react';
+import { ArrowRight, BookOpen, KeyRound, Loader2, Upload, ExternalLink, Check } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import { api } from '../lib/api.js';
 import BackgroundPicker from './BackgroundPicker.jsx';
@@ -39,7 +39,7 @@ export default function Onboarding({ onImport }) {
   const steps = [
     <div key="0">
       <div className="eyebrow">Bước 1 / 3</div>
-      <h2 className="mt-1 font-display text-3xl font-bold md:text-4xl">Chào bạn! Chọn một khung cảnh ✨</h2>
+      <h2 className="mt-1 font-display text-3xl font-bold md:text-4xl">Chọn khung cảnh cho thư viện của bạn</h2>
       <p className="mt-2 text-sm text-muted">Phông nền sống động này đi theo bạn khắp app — màu sắc giao diện cũng đổi theo. Đổi lại bất cứ lúc nào trong Cài đặt.</p>
       <div className="mt-5 max-h-[48vh] overflow-auto pr-1"><BackgroundPicker compact /></div>
       <div className="mt-5 flex justify-end"><button className="btn-primary px-6 py-3" onClick={() => setStep(1)}>Tiếp tục<ArrowRight size={16} /></button></div>
@@ -84,7 +84,7 @@ export default function Onboarding({ onImport }) {
       <motion.div initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ type: 'spring', stiffness: 260, damping: 28 }}
         className="relative max-h-[94vh] w-full max-w-3xl overflow-auto rounded-t-4xl border border-line bg-solid/85 p-6 shadow-soft backdrop-blur-2xl sm:rounded-4xl md:p-9">
         <div className="mb-5 flex items-center gap-2">
-          <Sparkles size={16} className="text-accent" /><span className="text-sm font-bold">Dịch Trang</span>
+          <img src="icons/logo.svg" alt="" className="h-6 w-6" /><span className="text-sm font-bold">TuhuLib</span>
           <div className="ml-auto flex gap-1.5">{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full transition-all ${i === step ? 'w-8 grad-bg' : 'w-3 bg-ink/20'}`} />)}</div>
           <button className="ml-3 text-xs font-semibold text-muted hover:text-ink" onClick={done}>Bỏ qua</button>
         </div>

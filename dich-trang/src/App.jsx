@@ -48,7 +48,7 @@ function ProfileSwitcher() {
 
 const NAV = [
   { to: '/', icon: LibIcon, label: 'Thư viện', end: true },
-  { to: '/studio', icon: PenLine, label: 'Xưởng viết' },
+  { to: '/studio', icon: PenLine, label: 'Đăng truyện' },
   { to: '/queue', icon: ListOrdered, label: 'Đang dịch' },
   { to: '/stats', icon: BarChart3, label: 'Thống kê' },
   { to: '/settings', icon: Cog, label: 'Cài đặt' },
@@ -56,9 +56,7 @@ const NAV = [
 
 function Logo({ small }) {
   return (
-    <div className={`grad-bg flex shrink-0 items-center justify-center rounded-2xl text-white shadow-glow ${small ? 'h-9 w-9' : 'h-11 w-11'}`}>
-      <svg width={small ? 18 : 22} height={small ? 18 : 22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" /><path d="M12 6v13.5" /></svg>
-    </div>
+    <img src="icons/logo.svg" alt="TuhuLib" draggable="false" className={`shrink-0 select-none drop-shadow-[0_6px_14px_rgba(5,38,95,.35)] ${small ? 'h-9 w-9' : 'h-11 w-11'}`} />
   );
 }
 
@@ -70,7 +68,7 @@ function Shell({ children, onImport }) {
       <aside className="glass m-3 hidden w-[76px] shrink-0 flex-col rounded-4xl p-3 shadow-soft md:flex lg:w-64 lg:p-4">
         <div className="mb-6 flex items-center gap-3 px-1 pt-1">
           <Logo />
-          <div className="hidden lg:block"><div className="font-display text-xl font-bold leading-none">Dịch Trang</div><div className="mt-1 text-[10px] font-semibold uppercase tracking-[.2em] text-muted">truyện dịch của bạn</div></div>
+          <div className="hidden lg:block"><div className="font-display text-xl font-bold leading-none tracking-tight">Tuhu<span className="text-[#0b7fd6]">Lib</span></div><div className="mt-1 whitespace-nowrap text-[10px] font-semibold uppercase tracking-[.16em] text-muted">đọc · dịch · đăng</div></div>
         </div>
         <button onClick={onImport} data-testid="add-book" className="btn-primary mb-3 w-full justify-start rounded-2xl px-3 py-3"><Plus size={18} /><span className="hidden lg:block">Thêm truyện</span></button>
         <button onClick={() => window.dispatchEvent(new Event('open-palette'))} className="mb-5 flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2.5 text-sm text-muted hover:border-accent/50">

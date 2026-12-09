@@ -2,7 +2,7 @@ import { getDb } from '../db/index.js';
 
 /** A short original story, already translated, so a brand-new user can try the reader right away. */
 const STORY = {
-  title: 'The Lantern Keeper of Willow Bay', title_vi: 'Người giữ đèn ở vịnh Liễu', author: 'Dịch Trang',
+  title: 'The Lantern Keeper of Willow Bay', title_vi: 'Người giữ đèn ở vịnh Liễu', author: 'TuhuLib',
   chapters: [
     {
       title: 'Chapter 1 — The Last Lantern', title_vi: 'Chương 1 — Ngọn đèn cuối cùng',
