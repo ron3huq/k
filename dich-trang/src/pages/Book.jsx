@@ -2,10 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { BookOpen, Play, Pause, Languages, Download, Trash2, RefreshCw, AlertTriangle, Pencil, Lock, Unlock, Plus, Search, Replace, ShieldCheck, ImagePlus, FileWarning, CheckCircle2, ArrowLeft } from 'lucide-react';
-import { api, download, media } from '../lib/api.js';
+import { api, download } from '../lib/api.js';
 import { useFetch, useLiveReload } from '../lib/hooks.js';
 import { useApp } from '../lib/store.jsx';
-import { BookCover, Segmented, Toggle, Modal, PRESET_NAMES, fmtNum, Skeleton } from '../components/ui.jsx';
+import { BookCover, Media, Segmented, Toggle, Modal, PRESET_NAMES, fmtNum, Skeleton } from '../components/ui.jsx';
 
 function Bar({ value, label }) {
   return (
@@ -72,7 +72,7 @@ function Chapters({ book }) {
           return (
             <div key={c.id} className={`group flex items-center gap-4 px-4 py-3 ${isCur ? 'bg-accent/5' : 'hover:bg-ink/[.02]'}`}>
               <span className="w-10 shrink-0 text-right font-display text-lg text-muted tabular-nums">{c.idx}</span>
-              {c.thumb ? <img src={media(c.thumb)} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-lg bg-ink/5" />}
+              {c.thumb ? <Media src={c.thumb} className="h-10 w-10 shrink-0 rounded-lg object-cover" /> : <div className="h-10 w-10 shrink-0 rounded-lg bg-ink/5" />}
               <Link to={`/read/${book.id}/${c.id}`} className="min-w-0 flex-1">
                 <div className="truncate font-medium">{c.title_vi || c.title}</div>
                 <div className="truncate text-xs text-muted">{c.title_vi && c.title_vi !== c.title ? `${c.title} · ` : ''}{fmtNum(c.word_count)} chữ{isCur ? ' · đang đọc' : ''}</div>
@@ -339,20 +339,20 @@ export default function Book() {
   if (!book) return <div className="mx-auto max-w-6xl p-12"><Skeleton className="h-72" /></div>;
   const first = book.chapterList[0];
   const cont = book.reading?.chapter_id;
-  const uploadCover = async (e) => { const fd = new FormData(); fd.append('file', e.target.files[0]); await api.post(`/books/${id}/cover`, fd); reload(); };
+  const uploadCover = async (e) => { if (!e.target.files[0]) return; await api.upload(`/books/${id}/cover`, e.target.files[0]); reload(); };
   return (
-    <div className="paper-grain min-h-full">
-      <div className="relative overflow-hidden border-b border-line">
-        <div className="absolute inset-0 opacity-25" style={{ background: `radial-gradient(1000px 400px at 20% 0%, ${book.cover_color}, transparent)` }} />
-        <div className="relative mx-auto flex max-w-6xl flex-col gap-10 px-6 py-12 md:flex-row md:px-12">
-          <div className="w-44 shrink-0 md:w-52">
+    <div className="min-h-full pb-28 md:pb-0">
+      <div className="mx-auto max-w-6xl px-3 pt-4 md:px-8 md:pt-8">
+        <div className="card relative flex flex-col gap-8 overflow-hidden p-5 md:flex-row md:p-9">
+          <div className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full opacity-30 blur-3xl grad-bg" />
+          <div className="relative mx-auto w-40 shrink-0 md:mx-0 md:w-52">
             <label className="group relative block cursor-pointer">
               <BookCover book={book} size="lg" />
               <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-black/40 text-white opacity-0 transition group-hover:opacity-100"><ImagePlus size={22} /></span>
               <input type="file" accept="image/*" hidden onChange={uploadCover} />
             </label>
           </div>
-          <div className="min-w-0 flex-1">
+          <div className="relative min-w-0 flex-1">
             <button onClick={() => nav('/')} className="mb-4 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft size={14} />Thư viện</button>
             <div className="flex flex-wrap gap-1.5">
               <span className="chip">{book.kind === 'original' ? 'Tự sáng tác' : PRESET_NAMES[book.preset] || book.preset}</span>
@@ -360,7 +360,7 @@ export default function Book() {
               {book.strict_mode ? <span className="chip"><ShieldCheck size={11} />Nghiêm ngặt</span> : null}
               {book.edited ? <span className="chip">Đã chỉnh sửa</span> : null}
             </div>
-            <h1 className="mt-4 font-display text-4xl leading-tight md:text-5xl [text-wrap:balance]">{book.title_vi || book.title}</h1>
+            <h1 className="mt-4 font-display text-3xl font-bold leading-tight md:text-5xl [text-wrap:balance]">{book.title_vi || book.title}</h1>
             {book.title_vi && book.title_vi !== book.title && <p className="mt-2 text-lg italic text-muted">{book.title}</p>}
             <p className="mt-3 text-sm text-muted">{book.author || 'Không rõ tác giả'} · {book.chapters} chương · {fmtNum(book.words)} chữ</p>
             <div className="mt-8 flex flex-wrap gap-2">
@@ -370,10 +370,11 @@ export default function Book() {
               <button className="btn-ghost text-rose-600" onClick={async () => { if (confirm('Xoá tác phẩm này khỏi thư viện?')) { await api.del(`/books/${id}`); toast('Đã xoá'); nav('/'); } }}><Trash2 size={15} /></button>
             </div>
           </div>
-          {book.kind !== 'original' && <div className="w-full md:w-80"><TranslationPanel book={book} reload={reload} /></div>}
+          {book.kind !== 'original' && <div className="relative w-full md:w-80"><TranslationPanel book={book} reload={reload} /></div>}
         </div>
       </div>
-      <div className="mx-auto max-w-6xl px-6 py-8 md:px-12">
+      <div className="mx-auto max-w-6xl px-3 py-4 md:px-8 md:py-6">
+        <div className="card p-4 md:p-6">
         <div className="no-scrollbar mb-6 overflow-x-auto"><Segmented value={tab} onChange={setTab} options={book.kind === 'original' ? tabs.filter((t) => ['toc', 'replace', 'notes'].includes(t.value)) : tabs} /></div>
         {tab === 'toc' && <Chapters book={book} />}
         {tab === 'glossary' && <Glossary book={book} />}
@@ -381,6 +382,7 @@ export default function Book() {
         {tab === 'notes' && <Notes book={book} />}
         {tab === 'settings' && <TranslationSettings book={book} reload={reload} />}
         {tab === 'logs' && <Logs book={book} />}
+        </div>
       </div>
       <Modal open={exp} onClose={() => setExp(false)} title="Xuất bản" subtitle="Bìa, mục lục, header/footer — đọc trên Kindle, điện thoại, máy tính bảng." width="max-w-lg">
         <div className="grid grid-cols-2 gap-3 p-7">

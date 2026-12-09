@@ -1,6 +1,8 @@
 import { MOODS } from './fonts.js';
 
+/** Reading-paper styles (the page you read on). 'glass' = frosted glass over the animated background. */
 export const BUILTIN_THEMES = [
+  { id: 'glass', name: 'Kính mờ trên phông', glass: true, dark: false, colors: { bg: '#ffffff', surface: '#ffffff', ink: '#1d1a24', muted: '#6b6478', accent: '#7b4dff', line: '#e6e0ee' } },
   { id: 'paper', name: 'Giấy kem', dark: false, colors: { bg: '#f3ebdd', surface: '#fbf7ef', ink: '#2c241d', muted: '#8b7c6a', accent: '#9a6334', line: '#e2d5c0' } },
   { id: 'ivory', name: 'Ngà sáng', dark: false, colors: { bg: '#f7f5f0', surface: '#ffffff', ink: '#1f1d1a', muted: '#7d776d', accent: '#7a5230', line: '#e8e3da' } },
   { id: 'sepia', name: 'Sepia', dark: false, colors: { bg: '#eadcc3', surface: '#f3e8d3', ink: '#3b2c1e', muted: '#8a7154', accent: '#a0522d', line: '#d6c3a2' } },
@@ -16,7 +18,7 @@ export const DEFAULT_READER = {
   transition: 'slide', nightShift: true, sound: false, bilingual: 'off', lang: 'vi',
 };
 
-const hexToRgb = (h) => {
+export const hexToRgb = (h) => {
   const x = h.replace('#', '');
   const n = parseInt(x.length === 3 ? x.split('').map((c) => c + c).join('') : x, 16);
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`;
@@ -57,4 +59,49 @@ export function playPageSound(kind = 'turn') {
     const g = actx.createGain(); g.gain.value = 0.05;
     src.connect(f).connect(g).connect(actx.destination); src.start();
   } catch { /* audio unavailable */ }
+}
+
+/** App chrome colors derived from the active background scene. */
+export function chromeVars({ dark, accent, accent2 }) {
+  return dark
+    ? { bg: '#0c0a14', surface: '#16131f', ink: '#f4f1fb', muted: '#b4abc8', line: '#ffffff', accent, accent2 }
+    : { bg: '#f7f4fb', surface: '#ffffff', ink: '#1d1a24', muted: '#615a70', line: '#1d1a24', accent, accent2 };
+}
+export function applyChrome(vars, fonts = {}) {
+  const r = document.documentElement;
+  for (const [k, v] of Object.entries(vars)) r.style.setProperty(`--${k}`, hexToRgb(v));
+  const dark = vars.ink === '#f4f1fb';
+  r.classList.toggle('dark', dark);
+  r.style.colorScheme = dark ? 'dark' : 'light';
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', vars.accent);
+  if (fonts.display) r.style.setProperty('--font-display', `"${fonts.display}"`);
+  if (fonts.body) r.style.setProperty('--font-body', `"${fonts.body}"`);
+}
+/** Inline CSS variables for a reading surface (so the page can differ from the app chrome). */
+export function paperStyle(theme, chrome) {
+  if (!theme || theme.glass) return null;
+  const o = {};
+  for (const [k, v] of Object.entries(theme.colors)) o[`--${k}`] = hexToRgb(v);
+  o['--line'] = hexToRgb(theme.colors.ink); o['--accent2'] = hexToRgb(theme.colors.accent); o['--glass'] = 1;
+  o.colorScheme = theme.dark ? 'dark' : 'light';
+  return o;
+}
+
+/** Dominant vivid color of an image (for custom backgrounds). */
+export async function extractAccent(url) {
+  const img = new Image(); img.src = url; await img.decode();
+  const c = document.createElement('canvas'); c.width = 48; c.height = 48;
+  const x = c.getContext('2d'); x.drawImage(img, 0, 0, 48, 48);
+  const d = x.getImageData(0, 0, 48, 48).data;
+  let best = null; let bestScore = -1; let lum = 0;
+  for (let i = 0; i < d.length; i += 4) {
+    const [r, g, b] = [d[i], d[i + 1], d[i + 2]];
+    const mx = Math.max(r, g, b); const mn = Math.min(r, g, b);
+    lum += 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    const sat = mx ? (mx - mn) / mx : 0; const score = sat * (mx / 255) * (mx > 60 && mx < 245 ? 1 : 0.3);
+    if (score > bestScore) { bestScore = score; best = [r, g, b]; }
+  }
+  const hex = (a) => '#' + a.map((v) => v.toString(16).padStart(2, '0')).join('');
+  const [r, g, b] = best || [123, 77, 255];
+  return { accent: hex([r, g, b]), accent2: hex([255 - r, Math.min(255, g + 40), 255 - b].map((v) => Math.max(40, Math.min(230, v)))), dark: lum / (d.length / 4) < 120 };
 }

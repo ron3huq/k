@@ -1,28 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { KeyRound, Cpu, Workflow, Palette, Scroll, Database, Users, Check, Loader2, Trash2, Download, Upload, Plus, Save, PlugZap, Eye, EyeOff } from 'lucide-react';
-import { api } from '../lib/api.js';
+import { Image as ImageIcon, KeyRound, Cpu, Workflow, Palette, Scroll, Database, Users, Check, Loader2, Trash2, Download, Upload, Plus, Save, PlugZap, Eye, EyeOff } from 'lucide-react';
+import { api, download } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useFetch } from '../lib/hooks.js';
-import { applyTheme, BUILTIN_THEMES } from '../lib/theme.js';
+import { BUILTIN_THEMES } from '../lib/theme.js';
+import BackgroundPicker from '../components/BackgroundPicker.jsx';
 import { MOODS } from '../lib/fonts.js';
 import { Toggle, Modal, PRESET_NAMES } from '../components/ui.jsx';
 
 const SECTIONS = [
-  ['ai', 'Mô hình AI & API key', KeyRound], ['pipeline', 'Quy trình dịch', Workflow], ['theme', 'Theme Studio', Palette],
+  ['look', 'Phông nền', ImageIcon], ['theme', 'Giấy & chữ khi đọc', Palette], ['ai', 'AI & API key', KeyRound], ['pipeline', 'Quy trình dịch', Workflow],
   ['presets', 'Phong cách dịch', Scroll], ['data', 'Dữ liệu & sao lưu', Database], ['profiles', 'Tủ sách (nhiều người dùng)', Users],
 ];
 
 export default function Settings() {
-  const [sec, setSec] = useState('ai');
+  const [sec, setSec] = useState(() => new URLSearchParams(window.location.hash.split('?')[1] || '').get('s') || 'look');
   return (
-    <div className="mx-auto flex max-w-6xl gap-10 px-8 py-10">
-      <nav className="sticky top-10 hidden h-fit w-56 shrink-0 space-y-1 md:block">
-        <div className="eyebrow mb-2">Settings</div><h1 className="mb-6 font-display text-3xl">Cài đặt</h1>
-        {SECTIONS.map(([k, l, I]) => <button key={k} onClick={() => setSec(k)} className={`flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm ${sec === k ? 'bg-ink text-bg' : 'text-ink/70 hover:bg-ink/5'}`}><I size={16} />{l}</button>)}
+    <div className="mx-auto flex max-w-6xl gap-8 px-4 pb-32 pt-6 md:px-8 md:py-10">
+      <nav className="card sticky top-8 hidden h-fit w-60 shrink-0 space-y-1 p-3 md:block">
+        <div className="px-3 pb-3 pt-2"><div className="eyebrow mb-1">Tuỳ chỉnh</div><h1 className="font-display text-3xl font-bold">Cài đặt</h1></div>
+        {SECTIONS.map(([k, l, I]) => <button key={k} onClick={() => setSec(k)} className={`flex w-full items-center gap-2.5 rounded-2xl px-3 py-2.5 text-left text-sm font-medium transition ${sec === k ? 'grad-bg text-white shadow-glow' : 'text-ink/75 hover:bg-ink/10'}`}><I size={16} />{l}</button>)}
       </nav>
       <motion.div key={sec} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="min-w-0 flex-1">
-        <div className="mb-4 flex gap-1 overflow-x-auto md:hidden">{SECTIONS.map(([k, l]) => <button key={k} onClick={() => setSec(k)} className={`chip shrink-0 ${sec === k ? 'bg-ink text-bg' : ''}`}>{l}</button>)}</div>
+        <h1 className="mb-3 font-display text-3xl font-bold text-shadow md:hidden">Cài đặt</h1>
+        <div className="no-scrollbar -mx-4 mb-4 flex gap-1.5 overflow-x-auto px-4 md:hidden">{SECTIONS.map(([k, l, I]) => <button key={k} onClick={() => setSec(k)} className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-semibold ${sec === k ? 'grad-bg text-white' : 'glass'}`}><I size={13} />{l}</button>)}</div>
+        {sec === 'look' && <Section title="Phông nền" text="Chọn một khung cảnh vẽ tay (chuyển động nhẹ), để app tự đổi theo giờ trong ngày, hoặc dùng ảnh / video của chính bạn. Màu sắc toàn app sẽ đổi theo phông."><BackgroundPicker /></Section>}
         {sec === 'ai' && <AiSection />}
         {sec === 'pipeline' && <PipelineSection />}
         {sec === 'theme' && <ThemeStudio />}
@@ -34,7 +37,7 @@ export default function Settings() {
   );
 }
 
-const Section = ({ title, text, children }) => <section className="card mb-6 p-6"><h2 className="font-display text-xl">{title}</h2>{text && <p className="mt-1 text-sm text-muted">{text}</p>}<div className="mt-5">{children}</div></section>;
+const Section = ({ title, text, children }) => <section className="card mb-6 p-5 md:p-7"><h2 className="font-display text-2xl font-bold">{title}</h2>{text && <p className="mt-1 text-sm text-muted">{text}</p>}<div className="mt-5">{children}</div></section>;
 
 function ProviderCard({ p, onSaved }) {
   const { toast } = useApp();
@@ -82,7 +85,7 @@ function AiSection() {
   const roles = [['translate', 'Dịch (phân tích, dịch, tự rà soát)'], ['verify', 'Kiểm tra đối chiếu (Strict Mode)'], ['assist', 'Trợ lý biên tập & Xưởng viết']];
   return (
     <>
-      <Section title="Nhà cung cấp AI" text="Key được lưu cục bộ trên máy bạn (hoặc đặt trong tệp .env). Không có giới hạn nào do ứng dụng áp đặt — chỉ có hạn mức của chính tài khoản API của bạn.">
+      <Section title="Nhà cung cấp AI" text="Key chỉ được lưu ngay trên thiết bị của bạn, gửi thẳng tới nhà cung cấp AI — không qua máy chủ nào khác. Không có giới hạn nào do ứng dụng áp đặt.">
         <div className="space-y-4">{settings.providers.map((p) => <ProviderCard key={p.id} p={p} onSaved={reloadSettings} />)}</div>
       </Section>
       <Section title="Phân công mô hình" text="Có thể dùng mô hình mạnh để dịch và mô hình rẻ hơn cho trợ lý biên tập.">
@@ -134,10 +137,8 @@ function PipelineSection() {
 const COLOR_KEYS = [['bg', 'Nền'], ['surface', 'Bề mặt'], ['ink', 'Chữ'], ['muted', 'Chữ phụ'], ['accent', 'Điểm nhấn'], ['line', 'Đường kẻ']];
 function ThemeStudio() {
   const { themes, theme, ui, setUi, customThemes, setCustomThemes, reader, setReader, toast } = useApp();
-  const [draft, setDraft] = useState(() => ({ name: 'Chủ đề của tôi', dark: theme.dark, colors: { ...theme.colors } }));
+  const [draft, setDraft] = useState(() => ({ name: 'Giấy của tôi', dark: theme.dark, colors: { ...(theme.glass ? BUILTIN_THEMES[1].colors : theme.colors) } }));
   const fileRef = useRef();
-  const preview = useMemo(() => ({ id: 'preview', ...draft }), [draft]);
-  useEffect(() => { applyTheme(preview, { display: reader.displayFont, body: reader.bodyFont }); return () => applyTheme(theme, { display: reader.displayFont, body: reader.bodyFont }); }, [preview]); // eslint-disable-line
   const reloadCustom = async () => setCustomThemes((await api.get('/themes')).map((t) => ({ ...t.data, id: `custom-${t.id}`, dbId: t.id, name: t.name })));
   const saveTheme = async () => {
     const { id } = await api.post('/themes', { name: draft.name, data: { dark: draft.dark, colors: draft.colors } });
@@ -147,29 +148,29 @@ function ThemeStudio() {
   const importTheme = async (file) => { try { const j = JSON.parse(await file.text()); if (!j.colors?.bg) throw new Error(); setDraft({ name: j.name || 'Chủ đề nhập', dark: !!j.dark, colors: { ...draft.colors, ...j.colors } }); toast('Đã nạp chủ đề — bấm Lưu để giữ lại'); } catch { toast('Tệp chủ đề không hợp lệ', 'error'); } };
   return (
     <>
-      <Section title="Chủ đề" text="Chọn nhanh một chủ đề có sẵn hoặc chủ đề bạn đã tạo.">
+      <Section title="Giấy đọc sách" text="Trang sách bạn đọc nằm trên nền nào: kính mờ trong suốt để thấy phông động phía sau, hoặc một loại giấy đặc.">
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {themes.map((t) => (
             <div key={t.id} className="group relative">
-              <button onClick={() => { setUi({ ...ui, themeId: t.id }); setDraft({ name: t.name, dark: t.dark, colors: { ...t.colors } }); }} className={`w-full overflow-hidden rounded-2xl border-2 text-left transition ${ui.themeId === t.id ? 'border-accent' : 'border-transparent'}`} style={{ background: t.colors.bg }}>
-                <div className="p-3" style={{ color: t.colors.ink }}><div className="font-display text-lg">Aa</div><div className="mt-2 h-1.5 w-3/4 rounded" style={{ background: t.colors.muted, opacity: 0.5 }} /><div className="mt-1 h-1.5 w-1/2 rounded" style={{ background: t.colors.accent }} /></div>
-                <div className="px-3 pb-2 text-xs" style={{ color: t.colors.muted }}>{t.name}</div>
+              <button onClick={() => { setUi({ ...ui, themeId: t.id }); setDraft({ name: t.name, dark: t.dark, colors: { ...t.colors } }); }} className={`w-full overflow-hidden rounded-2xl border-2 text-left transition ${ui.themeId === t.id ? 'border-accent' : 'border-transparent'}`} style={{ background: t.glass ? 'linear-gradient(135deg, rgb(var(--accent) / .35), rgb(var(--accent2) / .35))' : t.colors.bg }}>
+                <div className="p-3" style={{ color: t.glass ? undefined : t.colors.ink }}><div className="font-display text-lg">Aa</div><div className="mt-2 h-1.5 w-3/4 rounded" style={{ background: t.colors.muted, opacity: 0.5 }} /><div className="mt-1 h-1.5 w-1/2 rounded" style={{ background: t.colors.accent }} /></div>
+                <div className="px-3 pb-2 text-xs font-medium" style={{ color: t.glass ? undefined : t.colors.muted }}>{t.name}</div>
               </button>
               {t.dbId && <button className="absolute right-1.5 top-1.5 hidden rounded-full bg-black/40 p-1 text-white group-hover:block" onClick={async () => { await api.del(`/themes/${t.dbId}`); reloadCustom(); }}><Trash2 size={12} /></button>}
             </div>
           ))}
         </div>
       </Section>
-      <Section title="Tạo chủ đề riêng" text="Chỉnh màu và xem trước trực tiếp trên toàn bộ giao diện.">
+      <Section title="Tự pha màu giấy" text="Chỉnh màu và xem trước ở khung bên cạnh.">
         <div className="grid gap-6 md:grid-cols-[1fr_320px]">
           <div className="space-y-3">
             <input className="input" value={draft.name} onChange={(e) => setDraft({ ...draft, name: e.target.value })} />
             <div className="grid grid-cols-2 gap-3">
               {COLOR_KEYS.map(([k, l]) => <label key={k} className="flex items-center gap-3 rounded-xl border border-line p-2"><input type="color" value={draft.colors[k]} onChange={(e) => setDraft({ ...draft, colors: { ...draft.colors, [k]: e.target.value } })} className="h-9 w-9 cursor-pointer rounded-lg border-0 bg-transparent" /><span className="text-sm">{l}</span><span className="ml-auto font-mono text-xs text-muted">{draft.colors[k]}</span></label>)}
             </div>
-            <Toggle checked={draft.dark} onChange={(v) => setDraft({ ...draft, dark: v })} label="Chủ đề tối" />
+            <Toggle checked={draft.dark} onChange={(v) => setDraft({ ...draft, dark: v })} label="Giấy tối" />
             <div className="flex flex-wrap gap-2 pt-2">
-              <button className="btn-primary" onClick={saveTheme}><Save size={14} />Lưu chủ đề</button>
+              <button className="btn-primary" onClick={saveTheme}><Save size={14} />Lưu màu giấy</button>
               <button className="btn-outline" onClick={exportTheme}><Download size={14} />Xuất tệp</button>
               <button className="btn-outline" onClick={() => fileRef.current.click()}><Upload size={14} />Nhập tệp</button>
               <input ref={fileRef} type="file" accept=".json" hidden onChange={(e) => { if (e.target.files[0]) importTheme(e.target.files[0]); e.target.value = ''; }} />
@@ -232,17 +233,15 @@ function DataSection() {
   const [busy, setBusy] = useState(false);
   const restore = async (file) => {
     setBusy(true);
-    const fd = new FormData(); fd.append('file', file); fd.append('name', `Khôi phục ${new Date().toLocaleDateString('vi-VN')}`);
-    const r = await fetch('/api/restore', { method: 'POST', body: fd }).then((x) => x.json());
+    try { await api.upload('/restore', file, { name: `Khôi phục ${new Date().toLocaleDateString('vi-VN')}` }); } catch (e) { setBusy(false); return toast(e.message, 'error'); }
     setBusy(false);
-    if (r.error) return toast(r.error, 'error');
     toast('Đã khôi phục vào một tủ sách mới — chuyển tủ sách ở góc dưới bên trái', 'success');
   };
   return (
     <>
       <Section title="Sao lưu & khôi phục" text="Gói toàn bộ tủ sách hiện tại (sách, bản dịch, sổ tay thuật ngữ, ghi chú, lịch sử phiên bản, tiến độ đọc, ảnh, cài đặt) vào một tệp .zip duy nhất.">
         <div className="flex flex-wrap gap-2">
-          <a className="btn-primary" href="/api/backup" download><Download size={14} />Tải bản sao lưu</a>
+          <button className="btn-primary" onClick={() => download('/backup', 'dich-trang-backup.zip').catch((e) => toast(e.message, 'error'))}><Download size={14} />Tải bản sao lưu</button>
           <button className="btn-outline" disabled={busy} onClick={() => fileRef.current.click()}>{busy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />}Khôi phục từ tệp</button>
           <input ref={fileRef} type="file" accept=".zip" hidden onChange={(e) => { if (e.target.files[0]) restore(e.target.files[0]); e.target.value = ''; }} />
         </div>

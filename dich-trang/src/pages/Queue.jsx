@@ -3,7 +3,7 @@ import { Pause, Play, RotateCw, AlertTriangle, CheckCircle2, Clock, Loader2, Key
 import { api } from '../lib/api.js';
 import { useFetch, useLiveReload } from '../lib/hooks.js';
 import { useApp } from '../lib/store.jsx';
-import { ProgressRing, fmtNum } from '../components/ui.jsx';
+import { ProgressRing, fmtNum, PageHeader } from '../components/ui.jsx';
 
 const STATUS = {
   pending: ['Chờ dịch', Clock, 'text-muted'], processing: ['Đang dịch', Loader2, 'text-accent'], done: ['Xong', CheckCircle2, 'text-emerald-600'],
@@ -22,16 +22,12 @@ export default function Queue() {
   const waiting = (q.counts.waiting_quota || 0) + (q.counts.waiting_auth || 0);
 
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
-      <div className="mb-8 flex items-end justify-between">
-        <div><div className="eyebrow">Translation queue</div><h1 className="mt-2 font-display text-4xl">Hàng đợi dịch</h1>
-          <p className="mt-2 max-w-xl text-muted">Hàng đợi được lưu trên ổ đĩa: tắt máy, mất mạng hay hết hạn mức đều không mất tiến độ — mọi thứ tự chạy tiếp.</p></div>
-        <div className="flex gap-2">
+    <div className="mx-auto max-w-5xl px-3 pb-32 pt-4 md:px-8 md:py-8">
+      <PageHeader eyebrow="Đang dịch" title="Hàng đợi dịch" text="Tiến độ được lưu ngay trên máy: tắt app, mất mạng hay hết hạn mức đều không mất gì — mọi thứ tự chạy tiếp.">
           {waiting > 0 && <button className="btn-outline" onClick={async () => { const r = await api.post('/queue/retry'); toast(`Đã thử lại ${r.resumed} phần`); reload(); }}><RotateCw size={15} />Thử lại ngay</button>}
           {q.paused ? <button className="btn-accent" onClick={async () => { await api.post('/queue/resume'); reload(); }}><Play size={15} />Tiếp tục tất cả</button>
             : <button className="btn-outline" onClick={async () => { await api.post('/queue/pause'); reload(); }}><Pause size={15} />Tạm dừng tất cả</button>}
-        </div>
-      </div>
+      </PageHeader>
       <div className="mb-8 grid grid-cols-2 gap-3 md:grid-cols-5">
         {[['processing', q.active], ['pending'], ['waiting_quota'], ['failed'], ['done']].map(([k, v]) => {
           const [label, Icon, cls] = STATUS[k];

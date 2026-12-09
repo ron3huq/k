@@ -3,8 +3,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Save, Trash2, Moon, Volume2 } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
 import { MOODS, FONTS } from '../lib/fonts.js';
-import { Slider, Toggle, Segmented } from './ui.jsx';
-import { api, media } from '../lib/api.js';
+import { Slider, Toggle, Segmented, Media } from './ui.jsx';
+import { api } from '../lib/api.js';
 import { useFetch } from '../lib/hooks.js';
 
 export function SidePanel({ open, onClose, side = 'left', title, children, width = 'w-[360px]' }) {
@@ -32,8 +32,8 @@ export function TocPanel({ open, onClose, book, currentId, onPick }) {
     <SidePanel open={open} onClose={onClose} title="Mục lục">
       <div className="p-2">
         {book?.chapterList?.map((c) => (
-          <button key={c.id} onClick={() => onPick(c.id)} className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${c.id === currentId ? 'bg-ink text-bg' : 'hover:bg-ink/5'}`}>
-            {c.thumb ? <img src={media(c.thumb)} alt="" className="h-11 w-9 shrink-0 rounded-md object-cover shadow" /> : <span className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-md font-display text-sm ${c.id === currentId ? 'bg-bg/15' : 'bg-ink/5 text-muted'}`}>{c.idx}</span>}
+          <button key={c.id} onClick={() => onPick(c.id)} className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-left transition ${c.id === currentId ? 'bg-ink text-surface' : 'hover:bg-ink/5'}`}>
+            {c.thumb ? <Media src={c.thumb} className="h-11 w-9 shrink-0 rounded-md object-cover shadow" /> : <span className={`flex h-11 w-9 shrink-0 items-center justify-center rounded-md font-display text-sm ${c.id === currentId ? 'bg-bg/15' : 'bg-ink/5 text-muted'}`}>{c.idx}</span>}
             <span className="min-w-0"><span className="block truncate text-sm font-medium">{c.title_vi || c.title}</span><span className={`block truncate text-xs ${c.id === currentId ? 'opacity-70' : 'text-muted'}`}>{c.word_count} chữ{c.total && c.done_vi < c.total ? ` · ${Math.round((c.done_vi / c.total) * 100)}% đã dịch` : ''}</span></span>
           </button>
         ))}

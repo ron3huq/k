@@ -1,22 +1,28 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, CheckCircle2, AlertTriangle, Info } from 'lucide-react';
 import { useApp } from '../lib/store.jsx';
-import { media } from '../lib/api.js';
+import { useMedia } from '../lib/api.js';
+
+/** An image stored by the engine (book images, covers). */
+export function Media({ src, ...props }) {
+  const url = useMedia(src);
+  return url ? <img src={url} alt="" {...props} /> : <span className={`block animate-pulse bg-ink/10 ${props.className || ''}`} />;
+}
 
 export function Modal({ open, onClose, children, width = 'max-w-2xl', title, subtitle }) {
   return (
     <AnimatePresence>
       {open && (
         <motion.div className="fixed inset-0 z-50 flex items-center justify-center p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-          <div className="absolute inset-0 bg-black/30 backdrop-blur-[3px]" onClick={onClose} />
+          <div className="absolute inset-0 bg-black/40 backdrop-blur-md" onClick={onClose} />
           <motion.div
-            className={`relative w-full ${width} max-h-[90vh] overflow-auto rounded-3xl bg-surface shadow-soft border border-line`}
+            className={`relative w-full ${width} max-h-[92vh] overflow-auto rounded-4xl bg-solid/90 shadow-soft border border-line backdrop-blur-2xl`}
             initial={{ y: 24, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 12, scale: 0.98, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 380, damping: 32 }}
           >
             {title && (
-              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line/70 bg-surface/90 px-7 py-5 backdrop-blur">
-                <div><h2 className="font-display text-2xl">{title}</h2>{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
+              <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-solid/80 px-7 py-5 backdrop-blur-xl">
+                <div><h2 className="font-display text-2xl font-semibold">{title}</h2>{subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}</div>
                 <button className="icon-btn" onClick={onClose} aria-label="Đóng"><X size={18} /></button>
               </div>
             )}
@@ -32,13 +38,13 @@ export function Toasts() {
   const { toasts } = useApp();
   const icon = { success: CheckCircle2, error: AlertTriangle, info: Info };
   return (
-    <div className="pointer-events-none fixed bottom-5 right-5 z-[70] flex flex-col gap-2">
+    <div className="pointer-events-none fixed bottom-24 right-4 z-[70] md:bottom-5 md:right-5 flex flex-col gap-2">
       <AnimatePresence>
         {toasts.map((t) => {
           const I = icon[t.kind] || Info;
           return (
             <motion.div key={t.id} initial={{ opacity: 0, y: 16, scale: 0.96 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, x: 40 }}
-              className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 text-sm shadow-soft backdrop-blur">
+              className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-line bg-solid/90 px-4 py-3 text-sm shadow-soft backdrop-blur-xl">
               <I size={18} className={t.kind === 'error' ? 'text-rose-500' : t.kind === 'success' ? 'text-emerald-600' : 'text-accent'} />
               <span className="leading-snug">{t.msg}</span>
             </motion.div>
@@ -65,37 +71,44 @@ export function ProgressRing({ value = 0, size = 44, stroke = 3.5, children, cla
 
 function hash(s = '') { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
 
-/** A book cover: the real image when there is one, otherwise a generated typographic cover. */
+const PALETTES = [
+  ['#ff7eb3', '#7b4dff', '#2b1055'], ['#ffb86b', '#ff4f6d', '#5b1a3a'], ['#4ff0c8', '#2f80ed', '#0b2545'], ['#c6ff6b', '#1fbf8f', '#0b3d2e'],
+  ['#ffd36b', '#ff7a3d', '#4a1d0f'], ['#9be7ff', '#8a5cff', '#1c1446'], ['#ff9ad5', '#ffb86b', '#5a1f4a'], ['#7cf3ff', '#ff4fd8', '#22053a'],
+];
+/** A book cover: the real image when there is one, otherwise a generated colorful art cover. */
 export function BookCover({ book, className = '', size = 'md', showProgress = false }) {
   const title = book.title_vi || book.title;
-  const color = book.cover_color || '#7c5c3b';
   const h = hash(title);
-  const pattern = h % 4;
+  const [c1, c2, c3] = PALETTES[h % PALETTES.length];
+  const pattern = (h >> 3) % 5;
   const pct = book.reading?.percent || 0;
-  const fs = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-[11px]' : 'text-base';
+  const fs = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-[11px]' : 'text-[15px]';
+  const img = useMedia(book.cover_image);
   return (
-    <div className={`group/cover relative aspect-[2/3] overflow-hidden rounded-[6px_12px_12px_6px] shadow-book ${className}`} style={{ background: color }}>
+    <div className={`group/cover relative aspect-[2/3] overflow-hidden rounded-[6px_14px_14px_6px] shadow-book transition duration-500 [transform-style:preserve-3d] ${className}`}
+      style={{ background: `linear-gradient(150deg, ${c1}, ${c2} 55%, ${c3})` }}>
       {book.cover_image ? (
-        <img src={media(book.cover_image)} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+        img ? <img src={img} alt="" loading="lazy" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0 animate-pulse bg-black/10" />
       ) : (
-        <div className="absolute inset-0 flex flex-col justify-between p-[9%] text-white">
-          <svg className="absolute inset-0 h-full w-full opacity-[.18]" preserveAspectRatio="none" viewBox="0 0 100 150">
-            {pattern === 0 && [...Array(9)].map((_, i) => <circle key={i} cx={50} cy={60} r={8 + i * 9} fill="none" stroke="#fff" strokeWidth=".5" />)}
-            {pattern === 1 && [...Array(14)].map((_, i) => <line key={i} x1={-20 + i * 10} y1="0" x2={20 + i * 10} y2="150" stroke="#fff" strokeWidth=".5" />)}
-            {pattern === 2 && <path d="M0 110 Q25 80 50 100 T100 90 V150 H0Z M0 125 Q30 100 60 118 T100 110" fill="#fff" fillOpacity=".35" stroke="#fff" strokeWidth=".4" />}
-            {pattern === 3 && [...Array(6)].map((_, i) => <rect key={i} x={20 + i * 3} y={30 + i * 3} width={60 - i * 6} height={70 - i * 6} fill="none" stroke="#fff" strokeWidth=".5" />)}
+        <div className="absolute inset-0 flex flex-col justify-between p-[10%] text-white">
+          <svg className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid slice" viewBox="0 0 100 150">
+            {pattern === 0 && <><circle cx="72" cy="38" r="22" fill="#fff" fillOpacity=".22" /><circle cx="72" cy="38" r="14" fill="#fff" fillOpacity=".3" /><path d="M0 112 Q25 86 50 104 T100 92 V150 H0Z" fill={c3} fillOpacity=".55" /><path d="M0 124 Q30 104 60 120 T100 112 V150 H0Z" fill={c3} fillOpacity=".75" /></>}
+            {pattern === 1 && [...Array(8)].map((_, i) => <circle key={i} cx={20 + (i * 37) % 70} cy={20 + (i * 53) % 110} r={6 + (i * 7) % 18} fill="#fff" fillOpacity={0.08 + (i % 3) * 0.06} />)}
+            {pattern === 2 && <><path d="M0 150 L30 70 L48 100 L70 40 L100 110 V150Z" fill={c3} fillOpacity=".6" /><path d="M0 150 L22 104 L40 124 L64 84 L100 130 V150Z" fill={c3} fillOpacity=".8" /><circle cx="28" cy="30" r="9" fill="#fff" fillOpacity=".5" /></>}
+            {pattern === 3 && [...Array(7)].map((_, i) => <path key={i} d={`M-10 ${30 + i * 16} Q 30 ${18 + i * 16} 55 ${32 + i * 16} T 110 ${26 + i * 16}`} fill="none" stroke="#fff" strokeOpacity={0.12 + i * 0.03} strokeWidth="2.5" />)}
+            {pattern === 4 && <><rect x="18" y="22" width="64" height="64" rx="32" fill="none" stroke="#fff" strokeOpacity=".5" strokeWidth="1" /><path d="M50 30 L56 50 L76 54 L56 60 L50 80 L44 60 L24 54 L44 50Z" fill="#fff" fillOpacity=".55" /></>}
           </svg>
-          <div className="relative text-[9px] uppercase tracking-[.25em] opacity-70">{book.kind === 'original' ? 'Sáng tác' : 'Bản dịch'}</div>
+          <div className="relative flex items-center gap-1.5 text-[8px] font-bold uppercase tracking-[.25em] opacity-90"><span className="h-1 w-1 rounded-full bg-white" />{book.kind === 'original' ? 'Sáng tác' : 'Bản dịch'}</div>
           <div className="relative">
-            <div className={`font-display ${fs} font-semibold leading-tight [text-wrap:balance]`}>{title}</div>
-            {book.author && size !== 'sm' && <div className="mt-2 text-[10px] uppercase tracking-[.18em] opacity-75">{book.author}</div>}
+            <div className={`font-display ${fs} font-bold leading-[1.12] drop-shadow-[0_2px_8px_rgb(0_0_0/.35)] [text-wrap:balance]`}>{title}</div>
+            {book.author && size !== 'sm' && <div className="mt-2 text-[9px] font-semibold uppercase tracking-[.18em] opacity-85">{book.author}</div>}
           </div>
         </div>
       )}
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-[7%] bg-gradient-to-r from-black/30 via-white/10 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-white/0 to-white/20 opacity-0 transition duration-500 group-hover/cover:opacity-100" />
+      <div className="pointer-events-none absolute inset-y-0 left-0 w-[8%] bg-gradient-to-r from-black/35 via-white/15 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(115deg,transparent_35%,rgb(255_255_255/.35)_50%,transparent_65%)] bg-[length:250%_100%] bg-[position:120%_0] transition-[background-position] duration-700 group-hover/cover:bg-[position:-20%_0]" />
       {showProgress && pct > 0 && (
-        <div className="absolute inset-x-0 bottom-0 h-1 bg-black/25"><div className="h-full bg-white/90" style={{ width: `${pct}%` }} /></div>
+        <div className="absolute inset-x-2 bottom-2 h-1.5 overflow-hidden rounded-full bg-black/30 backdrop-blur"><div className="h-full rounded-full bg-white" style={{ width: `${pct}%` }} /></div>
       )}
     </div>
   );
@@ -107,7 +120,7 @@ export function Toggle({ checked, onChange, label, hint }) {
   return (
     <label className="flex cursor-pointer items-start justify-between gap-4 py-2">
       <span><span className="text-sm font-medium">{label}</span>{hint && <span className="mt-0.5 block text-xs text-muted">{hint}</span>}</span>
-      <button type="button" onClick={() => onChange(!checked)} className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${checked ? 'bg-accent' : 'bg-ink/15'}`}>
+      <button type="button" onClick={() => onChange(!checked)} className={`relative mt-0.5 h-6 w-11 shrink-0 rounded-full transition ${checked ? 'grad-bg shadow-glow' : 'bg-ink/20'}`}>
         <motion.span className="absolute top-0.5 h-5 w-5 rounded-full bg-white shadow" initial={false} animate={{ left: checked ? 22 : 2 }} transition={{ type: 'spring', stiffness: 500, damping: 30 }} />
       </button>
     </label>
@@ -125,10 +138,10 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = (v
 
 export function Segmented({ options, value, onChange, className = '' }) {
   return (
-    <div className={`inline-flex rounded-full border border-line bg-bg/60 p-0.5 ${className}`}>
+    <div className={`inline-flex flex-wrap rounded-full border border-line bg-surface p-0.5 ${className}`}>
       {options.map((o) => (
-        <button key={o.value} onClick={() => onChange(o.value)} className={`relative rounded-full px-3 py-1 text-xs font-medium transition ${value === o.value ? 'text-bg' : 'text-muted hover:text-ink'}`}>
-          {value === o.value && <motion.span initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="absolute inset-0 rounded-full bg-ink" transition={{ duration: 0.18 }} />}
+        <button key={o.value} onClick={() => onChange(o.value)} className={`relative rounded-full px-3 py-1 text-xs font-medium transition ${value === o.value ? 'text-white' : 'text-muted hover:text-ink'}`}>
+          {value === o.value && <motion.span initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} className="absolute inset-0 rounded-full grad-bg" transition={{ duration: 0.18 }} />}
           <span className="relative">{o.label}</span>
         </button>
       ))}
@@ -139,7 +152,7 @@ export function Segmented({ options, value, onChange, className = '' }) {
 /** Illustrated empty state (inline SVG — offline). */
 export function EmptyShelf({ title, text, action }) {
   return (
-    <div className="mx-auto flex max-w-lg flex-col items-center py-16 text-center">
+    <div className="card mx-auto flex max-w-xl flex-col items-center px-6 py-12 text-center">
       <svg width="260" height="170" viewBox="0 0 260 170" className="mb-6 text-accent">
         <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stopColor="currentColor" stopOpacity=".9" /><stop offset="1" stopColor="currentColor" stopOpacity=".55" /></linearGradient></defs>
         <rect x="20" y="146" width="220" height="6" rx="3" fill="currentColor" opacity=".25" />
@@ -153,7 +166,7 @@ export function EmptyShelf({ title, text, action }) {
           <circle cx="66" cy="8" r="3" fill="currentColor" opacity=".5" /><circle cx="18" cy="16" r="2" fill="currentColor" opacity=".4" /><circle cx="44" cy="0" r="1.6" fill="currentColor" opacity=".6" />
         </g>
       </svg>
-      <h3 className="font-display text-2xl">{title}</h3>
+      <h3 className="font-display text-2xl font-bold">{title}</h3>
       <p className="mt-2 text-sm leading-relaxed text-muted">{text}</p>
       {action && <div className="mt-6">{action}</div>}
     </div>
@@ -162,3 +175,16 @@ export function EmptyShelf({ title, text, action }) {
 
 export const fmtNum = (n) => new Intl.NumberFormat('vi-VN').format(n || 0);
 export const PRESET_NAMES = { lightnovel: 'Light Novel', xianxia: 'Tiên hiệp', urban: 'Ngôn tình/Đô thị', western: 'Phương Tây', vietnamese: 'Thuần Việt', literal: 'Sát nguyên văn' };
+
+/** Big frosted page header used by every main page. */
+export function PageHeader({ eyebrow, title, text, children }) {
+  return (
+    <header className="card relative mb-6 overflow-hidden p-6 md:p-8">
+      <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-30 blur-3xl grad-bg" />
+      <div className="relative flex flex-wrap items-end justify-between gap-4">
+        <div><div className="eyebrow">{eyebrow}</div><h1 className="grad-text mt-2 font-display text-4xl font-bold leading-tight md:text-5xl">{title}</h1>{text && <p className="mt-2 max-w-xl text-sm text-muted">{text}</p>}</div>
+        {children && <div className="flex flex-wrap gap-2">{children}</div>}
+      </div>
+    </header>
+  );
+}

@@ -3,11 +3,11 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { diffWords } from 'diff';
 import { ArrowLeft, Save, Bold, Italic, Heading, Pilcrow, ImagePlus, Trash2, ArrowUp, ArrowDown, Languages, History, Columns3, Wand2, Undo2, Flag, Plus, BookOpen, Sparkles, MessagesSquare, ListTree, ShieldCheck, Loader2, Check, X, ChevronDown, FilePlus2 } from 'lucide-react';
-import { api, media, onEvent } from '../lib/api.js';
+import { api, onEvent } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useHotkey } from '../lib/hooks.js';
 import { safeHtml, plain, wordsOf } from '../lib/text.js';
-import { Modal, Segmented } from '../components/ui.jsx';
+import { Modal, Segmented, Media } from '../components/ui.jsx';
 import { SidePanel } from '../components/ReaderPanels.jsx';
 
 const AI_CMDS = [
@@ -91,9 +91,7 @@ export default function Editor({ studio = false }) {
   useHotkey('mod+i', () => document.execCommand('italic'));
 
   const uploadImage = async (file) => {
-    const fd = new FormData(); fd.append('file', file);
-    const r = await fetch(`/api/chapters/${chapterId}/images`, { method: 'POST', body: fd }).then((x) => x.json());
-    if (r.error) return toast(r.error, 'error');
+    let r; try { r = await api.upload(`/chapters/${chapterId}/images`, file); } catch (e) { return toast(e.message, 'error'); }
     insertAfter(active, { key: `n${++tmpId}`, type: 'img', src: r.src });
   };
 
@@ -130,7 +128,7 @@ export default function Editor({ studio = false }) {
   if (!book || !ch) return <div className="flex h-full items-center justify-center"><Loader2 className="animate-spin text-muted" /></div>;
 
   return (
-    <div className="flex h-full flex-col bg-bg">
+    <div className="flex h-full flex-col">
       {/* top bar */}
       <header className="flex items-center gap-2 border-b border-line bg-surface/80 px-4 py-2 backdrop-blur">
         <button className="icon-btn" onClick={() => { if (!dirty || confirm('Bỏ các thay đổi chưa lưu?')) nav(isOriginal ? '/studio' : `/read/${bookId}/${chapterId}`); }}><ArrowLeft size={18} /></button>
@@ -169,12 +167,12 @@ export default function Editor({ studio = false }) {
                   {compare && (b.type === 'img' ? <div /> : <AiDiff ai={b.ai} cur={b.text} />)}
                   {b.type === 'img' ? (
                     <figure className={`relative my-6 ${active === b.key ? 'ring-2 ring-accent/40' : ''} rounded-xl`} onClick={() => setActive(b.key)}>
-                      <img src={media(b.src)} className="mx-auto max-h-[60vh] rounded-xl" alt="" />
+                      <Media src={b.src} className="mx-auto max-h-[60vh] rounded-xl" />
                     </figure>
                   ) : (
                     <div className="relative">
                       <EditableBlock block={b} active={active === b.key} onFocus={() => setActive(b.key)} placeholder={i === 0 ? 'Bắt đầu viết…' : ''} onChange={(html) => update(b.key, { text: html })} />
-                      {b.pending && <div className="absolute inset-0 flex items-center justify-center rounded-md bg-bg/70 text-xs text-muted backdrop-blur-[1px]"><Loader2 size={14} className="mr-2 animate-spin" />Đang dịch lại…</div>}
+                      {b.pending && <div className="absolute inset-0 flex items-center justify-center rounded-md bg-solid/70 text-xs text-muted backdrop-blur-[1px]"><Loader2 size={14} className="mr-2 animate-spin" />Đang dịch lại…</div>}
                     </div>
                   )}
                   {/* block tools */}

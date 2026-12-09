@@ -35,7 +35,10 @@ function reply(sys, user) {
 }
 
 let n = 0;
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, GET, OPTIONS', 'access-control-expose-headers': 'retry-after' };
 http.createServer((req, res) => {
+  for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
+  if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
   let body = '';
   req.on('data', (c) => { body += c; });
   req.on('end', async () => {

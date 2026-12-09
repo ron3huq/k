@@ -5,6 +5,8 @@ import { Library as LibIcon, PenLine, ListOrdered, BarChart3, Settings as Cog, S
 import { AppProvider, useApp } from './lib/store.jsx';
 import { api } from './lib/api.js';
 import { Toasts } from './components/ui.jsx';
+import Backdrop from './components/Backdrop.jsx';
+import Onboarding from './components/Onboarding.jsx';
 import ImportDialog from './components/ImportDialog.jsx';
 import CommandPalette from './components/CommandPalette.jsx';
 import Library from './pages/Library.jsx';
@@ -25,14 +27,14 @@ function ProfileSwitcher() {
   const add = async () => { const name = prompt('Tên tủ sách mới (cho một người dùng khác trên máy này):'); if (!name) return; const { id } = await api.post('/profiles', { name }); await sw(id); };
   return (
     <div className="relative">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2.5 rounded-xl px-2 py-2 text-left hover:bg-ink/5">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/15 font-display text-sm text-accent">{active?.name?.[0] || 'T'}</span>
+      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2.5 rounded-2xl px-1.5 py-2 text-left hover:bg-ink/10">
+        <span className="grad-bg flex h-9 w-9 shrink-0 items-center justify-center rounded-full font-display text-sm font-bold text-white">{active?.name?.[0] || 'T'}</span>
         <span className="hidden min-w-0 flex-1 lg:block"><span className="block truncate text-sm font-medium">{active?.name}</span><span className="text-[11px] text-muted">Tủ sách</span></span>
         <ChevronsUpDown size={14} className="hidden text-muted lg:block" />
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-12 left-0 z-50 w-56 rounded-2xl border border-line bg-surface p-1.5 shadow-soft">
+          <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 6 }} className="absolute bottom-12 left-0 z-50 w-56 rounded-2xl border border-line bg-solid/90 p-1.5 shadow-soft backdrop-blur-xl">
             {profiles.list.map((p) => (
               <button key={p.id} onClick={() => sw(p.id)} className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-sm hover:bg-ink/5">{p.name}{p.id === profiles.active && <Check size={14} className="text-accent" />}</button>
             ))}
@@ -44,37 +46,58 @@ function ProfileSwitcher() {
   );
 }
 
+const NAV = [
+  { to: '/', icon: LibIcon, label: 'Thư viện', end: true },
+  { to: '/studio', icon: PenLine, label: 'Xưởng viết' },
+  { to: '/queue', icon: ListOrdered, label: 'Đang dịch' },
+  { to: '/stats', icon: BarChart3, label: 'Thống kê' },
+  { to: '/settings', icon: Cog, label: 'Cài đặt' },
+];
+
+function Logo({ small }) {
+  return (
+    <div className={`grad-bg flex shrink-0 items-center justify-center rounded-2xl text-white shadow-glow ${small ? 'h-9 w-9' : 'h-11 w-11'}`}>
+      <svg width={small ? 18 : 22} height={small ? 18 : 22} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" /><path d="M12 6v13.5" /></svg>
+    </div>
+  );
+}
+
 function Shell({ children, onImport }) {
-  const link = ({ isActive }) => `group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition ${isActive ? 'bg-ink text-bg shadow-sm' : 'text-ink/70 hover:bg-ink/5 hover:text-ink'}`;
-  const items = [
-    { to: '/', icon: LibIcon, label: 'Thư viện', end: true },
-    { to: '/studio', icon: PenLine, label: 'Xưởng viết' },
-    { to: '/queue', icon: ListOrdered, label: 'Hàng đợi dịch' },
-    { to: '/stats', icon: BarChart3, label: 'Thống kê' },
-    { to: '/settings', icon: Cog, label: 'Cài đặt' },
-  ];
+  const link = ({ isActive }) => `relative flex items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-semibold transition ${isActive ? 'grad-bg text-white shadow-glow' : 'text-ink/75 hover:bg-ink/10 hover:text-ink'}`;
   return (
     <div className="flex h-full">
-      <aside className="flex w-[68px] shrink-0 flex-col border-r border-line/70 bg-surface/40 px-2.5 py-5 lg:w-60 lg:px-4">
-        <div className="mb-8 flex items-center gap-2.5 px-1.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-ink text-bg shadow-book">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M3 5.5C5.5 4 9 4 12 6c3-2 6.5-2 9-.5V19c-2.5-1.5-6-1.5-9 .5-3-2-6.5-2-9-.5z" /><path d="M12 6v13.5" /></svg>
-          </div>
-          <div className="hidden lg:block"><div className="font-display text-lg leading-none">Dịch Trang</div><div className="mt-0.5 text-[10px] uppercase tracking-[.2em] text-muted">thư viện truyện dịch</div></div>
+      {/* desktop: floating glass sidebar */}
+      <aside className="glass m-3 hidden w-[76px] shrink-0 flex-col rounded-4xl p-3 shadow-soft md:flex lg:w-64 lg:p-4">
+        <div className="mb-6 flex items-center gap-3 px-1 pt-1">
+          <Logo />
+          <div className="hidden lg:block"><div className="font-display text-xl font-bold leading-none">Dịch Trang</div><div className="mt-1 text-[10px] font-semibold uppercase tracking-[.2em] text-muted">truyện dịch của bạn</div></div>
         </div>
-        <button onClick={() => window.dispatchEvent(new Event('open-palette'))} className="mb-2 flex items-center gap-3 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-muted hover:border-ink/20">
-          <Search size={16} /><span className="hidden flex-1 text-left lg:block">Tìm kiếm</span><kbd className="hidden rounded border border-line px-1 text-[10px] lg:block">⌘K</kbd>
-        </button>
-        <button onClick={onImport} className="mb-6 flex items-center gap-3 rounded-xl bg-accent px-3 py-2.5 text-sm font-medium text-white shadow-sm transition hover:brightness-110 active:scale-[.98]">
-          <Plus size={16} /><span className="hidden lg:block">Thêm tác phẩm</span>
+        <button onClick={onImport} data-testid="add-book" className="btn-primary mb-3 w-full justify-start rounded-2xl px-3 py-3"><Plus size={18} /><span className="hidden lg:block">Thêm truyện</span></button>
+        <button onClick={() => window.dispatchEvent(new Event('open-palette'))} className="mb-5 flex items-center gap-3 rounded-2xl border border-line bg-surface px-3 py-2.5 text-sm text-muted hover:border-accent/50">
+          <Search size={17} /><span className="hidden flex-1 text-left lg:block">Tìm mọi thứ…</span><kbd className="hidden rounded-md border border-line px-1.5 text-[10px] lg:block">⌘K</kbd>
         </button>
         <nav className="flex flex-1 flex-col gap-1">
-          {items.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link}><i.icon size={18} /><span className="hidden lg:block">{i.label}</span></NavLink>)}
+          {NAV.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link} title={i.label}><i.icon size={19} /><span className="hidden lg:block">{i.label}</span></NavLink>)}
         </nav>
         <ProfileSwitcher />
       </aside>
       <main className="relative min-w-0 flex-1 overflow-auto">{children}</main>
+      {/* phone: bottom tab bar with a big add button */}
+      <nav className="safe-b fixed inset-x-0 bottom-0 z-40 px-3 pb-2 md:hidden">
+        <div className="glass mx-auto flex max-w-md items-center justify-around rounded-[26px] px-2 py-1.5 shadow-soft">
+          {NAV.slice(0, 2).map((i) => <TabLink key={i.to} i={i} />)}
+          <button onClick={onImport} aria-label="Thêm truyện" className="grad-bg -mt-7 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-glow ring-4 ring-white/40 active:scale-90"><Plus size={26} /></button>
+          {[NAV[2], NAV[4]].map((i) => <TabLink key={i.to} i={i} />)}
+        </div>
+      </nav>
     </div>
+  );
+}
+function TabLink({ i }) {
+  return (
+    <NavLink to={i.to} end={i.end} className={({ isActive }) => `flex w-16 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold transition ${isActive ? 'text-accent' : 'text-ink/60'}`}>
+      {({ isActive }) => <><span className={`flex h-8 w-12 items-center justify-center rounded-full transition ${isActive ? 'bg-accent/15' : ''}`}><i.icon size={20} /></span>{i.label}</>}
+    </NavLink>
   );
 }
 
@@ -101,10 +124,12 @@ function Routed() {
   );
   return (
     <>
+      <Backdrop />
       {full ? <div className="h-full">{page}</div> : <Shell onImport={() => setImportOpen(true)}>{page}</Shell>}
       <ImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
       <CommandPalette onImport={() => setImportOpen(true)} />
       <Toasts />
+      <Onboarding onImport={() => setImportOpen(true)} />
     </>
   );
 }

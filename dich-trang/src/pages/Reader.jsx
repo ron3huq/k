@@ -2,15 +2,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowLeft, List, Type, Columns2, Headphones, Pencil, ChevronLeft, ChevronRight, Highlighter, MessageSquareText, BookA, Languages, Copy, Share2, X, Pause, Play, Square, Loader2 } from 'lucide-react';
-import { api, media, onEvent } from '../lib/api.js';
+import { api, onEvent, useMedia } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useHotkey } from '../lib/hooks.js';
 import { safeHtml, applyHighlights, plain, wordsOf } from '../lib/text.js';
-import { playPageSound } from '../lib/theme.js';
+import { playPageSound, paperStyle } from '../lib/theme.js';
 import { Narrator, voices } from '../lib/tts.js';
 import { quoteCard } from '../lib/quote.js';
 import { TocPanel, ReaderSettings } from '../components/ReaderPanels.jsx';
-import { Modal, Segmented } from '../components/ui.jsx';
+import { Modal, Segmented, Media } from '../components/ui.jsx';
 
 const COLORS = ['amber', 'rose', 'sky', 'lime', 'violet'];
 const SWATCH = { amber: '#fbbf24', rose: '#f472b6', sky: '#38bdf8', lime: '#a3e635', violet: '#a78bfa' };
@@ -36,6 +36,7 @@ export default function Reader() {
   const [pct, setPct] = useState(0);
   const [sel, setSel] = useState(null);
   const [lightbox, setLightbox] = useState(null);
+  const lightboxUrl = useMedia(lightbox?.src);
   const [noteFor, setNoteFor] = useState(null);
   const [retr, setRetr] = useState(null);
   const [lookup, setLookup] = useState(null);
@@ -174,7 +175,7 @@ export default function Reader() {
   };
 
   if (!ch || !book) {
-    return <div className="flex h-full items-center justify-center bg-bg"><div className="w-full max-w-xl space-y-4 px-8">{[...Array(8)].map((_, i) => <div key={i} className="shimmer h-4 rounded" style={{ width: `${70 + ((i * 37) % 30)}%` }} />)}</div></div>;
+    return <div className="flex h-full items-center justify-center"><div className="w-full max-w-xl space-y-4 px-8">{[...Array(8)].map((_, i) => <div key={i} className="shimmer h-4 rounded" style={{ width: `${70 + ((i * 37) % 30)}%` }} />)}</div></div>;
   }
 
   const bil = reader.bilingual;
@@ -188,7 +189,7 @@ export default function Reader() {
     if (b.type === 'img') {
       return (
         <figure key={b.id} data-block={b.id} className="my-10 -mx-4 md:-mx-10">
-          <img src={media(b.src)} alt="" loading="lazy" onClick={() => setLightbox(b)}
+          <Media src={b.src} loading="lazy" onClick={() => setLightbox(b)}
             className="mx-auto max-h-[78vh] cursor-zoom-in rounded-xl border border-line/60 shadow-[0_20px_50px_-20px_rgb(0_0_0/.45)]" />
         </figure>
       );
@@ -215,10 +216,11 @@ export default function Reader() {
     return p;
   };
 
+  const paper = paperStyle(theme);
   const untranslatedCount = ch.blocks.filter((b) => ['p', 'h'].includes(b.type) && b.src.trim() && !b[lang]).length;
 
   return (
-    <div className="relative h-full overflow-hidden bg-bg" onMouseMove={(e) => { if (e.clientY < 90 || e.clientY > window.innerHeight - 110) poke(); }}>
+    <div className="relative h-full overflow-hidden" style={paper ? { ...paper, background: 'rgb(var(--bg))' } : undefined} onMouseMove={(e) => { if (e.clientY < 90 || e.clientY > window.innerHeight - 110) poke(); }}>
       {/* reading progress line */}
       <div className="fixed inset-x-0 top-0 z-30 h-[3px] bg-transparent"><div className="h-full bg-accent transition-[width] duration-150" style={{ width: `${pct}%` }} /></div>
 
@@ -246,10 +248,11 @@ export default function Reader() {
       <div ref={scroller} onScroll={onScroll} onMouseUp={onMouseUp} onClick={(e) => { if (!window.getSelection()?.toString() && !e.target.closest('button,a,img,mark')) poke(); }}
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => { if (!touch.current) return; const dx = e.changedTouches[0].clientX - touch.current.x; const dy = e.changedTouches[0].clientY - touch.current.y; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) go(dx < 0 ? 1 : -1); touch.current = null; }}
-        className="paper-grain h-full overflow-y-auto" style={{ filter: `brightness(${reader.brightness}%)`, perspective: 1400 }}>
+        className={`h-full overflow-y-auto ${paper ? 'paper-grain' : ''}`} style={{ filter: `brightness(${reader.brightness}%)`, perspective: 1400 }}>
         <AnimatePresence mode="wait" custom={dir}>
           <motion.article key={ch.id} custom={dir} variants={v} initial="initial" animate="animate" exit="exit" transition={{ duration: 0.38, ease: [0.22, 0.8, 0.2, 1] }}
-            className="mx-auto px-6 pb-40 pt-28" style={{ maxWidth: bil === 'side' ? `${reader.width * 1.9}em` : `${reader.width}em`, fontSize: reader.fontSize }}>
+            className={paper ? 'mx-auto px-6 pb-40 pt-28' : 'mx-2 mb-32 mt-20 rounded-[2rem] sm:mx-auto border border-line bg-solid/[.88] px-6 pb-16 pt-14 shadow-soft backdrop-blur-2xl md:mt-24 md:px-14'}
+            style={{ maxWidth: `calc(${bil === 'side' ? reader.width * 1.9 : reader.width}em + ${paper ? 3 : 7}rem)`, fontSize: reader.fontSize }}>
             <div className="mb-14 text-center" style={{ fontSize: 16 }}>
               <div className="eyebrow">Chương {chapterIndex + 1}</div>
               <h1 className="mx-auto mt-4 max-w-[22em] font-display text-[2.1em] leading-tight [text-wrap:balance]">{(lang === 'en' ? ch.title_en : ch.title_vi) || ch.title}</h1>
@@ -317,7 +320,7 @@ export default function Reader() {
       <AnimatePresence>
         {lightbox && (
           <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 p-6 backdrop-blur" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setLightbox(null)}>
-            <motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} src={media(lightbox.src)} className="max-h-full max-w-full cursor-zoom-out rounded-lg shadow-2xl" />
+            <motion.img initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} src={lightboxUrl || undefined} className="max-h-full max-w-full cursor-zoom-out rounded-lg shadow-2xl" />
           </motion.div>
         )}
       </AnimatePresence>

@@ -5,7 +5,7 @@ import { PenLine, Plus, Users, MapPin, Scroll, Clock, Trash2, Sparkles, Loader2,
 import { api } from '../lib/api.js';
 import { useFetch } from '../lib/hooks.js';
 import { useApp } from '../lib/store.jsx';
-import { BookCover, EmptyShelf, Modal, fmtNum } from '../components/ui.jsx';
+import { BookCover, EmptyShelf, Modal, fmtNum, PageHeader } from '../components/ui.jsx';
 
 const KINDS = [
   { id: 'character', label: 'Nhân vật', icon: Users, fields: [['age', 'Tuổi'], ['look', 'Ngoại hình'], ['personality', 'Tính cách'], ['relations', 'Quan hệ'], ['address', 'Cách xưng hô']] },
@@ -23,17 +23,16 @@ export default function Studio() {
   const current = originals.find((b) => b.id === sel) || originals[0];
 
   return (
-    <div className="mx-auto max-w-6xl px-8 py-10">
-      <div className="mb-10 flex items-end justify-between">
-        <div><div className="eyebrow">Writing Studio</div><h1 className="mt-2 font-display text-4xl">Xưởng viết</h1><p className="mt-2 max-w-xl text-muted">Nơi bạn sáng tác tác phẩm của riêng mình. AI chỉ gợi ý — mọi chữ trong bản thảo đều do bạn quyết định.</p></div>
-        <button className="btn-accent" onClick={() => setCreating(true)}><Plus size={16} />Tác phẩm mới</button>
-      </div>
+    <div className="mx-auto max-w-6xl px-3 pb-32 pt-4 md:px-8 md:py-8">
+      <PageHeader eyebrow="Sáng tác" title="Xưởng viết" text="Nơi bạn viết truyện của riêng mình. AI chỉ gợi ý — mọi chữ đều do bạn quyết định.">
+        <button className="btn-primary" onClick={() => setCreating(true)}><Plus size={16} />Tác phẩm mới</button>
+      </PageHeader>
       {books && !originals.length && <EmptyShelf title="Trang giấy trắng đang chờ" text="Bắt đầu một câu chuyện mới — chương đầu tiên, sổ tay nhân vật, dàn ý chương hồi." action={<button className="btn-accent" onClick={() => setCreating(true)}><PenLine size={16} />Viết tác phẩm đầu tiên</button>} />}
       {originals.length > 0 && (
         <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
           <div className="space-y-2">
             {originals.map((b) => (
-              <button key={b.id} onClick={() => setSel(b.id)} className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${current?.id === b.id ? 'bg-surface shadow-soft' : 'hover:bg-ink/5'}`}>
+              <button key={b.id} onClick={() => setSel(b.id)} className={`flex w-full items-center gap-3 rounded-2xl p-2 text-left transition ${current?.id === b.id ? 'glass shadow-soft ring-2 ring-accent/50' : 'hover:bg-surface'}`}>
                 <BookCover book={b} size="sm" className="w-12" />
                 <div className="min-w-0"><div className="truncate font-medium">{b.title_vi || b.title}</div><div className="text-xs text-muted">{b.chapters} chương · {fmtNum(b.words)} từ</div></div>
               </button>

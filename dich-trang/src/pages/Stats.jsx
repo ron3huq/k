@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Flame, Clock, BookOpenCheck, Languages, Trophy, Feather, Moon, Sunrise, Library as LibIcon } from 'lucide-react';
 import { useFetch } from '../lib/hooks.js';
-import { Segmented, fmtNum } from '../components/ui.jsx';
+import { Segmented, fmtNum, PageHeader } from '../components/ui.jsx';
 
 const dayStr = (d) => d.toLocaleDateString('sv-SE');
 const fmtTime = (s) => (s >= 3600 ? `${Math.floor(s / 3600)} giờ ${Math.round((s % 3600) / 60)} phút` : `${Math.round(s / 60)} phút`);
@@ -83,9 +83,9 @@ export default function Stats() {
     { icon: Sunrise, name: 'Mười giờ đầu tiên', desc: '10 giờ đọc', ok: hours >= 10 },
   ];
   return (
-    <div className="mx-auto max-w-5xl px-8 py-10">
-      <div className="eyebrow">Reading stats</div><h1 className="mt-2 font-display text-4xl">Hành trình đọc</h1>
-      <div className="mt-8 grid grid-cols-2 gap-3 md:grid-cols-4">
+    <div className="mx-auto max-w-5xl px-3 pb-32 pt-4 md:px-8 md:py-8">
+      <PageHeader eyebrow="Thống kê" title="Hành trình đọc" />
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {[[Flame, 'Chuỗi ngày đọc', `${data.streak.current} ngày`, `Dài nhất: ${data.streak.longest} ngày`], [Clock, 'Tổng thời gian', fmtTime(data.totals.seconds), 'trên mọi tác phẩm'], [BookOpenCheck, 'Đã đọc', `${fmtNum(data.totals.words)} từ`, `${data.finished} cuốn đọc hết`], [Languages, 'Đã dịch', `${fmtNum(data.translatedBlocks)} đoạn`, `${data.library.books || 0} tác phẩm trong tủ`]].map(([I, l, v, s]) => (
           <div key={l} className="card p-5"><div className="flex items-center gap-2 text-xs text-muted"><I size={14} className="text-accent" />{l}</div><div className="mt-2 font-display text-2xl">{v}</div><div className="mt-1 text-xs text-muted">{s}</div></div>
         ))}
