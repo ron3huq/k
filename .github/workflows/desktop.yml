@@ -44,6 +44,14 @@ jobs:
           if (-not $p.WaitForExit(90000)) { $p.Kill(); throw "selftest timeout" }
           Get-Content selftest.txt
           if (-not (Select-String -Path selftest.txt -Pattern "^PASS")) { throw "selftest failed" }
+      - name: Self-test the app window
+        shell: pwsh
+        working-directory: ai-chat
+        run: |
+          $p = Start-Process dist/RobloxTranslate.exe -ArgumentList "--selftest-ui" -PassThru
+          if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "ui selftest timeout" }
+          Get-Content selftest-ui.txt
+          if (-not (Select-String -Path selftest-ui.txt -Pattern "^PASS")) { throw "ui selftest failed" }
       - name: Publish release
         shell: pwsh
         env:

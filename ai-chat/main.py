@@ -535,7 +535,31 @@ def main():
     holder["w"] = w
     if engine.cfg.get("region"):
         engine._frame()
-    webview.start(private_mode=False, storage_path=os.path.join(core.APP_DIR, "webview"))
+    def ui_check(win):
+        """--selftest-ui: open the real window, confirm the page talks to Python, then close."""
+        res = ["ui"]
+        try:
+            for _ in range(60):
+                time.sleep(0.5)
+                try:
+                    if win.evaluate_js("document.body.classList.contains('desk')"):
+                        break
+                except Exception:
+                    pass
+            res.append("desk " + str(win.evaluate_js("document.body.classList.contains('desk')")))
+            win.evaluate_js("document.querySelector('#tAi').click()")
+            time.sleep(1)
+            res.append("tab " + str(win.evaluate_js("document.body.classList.contains('aion')")))
+            res.append("status " + str(win.evaluate_js("document.querySelector('#aiStatus').textContent")))
+            res.append("PASS" if "desk True" in res and "tab True" in res else "FAIL")
+        except Exception:
+            res.append("FAIL " + traceback.format_exc())
+        with open(os.path.join(os.getcwd(), "selftest-ui.txt"), "w", encoding="utf-8") as f:
+            f.write("\n".join(res))
+        win.destroy()
+
+    kw = {"func": ui_check, "args": (w,)} if "--selftest-ui" in sys.argv else {}
+    webview.start(private_mode=False, storage_path=os.path.join(core.APP_DIR, "webview"), **kw)
     engine.stop()
     os._exit(0)
 

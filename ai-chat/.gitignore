@@ -5,3 +5,4 @@ dist/
 icon.ico
 selftest.txt
 __pycache__/
+selftest-ui.txt
