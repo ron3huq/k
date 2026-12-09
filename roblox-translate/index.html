@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+<title>Roblox Translate</title>
+<meta name="description" content="Dịch Việt ⇄ Anh Gen Z để chat Roblox / Discord">
+<meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RTranslate">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('rt.theme')||'light'}catch(e){document.documentElement.dataset.theme='light'}</script>
+<style>
+:root{--bg:#f6f4ef;--card:#fff;--ink:#1b1d22;--mute:#80838c;--line:#e7e3da;--acc:#3b5bff;--acc-ink:#fff;--bad:#e5382e;--bad-bg:#fdeceb;--ok:#18a058;--sh:0 1px 2px rgba(30,25,10,.06),0 4px 14px rgba(30,25,10,.07);--me:#e9edff}
+:root[data-theme=dark]{--bg:#111318;--card:#1b1e25;--ink:#e9eaee;--mute:#8b8f9a;--line:#2a2e37;--acc:#6f87ff;--acc-ink:#0d0f14;--bad:#ff6b61;--bad-bg:#3a1c1b;--ok:#3ccf83;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.35);--me:#232a44}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;transition:background-color .25s,color .25s;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.mono{font-family:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace}
+header{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg);border-bottom:1px solid var(--line);position:relative;z-index:5}
+header h1{font-size:16px;margin:0 auto 0 4px;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 20%,transparent)}
+.dot.off{background:var(--bad);box-shadow:0 0 0 3px color-mix(in srgb,var(--bad) 20%,transparent)}
+.mode{font:600 11px/1 system-ui;color:var(--mute);padding:4px 6px;border-radius:6px;background:var(--card);box-shadow:var(--sh)}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:17px}
+.ib:hover,.ib:focus-visible{background:var(--card);outline:none;box-shadow:var(--sh)}
+#search{display:none;padding:8px 10px;border-bottom:1px solid var(--line)}
+#search.on{display:block}
+#search input,.field{width:100%;font:16px system-ui;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:none}
+#search input:focus,.field:focus{border-color:var(--acc)}
+#log{flex:1;overflow-y:auto;padding:14px 10px 20px;display:flex;flex-direction:column;gap:12px;scroll-behavior:smooth}
+.empty{margin:auto;text-align:center;color:var(--mute);max-width:330px;font-size:14px}
+.empty b{color:var(--ink)}
+.me{align-self:flex-end;max-width:85%;background:var(--me);padding:8px 12px;border-radius:14px 14px 4px 14px;white-space:pre-wrap;word-break:break-word}
+.tag{font-size:11px;color:var(--mute);align-self:flex-end;margin-top:-8px}
+.res{align-self:stretch;display:flex;flex-direction:column;gap:8px}
+.card{background:var(--card);border-radius:12px;box-shadow:var(--sh);padding:10px 12px;transition:background-color .25s;border:1.5px solid transparent}
+.card.risk{border-color:var(--bad)}
+.row{display:flex;align-items:flex-start;gap:8px}
+.out{flex:1;font-size:17px;line-height:1.4;word-break:break-word;white-space:pre-wrap;cursor:pointer;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.out:hover{background:color-mix(in srgb,var(--acc) 9%,transparent)}
+.vi .out{font-family:inherit;cursor:text;font-size:16px}
+.vi .out:hover{background:none}
+.cp{flex:none;width:40px;height:40px;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-size:17px;display:grid;place-items:center;transition:background-color .2s}
+.cp.done{background:var(--ok)}
+.meta{display:flex;align-items:center;gap:8px;margin-top:4px;flex-wrap:wrap}
+.cnt{font-size:11px;color:var(--mute)}
+.cnt.over{color:var(--bad);font-weight:700}
+.badge{font-size:11px;font-weight:600;color:var(--bad);background:var(--bad-bg);padding:2px 7px;border-radius:20px}
+.basic{font-size:11px;color:var(--mute);border:1px solid var(--line);padding:1px 6px;border-radius:20px}
+.mean{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.4}
+.status{font-size:13px;color:var(--mute);padding:4px 2px;display:flex;align-items:center;gap:8px}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+.err{background:var(--bad-bg);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;display:flex;gap:10px;align-items:center}
+.err span{flex:1}
+.btn{background:var(--acc);color:var(--acc-ink);border-radius:9px;padding:8px 14px;font-weight:600;min-height:40px}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.err .btn{background:var(--bad);color:#fff}
+footer{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.comp{display:flex;align-items:flex-end;gap:8px;background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:6px 6px 6px 12px}
+#inp{flex:1;resize:none;border:0;outline:none;background:none;color:var(--ink);font:16px/1.4 system-ui,sans-serif;max-height:calc(1.4em * 5 + 8px);padding:6px 0}
+#send{width:42px;height:42px;border-radius:11px;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;flex:none}
+#send:disabled{opacity:.35}
+.hint{font-size:11px;color:var(--mute);margin:5px 4px 0;display:flex;justify-content:space-between;gap:8px}
+#panel{position:absolute;top:calc(54px + env(safe-area-inset-top));right:8px;width:min(360px,calc(100vw - 16px));max-height:calc(100dvh - 80px);overflow-y:auto;background:var(--card);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.25);padding:14px;display:none;z-index:20}
+#panel.on{display:block}
+#panel h3{font-size:12px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+#panel h3:first-child{margin-top:0}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:3px;gap:3px}
+.seg button{flex:1;padding:8px 4px;border-radius:8px;font-size:13px;min-height:36px}
+.seg button.on{background:var(--card);box-shadow:var(--sh);font-weight:600;color:var(--acc)}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:14px}
+.sw{width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;flex:none;transition:background-color .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw.on{background:var(--acc)}.sw.on::after{transform:translateX(18px)}
+textarea.field{min-height:84px;font:13px/1.4 ui-monospace,monospace;resize:vertical}
+.small{font-size:12px;color:var(--mute);line-height:1.45;margin:6px 0 0}
+.small a{color:var(--acc)}
+.small ol{margin:4px 0;padding-left:18px}
+#keyst{font-size:12px;margin-top:6px}
+#banner{display:none;margin:10px 10px 0;background:var(--card);box-shadow:var(--sh);border-radius:12px;padding:10px 12px;font-size:13px;gap:10px;align-items:center}
+#banner.on{display:flex}
+#banner span{flex:1}
+#toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:30}
+#toast.on{opacity:1}
+mark{background:color-mix(in srgb,var(--acc) 30%,transparent);color:inherit;border-radius:3px}
+.res,.comp,.hint,.status{width:100%;max-width:760px;margin-inline:auto}
+.me,.tag{margin-right:max(0px,calc((100% - 760px)/2))}
+@media(max-width:600px){.hint span:last-child{display:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="dot" id="dot" title="kết nối"></span>Roblox Translate <span class="mode" id="mode">…</span></h1>
+  <button class="ib" id="bSearch" title="Tìm trong lịch sử" aria-label="Tìm">🔍</button>
+  <button class="ib" id="bClear" title="Xoá lịch sử" aria-label="Xoá lịch sử">🗑</button>
+  <button class="ib" id="bSet" title="Cài đặt" aria-label="Cài đặt">⚙</button>
+</header>
+<div id="search"><input id="q" type="search" placeholder="tìm trong lịch sử chat…" autocomplete="off"></div>
+<div id="banner"><span>Đang dùng <b>dịch thường</b>. Thêm key Gemini miễn phí để dịch Gen Z xịn hơn.</span><button class="btn" id="bBan">Thêm key</button></div>
+<main id="log"></main>
+<footer>
+  <div class="comp">
+    <textarea id="inp" rows="1" placeholder="gõ tiếng việt hoặc dán tiếng anh…" autocomplete="off" spellcheck="false"></textarea>
+    <button id="send" aria-label="Gửi" disabled><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
+  </div>
+  <div class="hint"><span id="dirHint">tự nhận diện</span><span>Enter gửi · Shift+Enter xuống dòng · Esc xoá · ↑ sửa lại</span></div>
+</footer>
+
+<div id="panel" role="dialog" aria-label="Cài đặt">
+  <h3>Giao diện</h3>
+  <div class="seg" data-k="theme"><button data-v="light">☀ Sáng</button><button data-v="dark">☾ Tối</button></div>
+  <h3>Độ gắt slang</h3>
+  <div class="seg" data-k="slang"><button data-v="chill">Nhẹ</button><button data-v="genz">Chuẩn</button><button data-v="heavy">Đậm</button></div>
+  <h3>Chiều dịch</h3>
+  <div class="seg" data-k="dir"><button data-v="auto">Tự động</button><button data-v="vi-to-en">Việt→Anh</button><button data-v="en-to-vi">Anh→Việt</button></div>
+  <div class="tg"><span>Chế độ an toàn Roblox<br><span class="small">né từ dễ bị che thành ####</span></span><button class="sw" id="swSafe" role="switch" aria-label="Chế độ an toàn"></button></div>
+  <h3>Key Gemini (miễn phí, mỗi dòng 1 key, tự xoay vòng)</h3>
+  <textarea class="field" id="keys" placeholder="AIza...&#10;AIza..." spellcheck="false" autocomplete="off"></textarea>
+  <div id="keyst" class="small"></div>
+  <div class="small">Lấy key: <ol><li>Mở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>, đăng nhập Google</li><li>Bấm <b>Create API key</b> → copy → dán vào ô trên</li></ol>Key chỉ lưu trên máy này. Key ở <b>project khác nhau</b> mới có thêm lượt (cùng project thì chung lượt). Hết lượt hết key → app tự dùng Google Translate, vẫn luôn ra chữ.</div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn ghost" id="bTest">Kiểm tra key</button><button class="btn" id="bInstall" style="display:none">Cài app</button></div>
+  <p class="small" id="instTip">Cài như app: máy tính (Chrome/Edge) bấm biểu tượng cài trên thanh địa chỉ · Android: menu ⋮ → <i>Cài đặt ứng dụng</i> · iPhone (Safari): nút Chia sẻ → <i>Thêm vào MH chính</i>.</p>
+</div>
+<div id="toast"></div>
+
+<script>
+{
+'use strict';
+const $=s=>document.querySelector(s);
+const LS={get(k,d){try{const v=localStorage.getItem('rt.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('rt.'+k,JSON.stringify(v))}catch(e){}}};
+const S={theme:document.documentElement.dataset.theme,slang:LS.get('slang','genz'),dir:LS.get('dir','auto'),safe:LS.get('safe',true),keys:LS.get('keys',[])};
+let msgs=LS.get('hist',[]);
+const cache=new Map(Object.entries(LS.get('cache',{})));
+const log=$('#log'),inp=$('#inp'),sendB=$('#send');
+let lastSent='',query='';
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),1600)};
+
+/* ---------- language detection ---------- */
+const VI_D=/[àáảãạăằắẳẵặâầấẩẫậèéẻẽẹêềếểễệìíỉĩịòóỏõọôồốổỗộơờớởỡợùúủũụưừứửữựỳýỷỹỵđ]/i;
+const VI_W=new Set('toi tao tui mik mk minh ban cau to ong ba anh em chi la ko k khong hong hok co gi j nay roi nha nhe ne nhen di dc duoc lam choi ai sao the vay troi oi qua thi ma nao bao nhieu chua xin loi cam on vui buon gioi nhung voi cho nguoi biet hieu nho thay muon can phai con dau lai ve nua cung chac hay khi neu vi nen da dang se dung oke ok? oki uk ukm um hic huhu kkk vl vcl dm dit cmm xuc pham ngua mat lam ha ha? a? hả nhi day kia luon that thiet sợ so ghet thich yeu ket game acc nick ngu dien hoi tra loi doi mua ban? tien free xin cho'.split(' '));
+const EN_W=new Set("i you he she it we they me my your our their is am are was were be been do does did don't can can't will won't would should could the a an and or but so to of in on at for with from that this what why how who when where yes no not just like lol lmao bro bruh sus ngl fr tbh idk gg ok okay hi hey hello thanks thank ty np brb afk wyd hbu omg wtf lowkey highkey cap no cap bet fam dude man guys guy good bad nice cool lit fire dead real really very too all get got go going come let's lets play game noob pro ez win lose won lost mb my bad please pls plz sorry friend friends trade want need know think see look here there now later today tmr cuz because u ur r im i'm you're that's it's".split(' '));
+const SYL=/^(ngh|ng|nh|ph|th|tr|kh|gh|qu|ch|gi|[bcdđghklmnpqrstvx])?(uye|uya|ươ|uo|ie|ia|ua|ưa|oa|oe|uy|ai|ao|au|ay|eo|eu|iu|oi|ui|[aeiouy])(ng|nh|ch|c|m|n|p|t|i|o|u|y)?$/;
+function detect(t){
+  if(VI_D.test(t))return'vi-to-en';
+  const w=t.toLowerCase().replace(/[^a-z' ]+/g,' ').split(/\s+/).filter(Boolean);
+  if(!w.length)return'en-to-vi';
+  let vi=0,en=0;
+  for(const x of w){if(EN_W.has(x))en+=1;else if(VI_W.has(x))vi+=1;else if(SYL.test(x))vi+=.6;else en+=.8}
+  if(w.length<=2&&vi<2)return'en-to-vi';
+  return vi>en?'vi-to-en':'en-to-vi';
+}
+
+/* ---------- slang dictionary (fallback explanations) ---------- */
+const SLANG={sus:'đáng nghi',ngl:'nói thật thì',fr:'thật luôn',frfr:'thật sự luôn',tbh:'nói thật',idk:'không biết',mb:'my bad, lỗi tui, xin lỗi nha',gg:'good game, chơi hay / xong rồi',lol:'cười lớn',lmao:'cười bể bụng',brb:'đợi xíu quay lại',afk:'treo máy, không ở máy',wyd:'đang làm gì đó',hbu:'còn bạn thì sao',lowkey:'kiểu hơi hơi, ngầm ngầm',highkey:'rõ ràng luôn',cap:'nói xạo',nocap:'không xạo đâu',bet:'ok chơi, chốt',ong:'thề luôn (on god)',bruh:'trời ơi / ủa alo',w:'win, đỉnh',l:'thua, phế',ez:'dễ ẹc',noob:'gà, mới chơi',ty:'cảm ơn',np:'không có gì',smh:'lắc đầu ngán ngẩm',imo:'theo tui thì',rn:'bây giờ',ig:'chắc vậy',istg:'thề luôn',ikr:'đúng rồi đó',gtg:'phải đi rồi',ttyl:'nói chuyện sau nha',rizz:'tài tán tỉnh',mid:'bình thường, tầm thường',goated:'đỉnh của chóp',slay:'quá đỉnh',bussin:'ngon / xịn',deadass:'thật luôn, nghiêm túc',oof:'toang / đau thế',pog:'đỉnh quá',op:'quá mạnh',nerf:'giảm sức mạnh',buff:'tăng sức mạnh',ratio:'bị nhiều người phản đối hơn',simp:'mê muội ai đó',cringe:'ngượng muốn độn thổ',based:'chất, dám nói',sheesh:'trời đất ơi (khen)',fam:'người anh em',bro:'người anh em',wsg:'có gì không',hmu:'nhắn tui nha',tryhard:'chơi cố quá',toxic:'chơi xấu, nói lời độc',gl:'chúc may mắn',hf:'chơi vui nha',glhf:'chúc may mắn, chơi vui',pls:'làm ơn',plz:'làm ơn',u:'bạn',ur:'của bạn / bạn là',r:'là / à',k:'ok',kk:'ok',ok:'ok',idc:'không quan tâm',nvm:'thôi bỏ qua',ofc:'tất nhiên',omg:'trời ơi',wtf:'cái quái gì vậy',ily:'thương bạn',gn:'chúc ngủ ngon',sry:'xin lỗi',btw:'nhân tiện'};
+function slangNotes(t){const s=t.toLowerCase().replace(/no cap/g,'nocap').replace(/fr fr/g,'frfr');const seen=new Set(),out=[];for(const w of s.match(/[a-z]+/g)||[]){if(SLANG[w]&&!seen.has(w)&&w.length>1){seen.add(w);out.push(`"${w==='nocap'?'no cap':w==='frfr'?'fr fr':w}" = ${SLANG[w]}`)}}return out.join(' · ')}
+
+/* ---------- formatting rules (also used to clean AI output) ---------- */
+const isShout=t=>{const l=t.replace(/[^a-zA-ZÀ-ỹ]/g,'');return l.length>=4&&l===l.toUpperCase()&&l!==l.toLowerCase()};
+const VI_Q=/(\?|\b(ko|k|khong|không|hong|hông|chưa|chua|à|a|hả|ha|sao|gì|gi|j|nào|nao|đâu|dau|ai|mấy|may|bao nhiêu|bao nhieu|phải không|phai ko|chứ|chu|hem|hok|hông|nhỉ|nhi)\s*[?!.]*$)/i;
+function styleEN(line,shout,question){
+  let s=line.replace(/[“”"«»]/g,'').replace(/[‘’]/g,"'").replace(/[^\p{L}\p{N}' ?\n]/gu,' ').replace(/ +/g,' ').trim();
+  s=s.replace(/\?/g,'').trim();
+  s=shout?s.toUpperCase():s.toLowerCase();
+  if(question&&s)s+='?';
+  return s;
+}
+
+/* ---------- Gemini with key + model rotation ---------- */
+const G='https://generativelanguage.googleapis.com/v1beta/';
+const DEF_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite'];
+const cool=new Map(); // "key|model" -> until ts
+const bad=new Set(); // invalid keys this session
+let rr=0;
+async function modelsFor(key){
+  const c=LS.get('models',null);
+  if(c&&c.t>Date.now()-864e5&&c.k===key.slice(-6))return c.m;
+  try{
+    const r=await fetch(G+'models?pageSize=200&key='+encodeURIComponent(key));
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    const ver=n=>parseFloat((n.match(/gemini-(\d+(?:\.\d+)?)/)||[])[1]||0);
+    let m=(j.models||[]).filter(x=>(x.supportedGenerationMethods||[]).includes('generateContent')).map(x=>x.name.replace('models/','')).filter(n=>/^gemini-[\d.]+-flash/.test(n)&&!/image|tts|audio|live|thinking|native|exp|embed|computer/.test(n));
+    m.sort((a,b)=>{const p=n=>(n.includes('preview')?2:0)+(n.includes('lite')?1:0)+(/-\d{3}$|-\d{2}-\d{4}$/.test(n)?.5:0);return ver(b)-ver(a)||p(a)-p(b)});
+    if(!m.length)throw 0;
+    // keep best few: newest flash, newest lite, plus defaults as backup
+    m=[...new Set([...m.slice(0,5),...DEF_MODELS])];
+    LS.set('models',{t:Date.now(),k:key.slice(-6),m});return m;
+  }catch(e){return DEF_MODELS}
+}
+let noThinkOK=LS.get('nothink',{});
+async function geminiStream(key,model,sys,user,onText,signal){
+  const body={systemInstruction:{parts:[{text:sys}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{temperature:.85,maxOutputTokens:2048}};
+  const tryThink=noThinkOK[model]!==false;
+  if(tryThink)body.generationConfig.thinkingConfig={thinkingBudget:0};
+  const r=await fetch(`${G}models/${model}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal});
+  if(!r.ok){
+    const t=await r.text().catch(()=>'');
+    if(r.status===400&&tryThink&&/thinking/i.test(t)){noThinkOK[model]=false;LS.set('nothink',noThinkOK);return geminiStream(key,model,sys,user,onText,signal)}
+    const e=new Error('http '+r.status);e.status=r.status;e.body=t;
+    const m=t.match(/"retryDelay":\s*"(\d+)/);e.retry=m?+m[1]:null;throw e;
+  }
+  const rd=r.body.getReader(),dec=new TextDecoder();let buf='',full='';
+  for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+    let i;while((i=buf.indexOf('\n'))>=0){const ln=buf.slice(0,i).trim();buf=buf.slice(i+1);
+      if(!ln.startsWith('data:'))continue;
+      try{const j=JSON.parse(ln.slice(5));const p=j.candidates?.[0]?.content?.parts||[];for(const x of p)if(x.text&&!x.thought)full+=x.text;onText(full)}catch(e){}}}
+  if(!full.trim()){const e=new Error('empty');e.status=0;e.empty=true;throw e}
+  return full;
+}
+async function aiTranslate(sys,user,onText,onRetry,signal){
+  const keys=S.keys.filter(k=>!bad.has(k));
+  if(!keys.length){const e=new Error('nokey');e.nokey=true;throw e}
+  let netFails=0,lastErr;
+  for(let round=0;round<2;round++){
+    for(let ki=0;ki<keys.length;ki++){
+      const key=keys[(rr+ki)%keys.length];
+      const models=await modelsFor(key);
+      for(const model of models){
+        const ck=key+'|'+model;if((cool.get(ck)||0)>Date.now())continue;
+        try{const t=await geminiStream(key,model,sys,user,onText,signal);rr=(rr+ki+1)%keys.length;return{text:t,model}}
+        catch(e){
+          if(signal?.aborted)throw e;lastErr=e;
+          if(e.status===429){cool.set(ck,Date.now()+((e.retry||60)*1000));continue}
+          if(e.status===404){cool.set(ck,Date.now()+864e5);continue}
+          if(e.status===400&&/API_KEY_INVALID|API key not valid/i.test(e.body||'')||e.status===403){bad.add(key);break}
+          if(e.status>=500||e.empty){cool.set(ck,Date.now()+15000);continue}
+          if(!e.status||e instanceof TypeError){netFails++;if(netFails>3)throw Object.assign(e,{net:true});onRetry(netFails);await new Promise(r=>setTimeout(r,700*netFails));ki--;break}
+          continue;
+        }
+      }
+    }
+  }
+  const e=lastErr||new Error('quota');e.exhausted=true;throw e;
+}
+
+/* ---------- free fallback: Google Translate → MyMemory ---------- */
+async function basicTranslate(text,dir,signal){
+  const [sl,tl]=dir==='vi-to-en'?['vi','en']:['en','vi'];
+  try{
+    const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(text)}`,{signal});
+    if(!r.ok)throw 0;const j=await r.json();return (j[0]||[]).map(x=>x[0]).join('');
+  }catch(e){
+    if(signal?.aborted)throw e;
+    const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0,480))}&langpair=${sl}|${tl}`,{signal});
+    if(!r.ok)throw new Error('basic');const j=await r.json();return j.responseData?.translatedText||'';
+  }
+}
+function splitIdeas(t){return t.split(/\n+|(?<=[.!?…])\s+|\s*(?:,|;)\s+(?=\S{2,}\s\S)/).map(s=>s.trim()).filter(Boolean)}
+async function basicItems(text,dir,signal){
+  const parts=splitIdeas(text).slice(0,40);
+  const outs=await Promise.all(parts.map(p=>basicTranslate(p,dir,signal)));
+  return parts.map((p,i)=>{
+    if(dir==='vi-to-en'){const o=styleEN(outs[i],isShout(p),VI_Q.test(p.trim()));return{output:o,meaning:'bản dịch thường (Google Translate), chưa có slang',risk:riskCheck(o),basic:true}}
+    return{output:outs[i],meaning:slangNotes(p),risk:false,basic:true};
+  }).filter(x=>x.output);
+}
+function riskCheck(o){return /\d{3,}|https?:|www\.|\.com|discord|insta|snap|tiktok|phone|number|address|school|fuck|shit|bitch|damn|ass\b|sex|kys|kill yourself/i.test(o)}
+
+/* ---------- prompts ---------- */
+const LV={chill:'light: casual and clean, only very common slang (lol, bro, ngl), mostly plain casual english',genz:'normal gen z: natural slang a real teen uses (ngl, fr, lowkey, bro, bruh, tbh, deadass) but never forced',heavy:'heavy: lots of gen z / tiktok slang (fr fr, no cap, ong, bruh, deadass, lowkey, its giving, ate) while still readable'};
+function sysVI(){return `you translate vietnamese chat messages into english as a real gen z gamer would type in roblox or discord chat.
+input may be vietnamese without diacritics, abbreviations or teencode (ko=không, dc=được, j=gì, mk/mik=mình, m=mày, t=tao, vl=very, ...). understand it correctly.
+english style rules (strict):
+- all lowercase. exception: if the vietnamese is shouted in ALL CAPS, write the english in ALL CAPS. proper names keep their capital
+- no punctuation at all except apostrophes in contractions, and a ? at the end only if that message really is a question
+- split long or multi-idea input into several short separate messages, one per line, in order
+- slang level: ${LV[S.slang]}
+- sound like a native teen typing fast, not a translation. keep the original attitude (angry, hype, sad, joking)
+${S.safe?`- roblox safe mode ON: roblox chat replaces swear words, slurs, sexual words, numbers that look like phone numbers, links, social media names, real names, school names, addresses, asking for or giving personal info with ####. rephrase to avoid those while keeping the meaning and vibe (e.g. "wtf" -> "wth", "shit" -> "dang"). never invent phone numbers, links or personal info.`:'- never invent phone numbers, links or personal info'}
+output format, nothing else, no intro, no numbering, no code block. one line per message:
+english message || ngắn gọn bằng tiếng việt: nghĩa và sắc thái của câu tiếng anh này || R
+R is 1 if roblox would probably still filter part of this message, otherwise 0.
+examples:
+input: may xuc pham amie la tao da thay ngua mat lam roi do
+bro you really just disrespected me || mày vừa xúc phạm tao đó (tức) || 0
+ngl that's lowkey crossing a line for me || nói thật là hơi quá đáng với tao rồi || 0
+input: ban co nho toi ko
+do you even remember me? || bạn có còn nhớ tui không (hơi tủi) || 0
+input: GIOI QUA VAY TROI OI
+YOOO THAT'S INSANE || trời ơi giỏi quá vậy (hét lên khen) || 0`}
+function sysEN(){return `you help a vietnamese teen understand english chat messages from roblox or discord (slang, abbreviations, gamer talk, typos).
+translate the meaning into natural, easy vietnamese (cách nói của học sinh việt nam). do not translate into english again.
+output format, nothing else, no intro, no code block. one line per sentence or idea:
+bản dịch tiếng việt tự nhiên || giải thích ngắn các slang hoặc từ khó trong câu gốc, ví dụ "sus" = đáng nghi, "mb" = my bad, xin lỗi nha. để trống nếu không có || 0
+example:
+input: ngl that's kinda sus bro
+nói thật cái đó hơi đáng nghi đó bạn || "ngl" = not gonna lie, nói thật; "sus" = đáng nghi; "bro" = ông bạn || 0`}
+function userMsg(text,dir){
+  const ctx=msgs.filter(m=>m.items?.length).slice(-4).map(m=>`- ${m.text.slice(0,160)}`).join('\n');
+  return (ctx?`earlier chat for context only, do not translate it:\n${ctx}\n\n`:'')+`input: ${text}`;
+}
+function parseLines(raw,dir,final){
+  const lines=raw.replace(/```\w*/g,'').split('\n').map(s=>s.trim()).filter(Boolean).filter(s=>!/^input:/i.test(s));
+  return lines.map(l=>{
+    let [o,m='',r='0']=l.split('||').map(s=>s.trim());
+    o=o.replace(/^[-*\d.)\s]+(?=\S)/,'').replace(/^["']|["']$/g,'');
+    if(dir==='vi-to-en'){
+      const q=/\?\s*$/.test(o),sh=isShout(o);
+      o=styleEN(o,sh,q);
+    }
+    return{output:o,meaning:m,risk:dir==='vi-to-en'&&(r.startsWith('1')||(S.safe&&riskCheck(o)))};
+  }).filter(x=>x.output);
+}
+function chunks(t){
+  if(t.length<=500)return[t];
+  const ss=t.split(/(?<=[.!?…\n])\s*/),out=[];let cur='';
+  for(const s of ss){if((cur+' '+s).length>450&&cur){out.push(cur);cur=s}else cur=cur?cur+' '+s:s}
+  if(cur)out.push(cur);
+  return out.flatMap(c=>c.length>900?c.match(/[\s\S]{1,450}(\s|$)/g):[c]);
+}
+const hash=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return h.toString(36)};
+
+/* ---------- send / translate ---------- */
+const ctrls=new Map();
+async function run(m){
+  ctrls.get(m.id)?.abort();const ac=new AbortController();ctrls.set(m.id,ac);
+  const t0=performance.now();
+  m.status='loading';m.err='';m.retry=0;m.items=[];render(m);
+  const ck=hash(m.text+'|'+m.dir+'|'+S.slang+'|'+S.safe);
+  if(S.keys.length&&cache.has(ck)){m.items=cache.get(ck);m.status='done';m.ms=Math.round(performance.now()-t0);m.cached=true;save();render(m);return}
+  const parts=chunks(m.text),slots=parts.map(()=>[]);
+  const sys=m.dir==='vi-to-en'?sysVI():sysEN();
+  let usedBasic=false;
+  try{
+    await Promise.all(parts.map(async(p,i)=>{
+      try{
+        const r=await aiTranslate(sys,userMsg(p,m.dir),txt=>{slots[i]=parseLines(txt,m.dir,false);m.items=slots.flat();render(m)},n=>{m.retry=n;render(m)},ac.signal);
+        slots[i]=parseLines(r.text,m.dir,true);
+        if(!slots[i].length)slots[i]=[{output:r.text.trim(),meaning:'',risk:false}];
+      }catch(e){
+        if(ac.signal.aborted)throw e;
+        if(e.net)throw e;
+        slots[i]=await basicItems(p,m.dir,ac.signal);usedBasic=true;
+        if(!e.nokey)m.note=bad.size&&bad.size>=S.keys.length?'key Gemini không hợp lệ, vào ⚙ để sửa — tạm dùng dịch thường':'AI đang hết lượt ở mọi key, đã tự chuyển sang dịch thường';
+      }
+      m.items=slots.flat();render(m);
+    }));
+    m.items=slots.flat();
+    m.status='done';m.ms=Math.round(performance.now()-t0);
+    if(!usedBasic&&m.items.length){cache.set(ck,m.items);if(cache.size>300)cache.delete(cache.keys().next().value);LS.set('cache',Object.fromEntries(cache))}
+  }catch(e){
+    if(ac.signal.aborted&&m.status!=='loading')return;
+    m.status='error';
+    m.err=!navigator.onLine?'mất mạng rồi — kiểm tra wifi/4G rồi bấm thử lại':e.net||e instanceof TypeError?'không kết nối được sau 3 lần thử':'dịch bị lỗi ('+(e.message||'không rõ')+')';
+  }
+  setMode();save();render(m);
+}
+function submit(){
+  const text=inp.value.trim();if(!text)return;
+  const dir=S.dir==='auto'?detect(text):S.dir;
+  const m={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),text,dir,items:[],status:'loading',ts:Date.now()};
+  msgs.push(m);if(msgs.length>200)msgs=msgs.slice(-200);
+  lastSent=text;inp.value='';grow();upd();
+  const em=log.querySelector('.empty');if(em)em.remove();
+  log.appendChild(node(m));scrollEnd();run(m);
+}
+let saveT;function save(){clearTimeout(saveT);saveT=setTimeout(()=>LS.set('hist',msgs.map(({id,text,dir,items,status,ts,note,err})=>({id,text,dir,items,status:status==='loading'?'error':status,ts,note,err:status==='loading'?'bị ngắt giữa chừng':err}))),300)}
+
+/* ---------- render ---------- */
+function hl(el,txt){el.textContent='';if(!query){el.textContent=txt;return}const lo=txt.toLowerCase(),q=query.toLowerCase();let i=0,j;while((j=lo.indexOf(q,i))>=0){el.append(txt.slice(i,j));const mk=document.createElement('mark');mk.textContent=txt.slice(j,j+q.length);el.append(mk);i=j+q.length}el.append(txt.slice(i))}
+function node(m){
+  const w=document.createElement('div');w.className='grp';w.dataset.id=m.id;
+  const me=document.createElement('div');me.className='me';
+  const tag=document.createElement('div');tag.className='tag';
+  const res=document.createElement('div');res.className='res';
+  w.append(me,tag,res);w.style.display='contents';fill(w,m);return w;
+}
+function fill(w,m){
+  const [me,tag,res]=w.children;hl(me,m.text);
+  tag.textContent=(m.dir==='vi-to-en'?'Việt → Anh':'Anh → Việt')+(m.cached?' · có sẵn':'')+(m.ms!=null?` · ${m.ms<1000?m.ms+'ms':(m.ms/1000).toFixed(1)+'s'}`:'');
+  res.textContent='';
+  for(const it of m.items||[]){
+    const c=document.createElement('div');c.className='card'+(it.risk?' risk':'')+(m.dir==='en-to-vi'?' vi':'');
+    const row=document.createElement('div');row.className='row';
+    const o=document.createElement('div');o.className='out'+(m.dir==='vi-to-en'?' mono':'');hl(o,it.output);
+    row.append(o);
+    if(m.dir==='vi-to-en'){
+      const b=document.createElement('button');b.className='cp';b.textContent='⧉';b.title='copy';b.setAttribute('aria-label','copy');
+      const go=()=>copy(it.output,b);b.onclick=go;o.onclick=go;o.title='bấm để copy';row.append(b);
+    }
+    c.append(row);
+    const meta=document.createElement('div');meta.className='meta';
+    if(m.dir==='vi-to-en'){const n=document.createElement('span');n.className='cnt'+(it.output.length>200?' over':'');n.textContent=it.output.length+'/200';meta.append(n)}
+    if(it.risk){const b=document.createElement('span');b.className='badge';b.textContent='⚠ có thể bị roblox che';meta.append(b)}
+    if(it.basic){const b=document.createElement('span');b.className='basic';b.textContent='dịch thường';meta.append(b)}
+    if(meta.children.length)c.append(meta);
+    if(it.meaning){const mn=document.createElement('div');mn.className='mean';hl(mn,it.meaning);c.append(mn)}
+    res.append(c);
+  }
+  if(m.note){const s=document.createElement('div');s.className='status';s.textContent='ℹ '+m.note;res.append(s)}
+  if(m.status==='loading'){
+    const s=document.createElement('div');s.className='status';s.innerHTML='<span class="spin"></span>';
+    s.append(m.retry?`đang thử lại (${Math.min(m.retry,3)}/3)…`:(m.items?.length?'đang viết…':'đang dịch…'));res.append(s);
+  }
+  if(m.status==='error'){
+    const e=document.createElement('div');e.className='err';const sp=document.createElement('span');sp.textContent='✕ '+(m.err||'lỗi');
+    const b=document.createElement('button');b.className='btn';b.textContent='thử lại';b.onclick=()=>run(m);e.append(sp,b);res.append(e);
+  }
+}
+function render(m){const w=log.querySelector(`.grp[data-id="${m.id}"]`);if(w){const nearEnd=log.scrollHeight-log.scrollTop-log.clientHeight<120;fill(w,m);if(nearEnd)scrollEnd()}}
+function renderAll(){
+  log.textContent='';
+  const list=query?msgs.filter(m=>(m.text+' '+(m.items||[]).map(i=>i.output+' '+i.meaning).join(' ')).toLowerCase().includes(query.toLowerCase())):msgs;
+  if(!list.length){const e=document.createElement('div');e.className='empty';e.innerHTML=query?'không tìm thấy gì':'<b>Dán câu tiếng Anh</b> để hiểu nghĩa, hoặc <b>gõ tiếng Việt</b> (không dấu cũng được) để ra tiếng Anh Gen Z.<br><br>Bấm vào dòng chữ để copy → dán vào Roblox/Discord.';log.append(e);return}
+  for(const m of list)log.append(node(m));scrollEnd(true);
+}
+const scrollEnd=(inst)=>requestAnimationFrame(()=>{log.style.scrollBehavior=inst?'auto':'';log.scrollTop=log.scrollHeight});
+async function copy(t,b){
+  let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch(_){}a.remove()}
+  if(!ok){toast('không copy được, hãy bôi đen để copy');return}
+  b.textContent='✓';b.classList.add('done');clearTimeout(b._t);b._t=setTimeout(()=>{b.textContent='⧉';b.classList.remove('done')},1500);
+}
+
+/* ---------- input ---------- */
+function grow(){inp.style.height='auto';inp.style.height=Math.min(inp.scrollHeight,140)+'px'}
+function upd(){const t=inp.value.trim();sendB.disabled=!t;$('#dirHint').textContent=S.dir!=='auto'?(S.dir==='vi-to-en'?'ép: Việt → Anh':'ép: Anh → Việt'):t?(detect(t)==='vi-to-en'?'tự nhận: Việt → Anh Gen Z':'tự nhận: Anh → giải nghĩa Việt'):'tự nhận diện'}
+inp.addEventListener('input',()=>{grow();upd()});
+inp.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();submit()}
+  else if(e.key==='Escape'){inp.value='';grow();upd()}
+  else if(e.key==='ArrowUp'&&!inp.value&&lastSent){e.preventDefault();inp.value=lastSent;grow();upd();inp.setSelectionRange(inp.value.length,inp.value.length)}
+});
+sendB.onclick=()=>{submit();inp.focus()};
+
+/* ---------- header / settings ---------- */
+$('#bSearch').onclick=()=>{const s=$('#search');s.classList.toggle('on');if(s.classList.contains('on'))$('#q').focus();else{query='';$('#q').value='';renderAll()}};
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();renderAll()});
+let clearArm=0;$('#bClear').onclick=()=>{if(Date.now()-clearArm>2500){clearArm=Date.now();toast('bấm 🗑 lần nữa để xoá hết');return}msgs=[];save();renderAll();toast('đã xoá lịch sử')};
+const panel=$('#panel');
+$('#bSet').onclick=e=>{e.stopPropagation();panel.classList.toggle('on')};
+$('#bBan').onclick=e=>{e.stopPropagation();panel.classList.add('on');$('#keys').focus()};
+document.addEventListener('click',e=>{if(panel.classList.contains('on')&&!panel.contains(e.target)&&e.target!==$('#bSet'))panel.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.classList.contains('on')){panel.classList.remove('on');inp.focus()}});
+function paintSeg(){for(const g of document.querySelectorAll('.seg'))for(const b of g.children)b.classList.toggle('on',S[g.dataset.k]===b.dataset.v);$('#swSafe').classList.toggle('on',S.safe);$('#swSafe').setAttribute('aria-checked',S.safe)}
+for(const g of document.querySelectorAll('.seg'))g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=g.dataset.k;S[k]=b.dataset.v;
+  if(k==='theme'){document.documentElement.dataset.theme=S.theme;try{localStorage.setItem('rt.theme',S.theme)}catch(_){}}else LS.set(k,S[k]);paintSeg();upd()});
+$('#swSafe').onclick=()=>{S.safe=!S.safe;LS.set('safe',S.safe);paintSeg()};
+const keysEl=$('#keys');keysEl.value=S.keys.join('\n');
+keysEl.addEventListener('input',()=>{S.keys=[...new Set(keysEl.value.split(/[\s,;]+/).map(s=>s.trim()).filter(s=>s.length>20))];bad.clear();LS.set('keys',S.keys);setMode();$('#keyst').textContent=S.keys.length?`${S.keys.length} key đã lưu`:''});
+$('#bTest').onclick=async()=>{
+  const st=$('#keyst');if(!S.keys.length){st.textContent='chưa có key nào';return}
+  st.textContent='đang kiểm tra…';const res=[];
+  for(const [i,k] of S.keys.entries()){try{const r=await fetch(G+'models?pageSize=1&key='+encodeURIComponent(k));res.push(`key ${i+1}: ${r.ok?'✓ dùng được':r.status===429?'⏳ đang hết lượt':'✕ sai/không dùng được'}`)}catch(e){res.push(`key ${i+1}: không kết nối được`)}}
+  st.textContent=res.join(' · ');
+};
+function setMode(){const ai=S.keys.filter(k=>!bad.has(k)).length;$('#mode').textContent=ai?'AI Gen Z':'dịch thường';$('#banner').classList.toggle('on',!ai)}
+function net(){$('#dot').classList.toggle('off',!navigator.onLine);$('#dot').title=navigator.onLine?'đã kết nối':'mất mạng'}
+addEventListener('online',net);addEventListener('offline',net);
+
+/* ---------- PWA ---------- */
+let deferred;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('#bInstall').style.display=''});
+$('#bInstall').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('#bInstall').style.display='none'};
+if(matchMedia('(display-mode: standalone)').matches)$('#instTip').style.display='none';
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+window.__rt={detect,parseLines,styleEN,slangNotes,reset(){cool.clear();bad.clear()}};
+paintSeg();setMode();net();upd();renderAll();inp.focus();
+}
+</script>
+</body>
+</html>
