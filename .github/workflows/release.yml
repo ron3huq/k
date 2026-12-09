@@ -1,0 +1,122 @@
+# Builds every version of Dịch Trang on each push and publishes them as one GitHub Release:
+#   Windows installer (.exe) · macOS (.dmg) · Linux (.AppImage) · Android (.apk) · web app (GitHub Pages)
+name: Build & release apps
+
+on:
+  push:
+    branches: [claude/practical-mendel-snsti3, main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: dich-trang
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: dich-trang/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: cd dist && zip -qr ../DichTrang-web.zip .
+      - uses: actions/upload-artifact@v4
+        with: { name: web, path: dich-trang/DichTrang-web.zip }
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dich-trang/dist }
+
+  pages:
+    needs: web
+    runs-on: ubuntu-latest
+    continue-on-error: true # works once Pages is switched on (Settings → Pages → Source: GitHub Actions)
+    environment: { name: github-pages, url: '${{ steps.deploy.outputs.page_url }}' }
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: dich-trang/package-lock.json }
+      - run: npm ci
+      - run: npm run build
+      - run: npx electron-builder --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-${{ matrix.os }}
+          path: |
+            dich-trang/release/*.exe
+            dich-trang/release/*.dmg
+            dich-trang/release/*.AppImage
+          if-no-files-found: error
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: dich-trang/package-lock.json }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap add android
+      - name: App icon
+        run: |
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
+            dir=android/app/src/main/res/mipmap-${d%%:*}
+            mkdir -p $dir
+            cp public/icons/icon-512.png $dir/ic_launcher.png
+            cp public/icons/icon-512.png $dir/ic_launcher_round.png
+            cp public/icons/icon-512.png $dir/ic_launcher_foreground.png
+          done
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon -q
+      - run: cp android/app/build/outputs/apk/debug/app-debug.apk DichTrang-android.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: android, path: dich-trang/DichTrang-android.apk, if-no-files-found: error }
+
+  release:
+    needs: [web, desktop, android]
+    if: always() && needs.web.result == 'success'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: . } }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: ls -la out
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Dịch Trang 1.0.${{ github.run_number }}
+          make_latest: true
+          files: out/*
+          body: |
+            ## Tải về — chọn đúng máy của bạn, mở là dùng
+            | Máy | Tệp |
+            |---|---|
+            | 🪟 Windows | `DichTrang-win-x64.exe` — bấm đúp để cài (Windows có thể hỏi "Vẫn chạy" vì app chưa ký số) |
+            | 🍎 macOS | `DichTrang-mac-universal.dmg` — kéo vào Applications; lần đầu chuột phải → Mở |
+            | 🐧 Linux | `.AppImage` — cho quyền chạy rồi mở |
+            | 🤖 Android | `DichTrang-android.apk` — mở file, cho phép "cài từ nguồn này" |
+            | 📱 iPhone / mọi máy | Mở bản web, bấm Chia sẻ → "Thêm vào MH chính" |
