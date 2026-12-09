@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Library as LibIcon, PenLine, ListOrdered, BarChart3, Settings as Cog, Search, Plus, ChevronsUpDown, Check } from 'lucide-react';
+import { Library as LibIcon, PenLine, ListOrdered, BarChart3, Settings as Cog, Search, Plus, ChevronsUpDown, Check, Download } from 'lucide-react';
 import { AppProvider, useApp } from './lib/store.jsx';
 import { api } from './lib/api.js';
 import { Toasts } from './components/ui.jsx';
@@ -79,6 +79,7 @@ function Shell({ children, onImport }) {
         <nav className="flex flex-1 flex-col gap-1">
           {NAV.map((i) => <NavLink key={i.to} to={i.to} end={i.end} className={link} title={i.label}><i.icon size={19} /><span className="hidden lg:block">{i.label}</span></NavLink>)}
         </nav>
+        <InstallButton />
         <ProfileSwitcher />
       </aside>
       <main className="relative min-w-0 flex-1 overflow-auto">{children}</main>
@@ -93,6 +94,19 @@ function Shell({ children, onImport }) {
     </div>
   );
 }
+/** One-tap "install as an app" (web version in Chrome/Edge/Android). */
+function InstallButton() {
+  const [can, setCan] = useState(() => !!window.__installPrompt);
+  useEffect(() => { const f = () => setCan(true); window.addEventListener('installable', f); return () => window.removeEventListener('installable', f); }, []);
+  if (!can) return null;
+  return (
+    <button onClick={async () => { const p = window.__installPrompt; window.__installPrompt = null; setCan(false); await p?.prompt(); }}
+      className="mb-2 flex items-center gap-3 rounded-2xl border border-accent/40 bg-accent/10 px-3 py-2.5 text-sm font-semibold text-accent hover:bg-accent/20">
+      <Download size={18} /><span className="hidden lg:block">Cài thành app</span>
+    </button>
+  );
+}
+
 function TabLink({ i }) {
   return (
     <NavLink to={i.to} end={i.end} className={({ isActive }) => `flex w-16 flex-col items-center gap-0.5 rounded-2xl py-1.5 text-[10px] font-semibold transition ${isActive ? 'text-accent' : 'text-ink/60'}`}>

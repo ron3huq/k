@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowLeft, List, Type, Columns2, Headphones, Pencil, ChevronLeft, ChevronRight, Highlighter, MessageSquareText, BookA, Languages, Copy, Share2, X, Pause, Play, Square, Loader2 } from 'lucide-react';
+import { ArrowLeft, List, Type, Columns2, Headphones, Pencil, ChevronLeft, ChevronRight, Highlighter, MessageSquareText, BookA, Languages, Copy, Share2, X, Pause, Play, Square, Loader2, Bookmark, BookmarkCheck, ScrollText, Maximize, Minus, Plus } from 'lucide-react';
 import { api, onEvent, useMedia } from '../lib/api.js';
 import { useApp } from '../lib/store.jsx';
 import { useHotkey } from '../lib/hooks.js';
+import { useWakeLock, useAutoScroll, useBookmarks, isTouch } from '../lib/readerTools.js';
 import { safeHtml, applyHighlights, plain, wordsOf } from '../lib/text.js';
 import { playPageSound, paperStyle } from '../lib/theme.js';
 import { Narrator, voices } from '../lib/tts.js';
@@ -46,6 +47,9 @@ export default function Reader() {
   const [ttsOpts, setTtsOpts] = useState({ rate: 1, voice: '', cloud: false });
   const [pending, setPending] = useState(new Set());
   const scroller = useRef();
+  const [auto, setAuto] = useState(false);
+  const [bmOpen, setBmOpen] = useState(false);
+  const bookmarks = useBookmarks(bookId);
   const hideT = useRef();
   const narrator = useRef(null);
   const lastAct = useRef(Date.now());
@@ -127,6 +131,35 @@ export default function Reader() {
   useHotkey('b', () => setReader({ bilingual: reader.bilingual === 'off' ? 'side' : reader.bilingual === 'side' ? 'stack' : 'off' }));
   useHotkey('Escape', () => { setSel(null); setLightbox(null); });
   const touch = useRef(null);
+
+  // ---------- reading comforts: auto-scroll, keep screen on, fullscreen, bookmarks, tap zones ----------
+  const autoSpeed = reader.autoSpeed || 40;
+  useAutoScroll(scroller, auto, autoSpeed, () => { if (reader.autoNext !== false && ch?.nav?.next) setTimeout(() => go(1), 1200); else setAuto(false); });
+  useEffect(() => { if (auto) setChrome(false); }, [auto]);
+  useWakeLock(reader.keepAwake !== false);
+  const fullscreen = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {});
+  const visibleBlock = () => {
+    const el = scroller.current; if (!el) return null;
+    const top = el.getBoundingClientRect().top + 90;
+    return [...el.querySelectorAll('[data-block]')].find((n) => n.getBoundingClientRect().bottom > top) || null;
+  };
+  const toggleBookmark = () => {
+    const n = visibleBlock(); if (!n) return;
+    const added = bookmarks.toggle({ blockId: Number(n.dataset.block), chapterId: Number(chapterId), chapter: ch.title_vi || ch.title, idx: chapterIndex + 1, snippet: n.textContent.trim().slice(0, 120) });
+    toast(added ? 'Đã đánh dấu trang' : 'Đã bỏ dấu trang', added ? 'success' : 'info');
+  };
+  useHotkey('a', () => setAuto((v) => !v));
+  useHotkey('f', fullscreen);
+  useHotkey('m', toggleBookmark);
+  useHotkey('=', () => setReader({ autoSpeed: Math.min(200, autoSpeed + 10) }));
+  useHotkey('-', () => setReader({ autoSpeed: Math.max(10, autoSpeed - 10) }));
+  const tapZone = (e) => {
+    if (reader.tapZones === false || !isTouch()) return false;
+    const el = scroller.current; const y = e.clientY / window.innerHeight;
+    if (y < 0.28) { el.scrollBy({ top: -el.clientHeight * 0.85, behavior: 'smooth' }); return true; }
+    if (y > 0.72) { el.scrollBy({ top: el.clientHeight * 0.85, behavior: 'smooth' }); return true; }
+    return false;
+  };
 
   // ---------- selection toolbar ----------
   const onMouseUp = () => {
@@ -231,7 +264,7 @@ export default function Reader() {
         <button className="icon-btn" onClick={() => setToc(true)} title="Mục lục (T)"><List size={18} /></button>
         <div className="min-w-0 flex-1 px-2 text-center">
           <div className="truncate text-sm font-medium">{ch.title_vi && lang === 'vi' ? ch.title_vi : (lang === 'en' && ch.title_en) || ch.title}</div>
-          <div className="truncate text-[11px] text-muted">{book.title_vi || book.title} · Chương {chapterIndex + 1}/{total} · {Math.round(pct)}%</div>
+          <div className="truncate text-[11px] text-muted">{book.title_vi || book.title} · Chương {chapterIndex + 1}/{total} · {Math.round(pct)}%{ch.word_count > 0 && pct < 99 ? ` · còn ~${Math.max(1, Math.round(((100 - pct) / 100) * ch.word_count / 230))} phút` : ''}</div>
         </div>
         {book.kind !== 'original' && book.targets.includes('en') && (
           <Segmented value={reader.lang} onChange={(v2) => setReader({ lang: v2 })} options={[{ value: 'vi', label: 'VI' }, { value: 'en', label: 'EN' }]} />
@@ -240,12 +273,16 @@ export default function Reader() {
           <button className={`icon-btn ${bil !== 'off' ? 'bg-accent/15 text-accent' : ''}`} title="Song ngữ (B)" onClick={() => setReader({ bilingual: bil === 'off' ? 'side' : bil === 'side' ? 'stack' : 'off' })}><Columns2 size={18} /></button>
         )}
         <button className={`icon-btn ${ttsOn ? 'bg-accent/15 text-accent' : ''}`} title="Nghe đọc" onClick={() => { setTtsOn(!ttsOn); if (ttsOn) { narrator.current?.stop(); setTtsPlaying(false); setSpeaking(null); } }}><Headphones size={18} /></button>
+        <button className={`icon-btn ${bookmarks.list.some((b) => b.chapterId === Number(chapterId)) ? 'text-accent' : ''}`} title="Dấu trang (M) — giữ để xem danh sách" onClick={toggleBookmark} onContextMenu={(e) => { e.preventDefault(); setBmOpen(true); }}><Bookmark size={18} /></button>
+        <button className="icon-btn hidden sm:inline-flex" title="Danh sách dấu trang" onClick={() => setBmOpen(true)}><BookmarkCheck size={18} /></button>
+        <button className={`icon-btn ${auto ? 'bg-accent/15 text-accent' : ''}`} title="Tự cuộn (A)" onClick={() => setAuto(!auto)}><ScrollText size={18} /></button>
+        <button className="icon-btn hidden sm:inline-flex" title="Toàn màn hình (F)" onClick={fullscreen}><Maximize size={17} /></button>
         <button className="icon-btn" title="Trình bày" onClick={() => setSettingsOpen(true)}><Type size={18} /></button>
         <Link className="icon-btn" title="Chỉnh sửa" to={book.kind === 'original' ? `/write/${bookId}/${chapterId}` : `/edit/${bookId}/${chapterId}`}><Pencil size={17} /></Link>
       </motion.header>
 
       {/* page */}
-      <div ref={scroller} onScroll={onScroll} onMouseUp={onMouseUp} onClick={(e) => { if (!window.getSelection()?.toString() && !e.target.closest('button,a,img,mark')) poke(); }}
+      <div ref={scroller} onScroll={onScroll} onMouseUp={onMouseUp} onClick={(e) => { if (auto) { setAuto(false); return; } if (!window.getSelection()?.toString() && !e.target.closest('button,a,img,mark')) { if (!tapZone(e)) poke(); } }}
         onTouchStart={(e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }}
         onTouchEnd={(e) => { if (!touch.current) return; const dx = e.changedTouches[0].clientX - touch.current.x; const dy = e.changedTouches[0].clientY - touch.current.y; if (Math.abs(dx) > 80 && Math.abs(dy) < 60) go(dx < 0 ? 1 : -1); touch.current = null; }}
         className={`h-full overflow-y-auto ${paper ? 'paper-grain' : ''}`} style={{ filter: `brightness(${reader.brightness}%)`, perspective: 1400 }}>
@@ -265,7 +302,7 @@ export default function Reader() {
             </div>
             <div className="mt-24 flex items-center justify-between gap-4 border-t border-line pt-8" style={{ fontSize: 15 }}>
               {ch.nav.prev ? <button onClick={() => go(-1)} className="group flex max-w-[45%] items-center gap-2 text-left text-muted hover:text-ink"><ChevronLeft size={18} className="transition group-hover:-translate-x-1" /><span className="truncate">{ch.nav.prev.title_vi || ch.nav.prev.title}</span></button> : <span />}
-              {ch.nav.next ? <button onClick={() => go(1)} className="group flex max-w-[45%] items-center gap-2 text-right font-medium hover:text-accent"><span className="truncate">{ch.nav.next.title_vi || ch.nav.next.title}</span><ChevronRight size={18} className="transition group-hover:translate-x-1" /></button> : <span className="text-sm text-muted">— Hết —</span>}
+              {ch.nav.next ? <button onClick={() => go(1)} className="grad-bg group flex max-w-[60%] items-center gap-3 rounded-2xl px-5 py-3 text-left text-white shadow-glow transition hover:-translate-y-0.5"><span className="min-w-0"><span className="block text-[11px] font-bold uppercase tracking-widest text-white/80">Chương tiếp</span><span className="block truncate font-semibold">{ch.nav.next.title_vi || ch.nav.next.title}</span></span><ChevronRight size={20} className="shrink-0 transition group-hover:translate-x-1" /></button> : <span className="text-sm text-muted">— Hết truyện —</span>}
             </div>
           </motion.article>
         </AnimatePresence>
@@ -315,6 +352,35 @@ export default function Reader() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {/* auto-scroll control */}
+      <AnimatePresence>
+        {auto && (
+          <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }} className="glass fixed bottom-20 left-1/2 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full px-3 py-1.5 shadow-soft" onClick={(e) => e.stopPropagation()}>
+            <ScrollText size={15} className="text-accent" /><span className="text-xs font-semibold">Tự cuộn</span>
+            <button className="icon-btn h-8 w-8" onClick={() => setReader({ autoSpeed: Math.max(10, autoSpeed - 10) })}><Minus size={14} /></button>
+            <span className="w-8 text-center text-xs tabular-nums">{autoSpeed}</span>
+            <button className="icon-btn h-8 w-8" onClick={() => setReader({ autoSpeed: Math.min(200, autoSpeed + 10) })}><Plus size={14} /></button>
+            <button className="icon-btn h-8 w-8" onClick={() => setAuto(false)}><Pause size={14} /></button>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <Modal open={bmOpen} onClose={() => setBmOpen(false)} title="Dấu trang" subtitle="Bấm để nhảy tới đúng đoạn đã đánh dấu." width="max-w-md">
+        <div className="space-y-2 p-5">
+          {!bookmarks.list.length && <p className="text-sm text-muted">Chưa có dấu trang. Bấm biểu tượng 🔖 trên thanh trên cùng (hoặc phím M) để đánh dấu đoạn đang đọc.</p>}
+          {bookmarks.list.map((b) => (
+            <div key={b.blockId} className="group flex items-start gap-3 rounded-2xl border border-line bg-surface p-3">
+              <button className="min-w-0 flex-1 text-left" onClick={() => { setBmOpen(false); nav(`/read/${bookId}/${b.chapterId}?block=${b.blockId}`); }}>
+                <div className="text-xs font-bold text-accent">Chương {b.idx} · {b.chapter}</div>
+                <div className="mt-1 line-clamp-2 text-sm">{b.snippet}</div>
+                <div className="mt-1 text-[11px] text-muted">{new Date(b.at).toLocaleString('vi-VN')}</div>
+              </button>
+              <button className="icon-btn h-8 w-8" onClick={() => bookmarks.remove(b.blockId)}><X size={14} /></button>
+            </div>
+          ))}
+        </div>
+      </Modal>
 
       {/* lightbox */}
       <AnimatePresence>

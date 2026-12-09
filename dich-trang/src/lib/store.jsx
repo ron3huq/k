@@ -21,8 +21,11 @@ export function AppProvider({ children }) {
   const loadSettings = useCallback(async () => {
     const s = await api.get('/settings');
     setSettings(s);
-    if (s.ui && Object.keys(s.ui).length) setUi((u) => ({ ...u, ...s.ui }));
-    if (s.reader && Object.keys(s.reader).length) setReader((r) => ({ ...r, ...s.reader }));
+    // the copy on this device wins if it is newer (e.g. app closed right after a change)
+    const localT = Number(localStorage.getItem('dt.t') || 0);
+    const newer = (x) => x && Object.keys(x).length && (x._t || 0) >= localT;
+    if (newer(s.ui)) setUi((u) => ({ ...u, ...s.ui }));
+    if (newer(s.reader)) setReader((r) => ({ ...r, ...s.reader }));
     setCustomThemes((await api.get('/themes')).map((t) => ({ ...t.data, id: `custom-${t.id}`, dbId: t.id, name: t.name })));
     setProfiles(await api.get('/profiles'));
   }, []);
@@ -42,11 +45,13 @@ export function AppProvider({ children }) {
 
   // persist (local immediately, server debounced → survives restarts & is part of backups)
   useEffect(() => {
+    if (!settings) return; // not loaded yet: don't stamp the defaults as newest
+    const t = Date.now();
     localStorage.setItem('dt.ui', JSON.stringify(ui));
     localStorage.setItem('dt.reader', JSON.stringify(reader));
-    if (!settings) return;
+    localStorage.setItem('dt.t', String(t));
     clearTimeout(saveT.current);
-    saveT.current = setTimeout(() => api.put('/settings', { ui, reader }).catch(() => {}), 500);
+    saveT.current = setTimeout(() => api.put('/settings', { ui: { ...ui, _t: t }, reader: { ...reader, _t: t } }).catch(() => {}), 300);
   }, [ui, reader, settings]);
 
   const [shift, setShift] = useState(nightShiftAmount());

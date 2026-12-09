@@ -97,6 +97,10 @@ export function ReaderSettings({ open, onClose }) {
           <Toggle checked={reader.justify} onChange={(v) => setReader({ justify: v })} label="Căn đều hai bên" />
           <Toggle checked={reader.nightShift} onChange={(v) => setReader({ nightShift: v })} label={<span className="inline-flex items-center gap-1.5"><Moon size={14} />Night Shift tự động</span>} hint="Ánh sáng ấm dần theo giờ trong ngày" />
           <Toggle checked={reader.sound} onChange={(v) => setReader({ sound: v })} label={<span className="inline-flex items-center gap-1.5"><Volume2 size={14} />Âm thanh lật trang</span>} />
+          <Toggle checked={reader.keepAwake !== false} onChange={(v) => setReader({ keepAwake: v })} label="Giữ màn hình luôn sáng khi đọc" />
+          <Toggle checked={reader.tapZones !== false} onChange={(v) => setReader({ tapZones: v })} label="Chạm mép trên / dưới để lật trang" hint="Trên điện thoại: chạm phần dưới màn hình để xuống, phần trên để lên, giữa để hiện menu" />
+          <Toggle checked={reader.autoNext !== false} onChange={(v) => setReader({ autoNext: v })} label="Tự cuộn hết chương thì sang chương sau" />
+          <Slider label="Tốc độ tự cuộn (phím A bật/tắt)" value={reader.autoSpeed || 40} min={10} max={200} step={5} onChange={(v) => setReader({ autoSpeed: v })} format={(v) => `${v}`} />
         </section>
         <section>
           <div className="label">Chuyển chương</div>

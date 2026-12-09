@@ -1,10 +1,11 @@
 // Copies runtime assets that must be served as plain files (OCR engine + language data, PDF fonts, cmaps)
 // into public/vendor so the app works fully offline with nothing fetched from a CDN.
+import { fileURLToPath } from 'node:url';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'public', 'vendor');
 const pkg = (n) => path.dirname(require.resolve(`${n}/package.json`));
 const cp = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
