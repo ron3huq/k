@@ -3025,7 +3025,6 @@ function Follow.CrumbAim(hum, root)
 end
 
 -- Give running players room. A brief velocity pause at a corner is not idle.
-Follow.FarmBeastRange = 20 -- AutoFarm (AutoHide tat): Beast gan hon -> bo may chay
 Follow.DownBeastRange = 60 -- dong doi NGA: Beast con trong tam nay moi giu khoang cach
 Follow.PodCampRange = 16 -- Beast dung gan may troi hon -> chua lao vao cuu (AutoHelp tat)
 function Follow.TargetRange(targetRoot, still)
@@ -16277,45 +16276,6 @@ function Follow.Main(token, player)
         task.wait(0.1)
     end
 
-    -- Beast cung tang, gan `pos` (chi dung khi AutoHide TAT: AH tu xu ly khi bat).
-    local function farmBeast(pos, range)
-        if AH.Active or amBeast() or not pos then return nil end
-        for _, p in ipairs(Players:GetPlayers()) do
-            if p ~= LocalPlayer and isTrue(p, FH.BEASTN) then
-                local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-                if r and math.abs(r.Position.Y - pos.Y) <= 8 and Flat(r.Position - pos).Magnitude < range then
-                    return r
-                end
-            end
-        end
-        return nil
-    end
-    -- Chay mot doan ngan ra xa Beast (huong thoang nhat), roi farm tiep.
-    local function farmFlee(hum, br, abortFn)
-        local mr = myRoot()
-        if not mr then return end
-        Follow.Release(token)
-        FH.ReleaseMotion(token, false)
-        local rp = mr.Position
-        local away = Flat(rp - br.Position)
-        away = away.Magnitude > 0.5 and away.Unit or Vector3.new(1, 0, 0)
-        local feetY = FH.Feet(hum, mr)
-        FH.RefreshFilter()
-        local bestDir, bestRun, bestSc
-        for i = 0, 11 do
-            local a = i * math.pi / 6
-            local d = Vector3.new(math.cos(a), 0, math.sin(a))
-            if d:Dot(away) > -0.2 then
-                local run = AH.Scan(rp, d, feetY)
-                local sc = d:Dot(away) * 12 + math.min(run, 20) * 0.4
-                if run >= 6 and (not bestSc or sc > bestSc) then bestDir, bestRun, bestSc = d, run, sc end
-            end
-        end
-        local goal = FH.Ground(rp + (bestDir or away) * math.min(bestRun or 6, 18))
-        Follow.WalkTo(token, function() return goal end, 2.5, function()
-            return not go() or meBad() or (abortFn ~= nil and abortFn())
-        end, { maxTime = 2.5, nearOk = 3 })
-    end
     local function farmStep(afk)
         Follow.Farming = true
         local hum = GetHumanoid()
@@ -16340,16 +16300,6 @@ function Follow.Main(token, player)
         end
         local function targetBack() return afk and targetActive() end
         if targetBack() then return end
-        -- Beast dang toi gan (AutoHide tat): bo may, chay ra xa truoc da
-        do
-            local mr0 = myRoot()
-            local br = mr0 and farmBeast(mr0.Position, Follow.FarmBeastRange)
-            if br and not FH.ExitOpen() then
-                setLabel("Follow [0]: FARM-NE BEAST")
-                farmFlee(hum, br, targetBack)
-                return
-            end
-        end
         if FH.ExitOpen() and FH.ExitDanger() and FH.AnyExitOpen() then
             exitStage()
             return
@@ -16377,18 +16327,8 @@ function Follow.Main(token, player)
         end
         table.clear(exitState)
         local comp = nearestUndoneComputer()
-        if comp and farmBeast(comp:GetPivot().Position, Follow.FarmBeastRange + 4) then
-            -- may nay Beast dang dung canh: tam bo qua, chon may khac
-            hackSkip[comp] = os.clock() + 5
-            task.wait(0.05)
-            return
-        end
         if comp then
-            hackComputer(comp, function()
-                if hasCaptured() or targetBack() then return true end
-                local mr1 = myRoot()
-                return mr1 ~= nil and farmBeast(mr1.Position, Follow.FarmBeastRange - 3) ~= nil
-            end, nil, true)
+            hackComputer(comp, function() return hasCaptured() or targetBack() end, nil, true)
             if not compDone(comp) then task.wait(0.15) end
             return
         end
@@ -20203,8 +20143,26 @@ function TR.SetNoclip(on)
         if part.Parent and part.CanCollide then part.CanCollide = false end
     end
 end
+-- Phim dieu khien cua chinh AutoTroll (E = DOOR, 1-4 = doi nguoi) khong tinh la
+-- "nguoi dung dang tu dieu khien" -> bam chung khong lam troll khung lai 1 nhip.
+TR.SkipKeys = {
+    [Enum.KeyCode.E] = true,
+    [Enum.KeyCode.One] = true, [Enum.KeyCode.Two] = true,
+    [Enum.KeyCode.Three] = true, [Enum.KeyCode.Four] = true,
+    [Enum.KeyCode.KeypadOne] = true, [Enum.KeyCode.KeypadTwo] = true,
+    [Enum.KeyCode.KeypadThree] = true, [Enum.KeyCode.KeypadFour] = true,
+}
+TR.KeyGraceUntil = 0
+function TR.UserBusy()
+    if not Ctl.On() then return false end
+    for k in pairs(Ctl.Down) do
+        if not TR.SkipKeys[k] then return true end
+    end
+    if next(Ctl.Down) ~= nil then return false end
+    return os.clock() >= TR.KeyGraceUntil
+end
 function TR.CanRun()
-    return not Ctl.On()
+    return not TR.UserBusy()
         and not Fly.Active
         and not AH.BusyFlag
         and not AR.BusyFlag
@@ -20501,7 +20459,12 @@ function TR.Toggle()
     task.spawn(TR.TargetLoop, TR.Token)
 end
 -- E (phim that, khong phai phim script tu gui) khi AutoTroll dang bat: bat / tat DOOR
+-- Nho luc nha phim dieu khien troll de khoang "grace" sau do khong tinh la tu dieu khien
+TrackConnection(UserInputService.InputEnded:Connect(function(input)
+    if TR.Active and TR.SkipKeys[input.KeyCode] then TR.KeyGraceUntil = os.clock() + Ctl.Grace + 0.3 end
+end))
 TrackConnection(UserInputService.InputBegan:Connect(function(input)
+    if TR.Active and TR.SkipKeys[input.KeyCode] then TR.KeyGraceUntil = os.clock() + Ctl.Grace + 0.3 end
     if input.KeyCode ~= Enum.KeyCode.E or not TR.Active then return end
     if UserInputService:GetFocusedTextBox() or Ctl.IsSelf(Enum.KeyCode.E) then return end
     TR.DoorOn = not TR.DoorOn
