@@ -271,7 +271,7 @@ TrackConnection(UserInputService.InputBegan:Connect(function(input)
     local choice = EX.NumberKeys[k]
     if
         choice
-        and (EX.Mode == "emote" or EX.Mode == "spectate" and choice <= 4 and not TR.Picking and not Follow.Picking)
+        and (EX.Mode == "emote" or EX.Mode == "spectate" and choice <= 4 and not Follow.Picking)
     then
         return
     end
@@ -449,6 +449,8 @@ TrackConnection(LocalPlayer.CharacterAdded:Connect(function()
     invis_on = false
     SetOn(Btn.Invis, false)
     if TR.Mode == "target" or TR.Mode == "front" then
+        TR.ReInvisAt = TR.Active and (os.clock() + 1.5) or nil
+        TR.ReturnRoot, TR.ReturnFrame = nil, nil
         TR.BusyFlag = false
         if TR.Release then TR.Release() end
         if TR.SetNoclip then TR.SetNoclip(false) end
@@ -2768,7 +2770,7 @@ function Follow.Stop(ownedOnly)
     Follow.ResetIdleTimer()
 end
 function Follow.Open()
-    if TR.ClosePicker then TR.ClosePicker() end
+    if TR.ClosePicker and not TR.Active then TR.ClosePicker() end
     Follow.Key = nil
     Follow.Refresh()
     local p = MainFrame.Position
@@ -3025,6 +3027,7 @@ function Follow.CrumbAim(hum, root)
 end
 
 -- Give running players room. A brief velocity pause at a corner is not idle.
+Follow.FarmBeastRange = 20 -- AutoFarm (AutoHide tat): Beast CUNG TANG gan hon -> bo may chay
 Follow.DownBeastRange = 60 -- dong doi NGA: Beast con trong tam nay moi giu khoang cach
 Follow.PodCampRange = 16 -- Beast dung gan may troi hon -> chua lao vao cuu (AutoHelp tat)
 function Follow.TargetRange(targetRoot, still)
@@ -16276,6 +16279,45 @@ function Follow.Main(token, player)
         task.wait(0.1)
     end
 
+    -- Beast cung tang, gan `pos` (chi dung khi AutoHide TAT: AH tu xu ly khi bat).
+    local function farmBeast(pos, range)
+        if AH.Active or amBeast() or not pos then return nil end
+        for _, p in ipairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and isTrue(p, FH.BEASTN) then
+                local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+                if r and math.abs(r.Position.Y - pos.Y) <= 8 and Flat(r.Position - pos).Magnitude < range then
+                    return r
+                end
+            end
+        end
+        return nil
+    end
+    -- Chay mot doan ngan ra xa Beast (huong thoang nhat), roi farm tiep.
+    local function farmFlee(hum, br, abortFn)
+        local mr = myRoot()
+        if not mr then return end
+        Follow.Release(token)
+        FH.ReleaseMotion(token, false)
+        local rp = mr.Position
+        local away = Flat(rp - br.Position)
+        away = away.Magnitude > 0.5 and away.Unit or Vector3.new(1, 0, 0)
+        local feetY = FH.Feet(hum, mr)
+        FH.RefreshFilter()
+        local bestDir, bestRun, bestSc
+        for i = 0, 11 do
+            local a = i * math.pi / 6
+            local d = Vector3.new(math.cos(a), 0, math.sin(a))
+            if d:Dot(away) > -0.2 then
+                local run = AH.Scan(rp, d, feetY)
+                local sc = d:Dot(away) * 12 + math.min(run, 20) * 0.4
+                if run >= 6 and (not bestSc or sc > bestSc) then bestDir, bestRun, bestSc = d, run, sc end
+            end
+        end
+        local goal = FH.Ground(rp + (bestDir or away) * math.min(bestRun or 6, 18))
+        Follow.WalkTo(token, function() return goal end, 2.5, function()
+            return not go() or meBad() or (abortFn ~= nil and abortFn())
+        end, { maxTime = 2.5, nearOk = 3 })
+    end
     local function farmStep(afk)
         Follow.Farming = true
         local hum = GetHumanoid()
@@ -16300,6 +16342,16 @@ function Follow.Main(token, player)
         end
         local function targetBack() return afk and targetActive() end
         if targetBack() then return end
+        -- Beast dang toi gan (AutoHide tat): bo may, chay ra xa truoc da
+        do
+            local mr0 = myRoot()
+            local br = mr0 and farmBeast(mr0.Position, Follow.FarmBeastRange)
+            if br and not FH.ExitOpen() then
+                setLabel("Follow [0]: FARM-NE BEAST")
+                farmFlee(hum, br, targetBack)
+                return
+            end
+        end
         if FH.ExitOpen() and FH.ExitDanger() and FH.AnyExitOpen() then
             exitStage()
             return
@@ -16327,8 +16379,18 @@ function Follow.Main(token, player)
         end
         table.clear(exitState)
         local comp = nearestUndoneComputer()
+        if comp and farmBeast(comp:GetPivot().Position, Follow.FarmBeastRange + 4) then
+            -- may nay Beast dang dung canh: tam bo qua, chon may khac
+            hackSkip[comp] = os.clock() + 5
+            task.wait(0.05)
+            return
+        end
         if comp then
-            hackComputer(comp, function() return hasCaptured() or targetBack() end, nil, true)
+            hackComputer(comp, function()
+                if hasCaptured() or targetBack() then return true end
+                local mr1 = myRoot()
+                return mr1 ~= nil and farmBeast(mr1.Position, Follow.FarmBeastRange - 3) ~= nil
+            end, nil, true)
             if not compDone(comp) then task.wait(0.15) end
             return
         end
@@ -20295,6 +20357,15 @@ function TR.TargetLoop(token)
         local targetRoot = targetChar and targetChar:FindFirstChild("HumanoidRootPart")
         local targetHum = targetChar and targetChar:FindFirstChildOfClass("Humanoid")
         local root, hum = RootNow(), GetHumanoid()
+        -- Vua hoi sinh: Invis bi game tat -> tu bat lai (troll can Invis)
+        if TR.ReInvisAt and os.clock() >= TR.ReInvisAt and root and hum and hum.Health > 0 then
+            TR.ReInvisAt = nil
+            if not invis_on then
+                ToggleInvisUI()
+                TR.InvisByTroll = true
+            end
+        end
+        if TR.ReturnRoot and root and TR.ReturnRoot ~= root then TR.ReturnRoot, TR.ReturnFrame = nil, nil end
         -- Mac dinh bam beast; nguoi duoc chon roi game / het la beast -> tim beast moi
         if
             not target
@@ -20413,7 +20484,7 @@ function TR.Stop()
     TR.Token = TR.Token + 1
     TR.BusyFlag = false
     TR.Mode, TR.Target = "off", nil
-    TR.DoorOn, TR.AutoBeast = false, true
+    TR.DoorOn, TR.AutoBeast, TR.ReInvisAt = false, true, nil
     TR.Door, TR.Trig = nil, nil
     TR.Release()
     local root = RootNow()
@@ -30835,7 +30906,7 @@ TrackConnection(UserInputService.InputBegan:Connect(function(input, gameProcesse
         Follow.AutoAllToggle()
         return
     end
-    if TR.Picking then
+    if TR.Picking and not Follow.Picking and EX.Mode ~= "spectate" then
         local pick = NUM_KEYS[keyCode]
         if pick and pick <= 4 and TR.List[pick] then
             TR.Select(pick)
