@@ -2871,6 +2871,157 @@ Follow.HelpDist = 3.6
 Follow.Held = nil
 Follow.Rescuing = false
 Follow.Farming = false
+-- ================= FOLLOW: KHOANG CACH TUY CHON + DAU CHAN =================
+-- Khoang cach bam theo chon trong bang Follow (nut - / +), luu file, mac dinh 13.
+-- Toi thieu 6 studs: dung lai cach nguoi choi >= 4 studs, khong bao gio huc vao ho.
+Follow.DistanceOptions = { 6, 8, 10, 13, 16, 20, 25, 30 }
+Follow.DistanceFile = "NovaFollowDistance.txt"
+function Follow.SetDistance(d, noSave)
+    d = math.clamp(math.floor((tonumber(d) or 13) + 0.5), 6, 40)
+    Follow.Distance, Follow.MovingDistance = d, d
+    if Follow.DistLabel then Follow.DistLabel.Text = "Khoang cach: " .. d .. " studs" end
+    if not noSave and type(writefile) == "function" then pcall(writefile, Follow.DistanceFile, tostring(d)) end
+end
+function Follow.StepDistance(dir)
+    local cur, pick = Follow.Distance, Follow.Distance
+    if dir > 0 then
+        for _, v in ipairs(Follow.DistanceOptions) do
+            if v > cur then
+                pick = v
+                break
+            end
+        end
+    else
+        for i = #Follow.DistanceOptions, 1, -1 do
+            if Follow.DistanceOptions[i] < cur then
+                pick = Follow.DistanceOptions[i]
+                break
+            end
+        end
+    end
+    Follow.SetDistance(pick)
+end
+pcall(function()
+    if type(readfile) ~= "function" then return end
+    if type(isfile) == "function" and not isfile(Follow.DistanceFile) then return end
+    local d = tonumber(readfile(Follow.DistanceFile))
+    if d then Follow.SetDistance(d, true) end
+end)
+Follow.DistRow = New("Frame", Follow.Frame, {
+    Size = UDim2.new(1, 0, 0, 22),
+    BackgroundTransparency = 1,
+    LayoutOrder = 999999,
+})
+Follow.DistMinus = New("TextButton", Follow.DistRow, {
+    Size = UDim2.new(0, 22, 1, 0),
+    BackgroundColor3 = Theme.ElementBg,
+    BackgroundTransparency = 0.65,
+    Text = "-",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 13,
+    AutoButtonColor = false,
+})
+New("UICorner", Follow.DistMinus, { CornerRadius = UDim.new(0, 4) })
+Follow.DistLabel = New("TextLabel", Follow.DistRow, {
+    Size = UDim2.new(1, -48, 1, 0),
+    Position = UDim2.new(0, 24, 0, 0),
+    BackgroundTransparency = 1,
+    Text = "Khoang cach: " .. Follow.Distance .. " studs",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 10,
+})
+Follow.DistPlus = New("TextButton", Follow.DistRow, {
+    Size = UDim2.new(0, 22, 1, 0),
+    Position = UDim2.new(1, -22, 0, 0),
+    BackgroundColor3 = Theme.ElementBg,
+    BackgroundTransparency = 0.65,
+    Text = "+",
+    TextColor3 = Theme.Text,
+    Font = Enum.Font.GothamBold,
+    TextSize = 13,
+    AutoButtonColor = false,
+})
+New("UICorner", Follow.DistPlus, { CornerRadius = UDim.new(0, 4) })
+Follow.DistMinus.MouseButton1Click:Connect(function() Follow.StepDistance(-1) end)
+Follow.DistPlus.MouseButton1Click:Connect(function() Follow.StepDistance(1) end)
+
+-- Dau chan: vi tri chan nguoi choi duoc ghi lien tuc (moi 1.5 studs). Khi khong
+-- nhin thang thay ho (re goc, qua cua, len cau thang) thi di DUNG DUONG ho da di,
+-- nham diem dau chan xa nhat con di thang toi duoc -> cua goc muot, khong phai cho
+-- tinh duong (pathfinding) roi bi bo xa.
+-- (Flat() cuc bo cua script khai bao phia sau doan nay -> dung ban rieng)
+function Follow.FlatV(v) return Vector3.new(v.X, 0, v.Z) end
+Follow.Crumbs = { list = {}, player = nil }
+function Follow.CrumbReset(player) Follow.Crumbs = { list = {}, player = player } end
+function Follow.CrumbSample(player)
+    if Follow.Crumbs.player ~= player then Follow.CrumbReset(player) end
+    local list = Follow.Crumbs.list
+    local ch = player.Character
+    local r = ch and ch:FindFirstChild("HumanoidRootPart")
+    local h = ch and ch:FindFirstChildOfClass("Humanoid")
+    if not (r and h) or h.Health <= 0 then return end
+    if h.FloorMaterial == Enum.Material.Air then return end -- bo diem giua khong trung
+    local p = r.Position
+    local q = Vector3.new(p.X, FH.Feet(h, r), p.Z)
+    local last = list[#list]
+    if last then
+        local d = (q - last).Magnitude
+        if d < 1.5 then return end
+        if d > 25 then table.clear(list) end -- dich chuyen / hoi sinh: dau cu vo nghia
+    end
+    list[#list + 1] = q
+    if #list > 400 then table.remove(list, 1) end
+end
+-- Diem dau chan xa nhat (gan nguoi choi nhat) ma minh di thang toi duoc.
+-- nil = dau chan khong giup duoc (minh lech khoi duong, hoac ngo cut nhu cua dong)
+-- -> de he thong tim duong cu lo.
+function Follow.CrumbAim(hum, root)
+    local list = Follow.Crumbs.list
+    local n = #list
+    if n == 0 or not (hum and root) then return nil end
+    local rp = root.Position
+    local feet = FH.Feet(hum, root)
+    local off = rp.Y - feet
+    local base, bd = nil, 28
+    for i = n, 1, -1 do
+        local q = list[i]
+        local d = Follow.FlatV(q - rp).Magnitude
+        if d < bd and math.abs(q.Y - feet) <= Follow.MaxDY then base, bd = i, d end
+    end
+    if not base then return nil end
+    if base > 1 then -- bo cac dau chan da di qua
+        table.move(list, base, n, 1)
+        for i = n - base + 2, n do
+            list[i] = nil
+        end
+        n = #list
+    end
+    local function reach(q)
+        if math.abs(q.Y - feet) > 1.5 then return nil end
+        local aim = Vector3.new(q.X, q.Y + off, q.Z)
+        if Follow.FlatV(aim - rp).Magnitude > 80 then return nil end
+        if not FH.ApproachClear(rp, aim) then return nil end
+        return aim
+    end
+    local stepN = math.max(1, math.ceil((n - 1) / 8))
+    local i = n
+    while i >= 2 do
+        local aim = reach(list[i])
+        if aim then
+            if Follow.FlatV(aim - rp).Magnitude > 2.5 then return aim end
+            break
+        end
+        i = i - stepN
+    end
+    for j = math.min(n, 6), 2, -1 do
+        local aim = reach(list[j])
+        if aim and Follow.FlatV(aim - rp).Magnitude > 2.5 then return aim end
+    end
+    return nil
+end
+
 -- Give running players room. A brief velocity pause at a corner is not idle.
 function Follow.TargetRange(targetRoot, still)
     local velocity = targetRoot and targetRoot.AssemblyLinearVelocity
@@ -15561,6 +15712,16 @@ function Follow.Main(token, player)
             and (not AR.BusyFlag or FH.ExitEscapePending())
             and not TR.BusyFlag
     end
+    -- Ghi dau chan nguoi choi suot luc follow (vong lap tu dung khi het follow)
+    if player then
+        Follow.CrumbReset(player)
+        task.spawn(function()
+            while alive() do
+                pcall(Follow.CrumbSample, player)
+                task.wait(0.1)
+            end
+        end)
+    end
     local stat = FH.Stat
     local anchor, stillSince = nil, os.clock()
     local spaceAnchor, spaceSince = nil, os.clock()
@@ -16398,7 +16559,41 @@ function Follow.Main(token, player)
             -- Blocked targets and different floors go straight to route planning.
             -- Clear lanes retain the existing follow steering and spacing.
             local otherFloor = math.abs(tp.Y - rp.Y) > Follow.MaxDY
-            local res = (otherFloor or blocked) and "trapped" or Follow.Chase(token, getGoal, stopD, ab, keepFn)
+            local res
+            if (otherFloor or blocked) and not danger and Follow.CrumbAim(hum, root) then
+                -- Khong nhin thang thay nguoi choi: di theo dau chan cua ho.
+                -- Thay lai ho (cung tang, khong vat can) thi chuyen ve bam truc tiep.
+                local mode, cache, cacheAt = "crumb", nil, 0
+                local function trailGoal()
+                    local r, m, h = troot(), myRoot(), GetHumanoid()
+                    if not (r and m and h) then return nil end
+                    local now = os.clock()
+                    if now - cacheAt >= 0.15 then
+                        cacheAt = now
+                        local p = r.Position
+                        if
+                            math.abs(p.Y - m.Position.Y) <= Follow.MaxDY
+                            and FH.ApproachClear(m.Position, p)
+                            and Follow.GoalOnFloor(h, m, p)
+                        then
+                            mode, cache = "direct", nil
+                        else
+                            cache = Follow.CrumbAim(h, m)
+                            mode = cache and "crumb" or "direct"
+                        end
+                    end
+                    if mode == "crumb" and cache then return cache end
+                    return r.Position
+                end
+                local function trailStop()
+                    if mode == "crumb" then return 0.8 end
+                    return stopD()
+                end
+                res = Follow.Chase(token, trailGoal, trailStop, ab, keepFn)
+                if res == "arrived" and mode == "crumb" then res = "crumb" end
+            else
+                res = (otherFloor or blocked) and "trapped" or Follow.Chase(token, getGoal, stopD, ab, keepFn)
+            end
             if res == "trapped" then
                 res = Follow.WalkTo(token, getGoal, stopD, ab, {
                     windows = true,
