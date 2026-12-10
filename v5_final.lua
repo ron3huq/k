@@ -451,6 +451,7 @@ TrackConnection(LocalPlayer.CharacterAdded:Connect(function()
     if TR.Mode == "target" or TR.Mode == "front" then
         TR.ReInvisAt = TR.Active and (os.clock() + 1.5) or nil
         TR.ReturnRoot, TR.ReturnFrame = nil, nil
+        TR.PlaceRoot, TR.PlaceSelf = nil, nil
         TR.BusyFlag = false
         if TR.Release then TR.Release() end
         if TR.SetNoclip then TR.SetNoclip(false) end
@@ -16280,13 +16281,21 @@ function Follow.Main(token, player)
     end
 
     -- Beast cung tang, gan `pos` (chi dung khi AutoHide TAT: AH tu xu ly khi bat).
-    local function farmBeast(pos, range)
+    -- chase=true (kieu pro): chi tinh khi Beast da qua sat (< 55% tam) HOAC dang lao ve
+    -- phia minh (van toc huong vao > 6 studs/s). Beast chi di ngang / dung xa -> hack tiep.
+    local function farmBeast(pos, range, chase)
         if AH.Active or amBeast() or not pos then return nil end
         for _, p in ipairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and isTrue(p, FH.BEASTN) then
                 local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
-                if r and math.abs(r.Position.Y - pos.Y) <= 8 and Flat(r.Position - pos).Magnitude < range then
-                    return r
+                if r and math.abs(r.Position.Y - pos.Y) <= 8 then
+                    local off = Flat(pos - r.Position)
+                    local d = off.Magnitude
+                    if d < range then
+                        if not chase or d < range * 0.55 then return r end
+                        local closing = d > 0.1 and Flat(r.AssemblyLinearVelocity):Dot(off.Unit) or 0
+                        if closing > 6 then return r end
+                    end
                 end
             end
         end
@@ -16345,7 +16354,7 @@ function Follow.Main(token, player)
         -- Beast dang toi gan (AutoHide tat): bo may, chay ra xa truoc da
         do
             local mr0 = myRoot()
-            local br = mr0 and farmBeast(mr0.Position, Follow.FarmBeastRange)
+            local br = mr0 and farmBeast(mr0.Position, Follow.FarmBeastRange, true)
             if br and not FH.ExitOpen() then
                 setLabel("Follow [0]: FARM-NE BEAST")
                 farmFlee(hum, br, targetBack)
@@ -16379,7 +16388,7 @@ function Follow.Main(token, player)
         end
         table.clear(exitState)
         local comp = nearestUndoneComputer()
-        if comp and farmBeast(comp:GetPivot().Position, Follow.FarmBeastRange + 4) then
+        if comp and farmBeast(comp:GetPivot().Position, Follow.FarmBeastRange + 4, true) then
             -- may nay Beast dang dung canh: tam bo qua, chon may khac
             hackSkip[comp] = os.clock() + 5
             task.wait(0.05)
@@ -16389,7 +16398,7 @@ function Follow.Main(token, player)
             hackComputer(comp, function()
                 if hasCaptured() or targetBack() then return true end
                 local mr1 = myRoot()
-                return mr1 ~= nil and farmBeast(mr1.Position, Follow.FarmBeastRange - 3) ~= nil
+                return mr1 ~= nil and farmBeast(mr1.Position, Follow.FarmBeastRange - 3, true) ~= nil
             end, nil, true)
             if not compDone(comp) then task.wait(0.15) end
             return
@@ -20152,6 +20161,7 @@ function TR.Select(i)
         return false
     end
     TR.Target = p
+    TR.PlaceRoot = nil
     TR.AutoBeast = false -- nguoi dung tu chon: giu nguoi nay (roi game thi quay ve beast)
     TR.SetLabel()
     return true
@@ -20375,6 +20385,7 @@ function TR.TargetLoop(token)
             local beast = TR.FindBeast()
             if beast ~= target then
                 TR.Target, TR.AutoBeast = beast, true
+                TR.PlaceRoot = nil
                 TR.Release()
                 heldAt, gapUntil, doorAt = 0, 0, 0
                 TR.SetLabel()
@@ -20393,6 +20404,7 @@ function TR.TargetLoop(token)
             or hum.Health <= 0
         then
             TR.BusyFlag = false
+            TR.PlaceRoot, TR.PlaceSelf = nil, nil
             TR.Release()
             TR.SetNoclip(false)
             heldAt, gapUntil, doorAt = 0, 0, 0
@@ -20416,6 +20428,7 @@ function TR.TargetLoop(token)
             TR.ReturnRoot, TR.ReturnFrame = root, root.CFrame
         end
         TR.Picked = true -- da roi cho cu: tat N se dua ve than an
+        TR.PlaceRoot, TR.PlaceSelf = targetRoot, root -- Heartbeat bam tung khung hinh
         root.CFrame = CFrame.lookAt(pos, pos + forward)
         root.AssemblyLinearVelocity = targetRoot.AssemblyLinearVelocity
         root.AssemblyAngularVelocity = Vector3.zero
@@ -20463,9 +20476,27 @@ function TR.TargetLoop(token)
     -- A superseded loop must never release the new mode's E or collision ownership.
     if TR.Token ~= token then return end
     TR.BusyFlag = false
+    TR.PlaceRoot, TR.PlaceSelf = nil, nil
     TR.Release()
     TR.SetNoclip(false)
 end
+-- Moi khung hinh: dung truoc mat muc tieu + du doan theo van toc cua ho (TR.Lead giay)
+-- de nguoi khac thay minh dung DUNG truoc mat, khong bi tut lai phia sau khi ho chay.
+TR.Lead = 0.08
+TrackConnection(RunService.Heartbeat:Connect(function()
+    local tr = TR.PlaceRoot
+    if not (tr and TR.Active and TR.BusyFlag and invis_on and tr.Parent) then return end
+    local root = RootNow()
+    if not root or root ~= TR.PlaceSelf then return end
+    local look = tr.CFrame.LookVector
+    local fwd = Vector3.new(look.X, 0, look.Z)
+    fwd = fwd.Magnitude < 0.01 and Vector3.new(0, 0, -1) or fwd.Unit
+    local v = tr.AssemblyLinearVelocity
+    local pos = tr.Position + fwd * TR.FrontDistance + Vector3.new(v.X, 0, v.Z) * TR.Lead
+    root.CFrame = CFrame.lookAt(pos, pos + fwd)
+    root.AssemblyLinearVelocity = v
+    root.AssemblyAngularVelocity = Vector3.zero
+end))
 TrackConnection(RunService.Stepped:Connect(function()
     if TR.Active and (TR.Mode == "target" or TR.Mode == "front") and TR.BusyFlag and invis_on and TR.CanRun() then
         TR.SetNoclip(true)
@@ -20485,6 +20516,7 @@ function TR.Stop()
     TR.BusyFlag = false
     TR.Mode, TR.Target = "off", nil
     TR.DoorOn, TR.AutoBeast, TR.ReInvisAt = false, true, nil
+    TR.PlaceRoot, TR.PlaceSelf = nil, nil
     TR.Door, TR.Trig = nil, nil
     TR.Release()
     local root = RootNow()
