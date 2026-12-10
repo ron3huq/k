@@ -3029,7 +3029,46 @@ end
 
 -- Give running players room. A brief velocity pause at a corner is not idle.
 Follow.FarmBeastRange = 20 -- AutoFarm (AutoHide tat): Beast CUNG TANG gan hon -> bo may chay
-Follow.DownBeastRange = 60 -- dong doi NGA: Beast con trong tam nay moi giu khoang cach
+Follow.DownBeastRange = 60
+-- ===== Theo doi Beast: toc do muot, tang toc, quay dau, thoi gian toi =====
+Follow.FarmPanic = 9 -- Beast sat hon muc nay -> chay ngay
+Follow.FarmReact = 2.2 -- Beast se toi noi trong < 2.2 giay -> chay
+Follow.BeastSprint = 18.5 -- toc do tren muc nay = Beast dang tang toc (tam nguy hiem x1.4)
+Follow.BeastTrack = setmetatable({}, { __mode = "k" })
+-- Van toc ngang cua Beast (tron van toc vat ly + van toc do tu vi tri, lam muot),
+-- va toc do quay dau (rad/s). Goi nhieu lan trong 1 khung hinh -> dung ket qua cu.
+function Follow.BeastVel(r)
+    local now = os.clock()
+    local p = r.Position
+    local lv = r.AssemblyLinearVelocity
+    local phys = Vector3.new(lv.X, 0, lv.Z)
+    local t = Follow.BeastTrack[r]
+    if not t or now - t.t > 1 then
+        t = { pos = p, t = now, vel = phys, turn = 0 }
+        Follow.BeastTrack[r] = t
+        return phys, 0
+    end
+    local dt = now - t.t
+    if dt >= 0.05 then
+        local dv = Vector3.new(p.X - t.pos.X, 0, p.Z - t.pos.Z) / dt
+        if dv.Magnitude > 80 then dv = phys end -- dich chuyen / hoi sinh: bo mau nay
+        local raw = phys.Magnitude > 0.5 and (phys * 0.6 + dv * 0.4) or dv
+        local old = t.vel
+        local nv = old:Lerp(raw, math.clamp(dt * 7, 0.25, 0.85))
+        if old.Magnitude > 3 and nv.Magnitude > 3 then
+            t.turn = math.acos(math.clamp(old.Unit:Dot(nv.Unit), -1, 1)) / dt
+        else
+            t.turn = 0
+        end
+        t.vel, t.pos, t.t = nv, p, now
+    end
+    return t.vel, t.turn
+end
+-- Vi tri Beast sau `secs` giay neu giu huong hien tai.
+function Follow.BeastPredict(r, secs)
+    local v = Follow.BeastVel(r)
+    return r.Position + v * secs
+end -- dong doi NGA: Beast con trong tam nay moi giu khoang cach
 Follow.PodCampRange = 16 -- Beast dung gan may troi hon -> chua lao vao cuu (AutoHelp tat)
 function Follow.TargetRange(targetRoot, still)
     local velocity = targetRoot and targetRoot.AssemblyLinearVelocity
@@ -16281,51 +16320,137 @@ function Follow.Main(token, player)
     end
 
     -- Beast cung tang, gan `pos` (chi dung khi AutoHide TAT: AH tu xu ly khi bat).
-    -- chase=true (kieu pro): chi tinh khi Beast da qua sat (< 55% tam) HOAC dang lao ve
-    -- phia minh (van toc huong vao > 6 studs/s). Beast chi di ngang / dung xa -> hack tiep.
+    -- chase=false: co Beast cung tang trong `range` la tinh.
+    -- chase=true (kieu pro): chi tinh khi Beast that su nguy hiem:
+    --   * qua sat (< Follow.FarmPanic), hoac
+    --   * trong tam (tam x1.4 khi Beast dang tang toc) VA dang lao ve phia minh:
+    --     toi noi trong < Follow.FarmReact giay, hoac van toc huong vao > 8.
+    -- Beast di ngang / quay lung / dung xa -> KHONG tinh (van hack tiep).
+    -- Tra ve Beast nguy hiem nhat va thong tin (dist, speed, closing, tta).
     local function farmBeast(pos, range, chase)
         if AH.Active or amBeast() or not pos then return nil end
+        local best, bestScore, bestInfo
         for _, p in ipairs(Players:GetPlayers()) do
             if p ~= LocalPlayer and isTrue(p, FH.BEASTN) then
                 local r = p.Character and p.Character:FindFirstChild("HumanoidRootPart")
                 if r and math.abs(r.Position.Y - pos.Y) <= 8 then
                     local off = Flat(pos - r.Position)
                     local d = off.Magnitude
-                    if d < range then
-                        if not chase or d < range * 0.55 then return r end
-                        local closing = d > 0.1 and Flat(r.AssemblyLinearVelocity):Dot(off.Unit) or 0
-                        if closing > 6 then return r end
+                    if not chase then
+                        if d < range then return r end
+                    elseif d < range * 1.4 then
+                        local v = Follow.BeastVel(r)
+                        local speed = v.Magnitude
+                        local closing = d > 0.1 and v:Dot(off.Unit) or speed
+                        local reach = speed > Follow.BeastSprint and range * 1.4 or range
+                        local tta = closing > 1 and d / closing or math.huge
+                        if d < Follow.FarmPanic or (d < reach and (tta < Follow.FarmReact or closing > 8)) then
+                            local score = math.min(tta, d / 16)
+                            if not bestScore or score < bestScore then
+                                best, bestScore = r, score
+                                bestInfo = { dist = d, speed = speed, closing = closing, tta = tta }
+                            end
+                        end
                     end
                 end
             end
         end
-        return nil
+        return best, bestInfo
     end
-    -- Chay mot doan ngan ra xa Beast (huong thoang nhat), roi farm tiep.
-    local function farmFlee(hum, br, abortFn)
-        local mr = myRoot()
-        if not mr then return end
+    -- Chay thoat kieu pro: du doan vi tri Beast, tinh lai huong 4 lan/giay (Beast doi
+    -- huong -> minh doi theo), Beast lao sat thi ne NGANG khoi duong lao (quan tinh cua
+    -- Beast lam no truot qua), khong chay vao ngo cut, giu huong cu de khong lac qua lac lai.
+    -- An toan lien tuc 0.8 giay -> quay lai hack. Toi da 8 giay.
+    local function farmFlee(hum, br0, abortFn)
         Follow.Release(token)
         FH.ReleaseMotion(token, false)
-        local rp = mr.Position
-        local away = Flat(rp - br.Position)
-        away = away.Magnitude > 0.5 and away.Unit or Vector3.new(1, 0, 0)
-        local feetY = FH.Feet(hum, mr)
-        FH.RefreshFilter()
-        local bestDir, bestRun, bestSc
-        for i = 0, 11 do
-            local a = i * math.pi / 6
-            local d = Vector3.new(math.cos(a), 0, math.sin(a))
-            if d:Dot(away) > -0.2 then
-                local run = AH.Scan(rp, d, feetY)
-                local sc = d:Dot(away) * 12 + math.min(run, 20) * 0.4
-                if run >= 6 and (not bestSc or sc > bestSc) then bestDir, bestRun, bestSc = d, run, sc end
+        local lastDir, goal, planAt, calmSince = nil, nil, 0, nil
+        local startAt = os.clock()
+        local function threat(mr) return farmBeast(mr.Position, Follow.FarmBeastRange * 1.3, true) end
+        local function plan()
+            local mr, h = myRoot(), GetHumanoid()
+            if not (mr and h) then return goal end
+            local br, info = threat(mr)
+            if not br then br = br0 and br0.Parent and br0 or nil end
+            if not br then return goal end
+            local rp = mr.Position
+            local v = Follow.BeastVel(br)
+            local speed = v.Magnitude
+            local d0 = Flat(rp - br.Position).Magnitude
+            local pred = br.Position + v * math.clamp(d0 / 18, 0.25, 1.0)
+            local away = Flat(rp - pred)
+            away = away.Magnitude > 0.5 and away.Unit or Flat(rp - br.Position)
+            away = away.Magnitude > 0.1 and away.Unit or Vector3.new(1, 0, 0)
+            local heading = speed > 2 and v.Unit or nil
+            local close = d0 < Follow.FarmPanic + 3
+            local feetY = FH.Feet(h, mr)
+            FH.RefreshFilter()
+            local bestDir, bestRun, bestSc
+            for pass = 1, 2 do
+                local minDot = pass == 1 and -0.35 or -1.01 -- lan 2: bi don goc -> cho phep chay vong qua
+                for i = 0, 15 do
+                    local ang = i * math.pi / 8
+                    local dir = Vector3.new(math.cos(ang), 0, math.sin(ang))
+                    local da = dir:Dot(away)
+                    if da > minDot then
+                        local run = AH.Scan(rp, dir, feetY)
+                        if run >= 5 then
+                            local step = math.min(run - 1, 16)
+                            local endp = rp + dir * step
+                            local predEnd = br.Position + v * (0.6 * step / 16)
+                            local sc = Flat(endp - predEnd).Magnitude
+                                + math.min(run, 24) * 0.3
+                                + da * 4
+                                + (lastDir and dir:Dot(lastDir) * 3 or 0)
+                                - (run < 9 and 5 or 0)
+                            if close and heading then
+                                sc = sc + (1 - math.abs(dir:Dot(heading))) * 4
+                            end
+                            if not bestSc or sc > bestSc then bestDir, bestRun, bestSc = dir, run, sc end
+                        end
+                    end
+                end
+                if bestDir then break end
             end
+            if info then
+                setLabel(string.format("Follow [0]: NE BEAST %d/s", math.floor(info.speed + 0.5)))
+            end
+            if not bestDir then return FH.Ground(rp + away * 5) end
+            lastDir = bestDir
+            return FH.Ground(rp + bestDir * math.min(bestRun - 1, 16))
         end
-        local goal = FH.Ground(rp + (bestDir or away) * math.min(bestRun or 6, 18))
-        Follow.WalkTo(token, function() return goal end, 2.5, function()
-            return not go() or meBad() or (abortFn ~= nil and abortFn())
-        end, { maxTime = 2.5, nearOk = 3 })
+        local function getGoal()
+            local now = os.clock()
+            if not goal or now >= planAt then
+                planAt = now + 0.25
+                goal = plan()
+            end
+            return goal
+        end
+        local function ab()
+            if not go() or meBad() or (abortFn ~= nil and abortFn()) then return true end
+            local mr = myRoot()
+            if not mr then return true end
+            if threat(mr) then
+                calmSince = nil
+            else
+                calmSince = calmSince or os.clock()
+                if os.clock() - calmSince >= 0.8 then return true end
+            end
+            return os.clock() - startAt > 8
+        end
+        while not ab() do
+            local res = Follow.Chase(token, getGoal, 1.5, ab, nil)
+            if res == "abort" then break end
+            if res ~= "arrived" then
+                local g = goal
+                if not g then break end
+                Follow.WalkTo(token, function() return g end, 2.5, ab, { maxTime = 2, nearOk = 3 })
+            end
+            planAt = 0
+            task.wait()
+        end
+        FH.ReleaseMotion(token, false)
     end
     local function farmStep(afk)
         Follow.Farming = true
@@ -16541,7 +16666,7 @@ function Follow.Main(token, player)
                         -- not frozen next to it.
                         local b = not AR.Pending() and followBeastRoot(root.Position)
                         if b and Flat(b.Position - root.Position).Magnitude < 26 then
-                            followKeepAway(hum, root, b.Position, 30)
+                            followKeepAway(hum, root, Follow.BeastPredict(b, 0.5), 30)
                         else
                             task.wait(0.1)
                         end
@@ -16551,7 +16676,7 @@ function Follow.Main(token, player)
                             -- Beast dang canh may troi: dung cach xa, cho no di roi moi cuu
                             setLabel("Follow [0]: CHO BEAST DI")
                             if Flat(b.Position - root.Position).Magnitude < 26 then
-                                followKeepAway(hum, root, b.Position, 30)
+                                followKeepAway(hum, root, Follow.BeastPredict(b, 0.5), 30)
                             else
                                 Follow.Release(token)
                                 task.wait(0.15)
@@ -16618,7 +16743,7 @@ function Follow.Main(token, player)
         if danger then
             local b = followBeastRoot(tp)
             if b and Flat(b.Position - rp).Magnitude < 26 and math.abs(b.Position.Y - rp.Y) <= 14 then
-                followKeepAway(hum, root, b.Position, 30)
+                followKeepAway(hum, root, Follow.BeastPredict(b, 0.5), 30)
                 return
             end
         end
