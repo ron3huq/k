@@ -1011,6 +1011,57 @@ select.sm,input.sm{padding:4px 6px;font-size:13px}
 .lxp-wk{width:100%;font-size:13.5px}.lxp-wk td{padding:4px 6px;border-bottom:1px solid var(--line)}
 @media (max-width:640px){.lxp-big{font-size:36px}.lxp-tg{font-size:22px}.lxp-ln{grid-template-columns:1fr}}
 .lx .row>select,.lx .row>label>select,.lxp-simopt select{width:auto;min-width:150px}.lxp-simopt{display:flex;align-items:center}
+/* wealth sim */
+.ws-pre{gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.ws-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:6px 16px}
+.ws-f label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}.ws-f b{color:var(--text)}
+.ws-f input[type=range]{padding:0;accent-color:var(--brand)}
+.ws-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.ws-kpi div{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.ws-kpi small{display:block;font-size:12px;color:var(--muted)}.ws-kpi b{font-size:20px;font-variant-numeric:tabular-nums}.ws-kpi b.g{color:var(--ok,#16a34a)}
+.ws-svg{width:100%;height:auto}.ws-svg text{font-size:11px;fill:var(--muted)}.ws-svg .gl{stroke:var(--line)}
+.ws-svg polyline{fill:none;stroke-width:2.5;stroke-linejoin:round}.ws-svg polygon.n{fill:color-mix(in srgb,var(--brand) 12%,transparent);stroke:none}
+.ws-svg polyline.n,.ws-leg .n{stroke:var(--brand);color:var(--brand)}.ws-svg polyline.r,.ws-leg .r{stroke:#16a34a;color:#16a34a}.ws-svg polyline.c,.ws-leg .c{stroke:#94a3b8;color:#94a3b8;stroke-dasharray:5 5}
+.ws-svg .mk{stroke:#f59e0b;stroke-dasharray:3 4}.ws-svg .mkt{fill:#b45309;font-weight:600}
+.ws-leg{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px}.ws-leg span::before{content:"━ "}
+.ws-ins ul{margin:10px 0;padding-left:20px;font-size:14px}
+/* moat */
+.mo-r{display:grid;grid-template-columns:200px 1fr;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mo-r small{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mo-o{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mo-o button{font:inherit;font-size:12.5px;padding:7px 8px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:inherit;cursor:pointer;text-align:left;line-height:1.3}
+.mo-o button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.mo-sc{display:flex;gap:16px;align-items:center;margin:14px 0}
+.mo-ring{--p:0;width:96px;height:96px;border-radius:50%;flex:none;display:grid;place-content:center;text-align:center;background:radial-gradient(closest-side,var(--surface) 78%,transparent 80%),conic-gradient(var(--brand) calc(var(--p)*1%),var(--line) 0)}
+.mo-ring b{font-size:28px;line-height:1}.mo-ring small{font-size:11px;color:var(--muted)}
+.mo-cats>div{display:grid;grid-template-columns:110px 1fr 44px;gap:8px;align-items:center;font-size:13px;margin:4px 0}
+@media (max-width:700px){.mo-r{grid-template-columns:1fr}.mo-o{grid-template-columns:1fr 1fr}}
+/* mimic */
+.mm-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin-bottom:10px}
+.mm-ctl label{display:flex;flex-direction:column;font-size:12.5px;color:var(--muted)}.mm-ctl b{color:var(--text)}.mm-ctl input[type=range]{padding:0;accent-color:var(--brand)}
+.mm-ctl .mm-ck{flex-direction:row;gap:6px;align-items:center;color:var(--text)}
+.mm-cv{width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--brand) 4%,var(--surface)),var(--surface))}
+.mm-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:10px 0}
+.mm-kpi div{padding:8px 10px;border:1px solid var(--line);border-radius:10px}.mm-kpi small{display:block;font-size:11.5px;color:var(--muted)}.mm-kpi b{font-variant-numeric:tabular-nums}
+/* DE pro tools */
+.sl-in,.dg textarea,.sd textarea,.dc textarea{width:100%;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+.wg pre.sl-out,.wg pre.dg-out,.wg pre.sp-code,.wg pre.kf-code,.wg pre.sd-sql,.wg pre.dc-out{background:#0f172a!important;color:#e2e8f0!important;border:0;padding:12px 14px;border-radius:11px;font-size:12.5px;line-height:1.55;overflow:auto;max-height:420px;white-space:pre}
+.sl-kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:8px 0}
+.sl-kpi div{padding:8px 10px;border:1px solid var(--line);border-radius:10px}.sl-kpi b{font-size:20px;font-variant-numeric:tabular-nums}.sl-kpi small{display:block;font-size:11.5px;color:var(--muted)}
+.sl-kpi b.g{color:#16a34a}.sl-kpi b.m{color:#d97706}.sl-kpi b.r{color:#dc2626}
+.sl-i{display:flex;flex-direction:column;gap:2px;padding:9px 12px;border-radius:10px;margin:6px 0;border-left:4px solid var(--line);background:color-mix(in srgb,var(--line) 30%,var(--surface));font-size:13.5px}
+.sl-i.bad{border-color:#dc2626;background:color-mix(in srgb,#dc2626 7%,var(--surface))}.sl-i.warn{border-color:#f59e0b;background:color-mix(in srgb,#f59e0b 9%,var(--surface))}.sl-i.info{border-color:#3b82f6}.sl-i.ok{border-color:#16a34a;background:color-mix(in srgb,#16a34a 8%,var(--surface))}
+.sl-i .fx{color:var(--muted)}
+.dg-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-bottom:8px}
+.dg-f label,.dg-tl,.sd-g label{display:flex;flex-direction:column;gap:3px;font-size:12.5px;color:var(--muted)}
+.dg-svg{width:100%;height:auto;margin:8px 0;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.dg-svg .nd{fill:color-mix(in srgb,var(--brand) 10%,var(--surface));stroke:var(--brand);stroke-width:1.5}.dg-svg .nd.bash{stroke:#16a34a;fill:color-mix(in srgb,#16a34a 9%,var(--surface))}.dg-svg .nd.sql{stroke:#f59e0b;fill:color-mix(in srgb,#f59e0b 10%,var(--surface))}
+.dg-svg .tt{font-size:12px;font-weight:600;fill:var(--text)}.dg-svg .ty{font-size:10.5px;fill:var(--muted)}.dg-svg .ed{fill:none;stroke:var(--muted);stroke-width:1.5}.dg-svg .ar{fill:var(--muted)}
+.sp-why{font-size:13.5px;margin:8px 0;padding-left:20px}
+.sd-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.sd tr.sd-removed td,.sd tr.sd-break td,.sd tr.sd-narrow td{background:color-mix(in srgb,#dc2626 7%,transparent)}.sd tr.sd-added td{background:color-mix(in srgb,#16a34a 7%,transparent)}
+.dc-t{margin:8px 0}
+@media (max-width:700px){.sd-g{grid-template-columns:1fr}}
 </style>
 <body>
 <div class="shell">
@@ -10711,6 +10762,9 @@ Xem thêm [GitHub Trending](https://github.com/trending) theo ngôn ngữ, và [
 > [!brand] Mở ngay, không cần đọc hết
 > **[🇨🇳 Học viện tiếng Trung](#zh-app)** · **[🇬🇧 Học viện tiếng Anh](#en-app)**. Hai học viện giống hệt nhau về chức năng. Mở tab **🏠 Hôm nay**, làm 5 nhiệm vụ. Hết.
 
+> [!tip] 🚀 Phòng luyện Pro (tab mới trong cả hai học viện)
+> **Máy soi thanh điệu/ngữ điệu** vẽ cao độ giọng bạn và đoán bạn nói thanh mấy · **Hội thoại mô phỏng** 6 tình huống có nhánh rẽ, máy hiểu ý bạn · **Radio rảnh tay** kiểu Pimsleur · **Đọc thông minh** tô màu từ đã thuộc/chưa thuộc · **Kịch bản bản thân** tự giới thiệu 15/45/90 giây · **Đo độ trôi chảy** · **Bản đồ trí nhớ** dự báo bạn sẽ quên bao nhiêu từ.
+
 ## 1. Vì sao học mãi vẫn không nói được?
 
 Hầu hết người Việt học ngoại ngữ theo kiểu: đọc giáo trình, chép từ, làm bài ngữ pháp. Kết quả: hiểu khi đọc, **đứng hình khi nói**. Lý do rất đơn giản: não chỉ giỏi cái nó được luyện.
@@ -10987,6 +11041,406 @@ A 比 B + tính từ, **không thêm 很**: 今天 比 昨天 冷 (hôm nay lạ
 > 1. **Đọc to câu mình viết** trước khi gửi email/tin nhắn: tai bắt lỗi nhanh hơn mắt.
 > 2. **Dán câu vào AI** với lệnh: *"Sửa câu này cho tự nhiên như người bản xứ, giải thích lỗi bằng tiếng Việt"* (tab Gia sư AI → chế độ Sửa bài viết).
 > 3. **Ghi các lỗi của bạn vào thẻ ôn** (tab Tài liệu, dạng `câu sai | câu đúng | giải thích`): ôn lại cho đến khi câu đúng bật ra tự nhiên.
+</script>
+
+<script type="text/md" data-id="cn-learn" data-g="Trung Quốc & AI/Robot" data-i="library" data-t="Kho học liệu Trung Quốc cho dân Data: học thuật, khóa học, GPU miễn phí, cuộc thi, mã nguồn mở" data-l="Bản đồ đầy đủ các nền tảng Trung Quốc mà một sinh viên Kỹ thuật dữ liệu Việt Nam dùng được ngay: tài liệu học thuật, giáo trình mở, khóa học, máy GPU miễn phí, kho dữ liệu, cuộc thi có thưởng, cộng đồng và dự án Apache gốc Trung Quốc. Kèm cách đăng ký từ Việt Nam và lộ trình 90 ngày.">
+> [!brand] Tóm tắt trong 30 giây
+> Trung Quốc có một **hệ sinh thái học tập song song** với phương Tây, nhiều thứ **miễn phí và rất sát thực tế doanh nghiệp**. Với dân Data, 5 nơi đáng giá nhất: **Datawhale** (giáo trình mở), **魔搭 ModelScope** (mô hình + GPU miễn phí), **天池 Tianchi** (cuộc thi + dữ liệu), **Bilibili** (khóa big data trọn bộ), **中国信通院 CAICT** (báo cáo ngành). Bạn chỉ cần tiếng Trung đọc hiểu cơ bản + công cụ dịch.
+
+## 1. Vì sao nên “đi học” cả bên Trung Quốc?
+
+| Lý do | Cụ thể |
+|---|---|
+| **Quy mô dữ liệu lớn nhất thế giới** | Alibaba, ByteDance, Meituan xử lý hàng tỷ sự kiện mỗi ngày. Bài chia sẻ kỹ thuật của họ cho bạn thấy bài toán ở quy mô bạn không gặp ở đâu khác. |
+| **Nhiều công cụ dữ liệu gốc Trung Quốc** | Apache Doris (từ Baidu), DolphinScheduler, SeaTunnel, Kyuubi, Paimon, Flink CDC, StarRocks, TiDB, OceanBase, Milvus. Tài liệu tiếng Trung luôn đầy đủ và mới hơn tiếng Anh. |
+| **Mô hình AI mở hàng đầu** | Qwen, DeepSeek, GLM, Kimi, MiniMax. Báo cáo kỹ thuật và hướng dẫn tiếng Trung ra trước, chi tiết hơn. |
+| **Miễn phí nhiều** | GPU dùng thử, dữ liệu, giáo trình, khóa học video trọn bộ hàng trăm giờ. |
+| **Lợi thế cạnh tranh cho bạn** | Rất ít kỹ sư Việt đọc được tài liệu gốc Trung Quốc. Công ty TQ đầu tư vào Việt Nam (thương mại điện tử, logistics, xe điện, fintech) cần đúng kiểu người này. |
+
+## 2. Bản đồ nền tảng theo mục đích
+
+:::tabs
+### 📚 Giáo trình mở
+| Nền tảng | Dùng để | Ghi chú |
+|---|---|---|
+| **Datawhale** (github.com/datawhalechina) | Cộng đồng học AI/dữ liệu mã nguồn mở lớn nhất TQ. Hàng trăm giáo trình miễn phí | Bắt đầu với **happy-llm** (xây LLM từ đầu: Transformer, pretrain, fine-tune, RAG, agent), **self-llm** (triển khai, tinh chỉnh mô hình mở), **so-large-lm**, **llm-cookbook**. Có bản PDF và trang đọc online |
+| **动手学深度学习 (d2l.ai/zh)** | Sách Deep Learning có code chạy được | Bản tiếng Trung là bản gốc, cập nhật đầy đủ |
+| **Apache 中文文档** | Doris, DolphinScheduler, SeaTunnel… | Trang tài liệu chính thức thường có bản tiếng Trung chi tiết nhất |
+| **Gitee** (gitee.com) | “GitHub Trung Quốc” | Nhiều bản sao giáo trình, dự án doanh nghiệp, tải nhanh khi GitHub chậm |
+### 🎥 Khóa học video
+| Nền tảng | Nên xem | Ghi chú |
+|---|---|---|
+| **Bilibili** (bilibili.com) | Tìm “尚硅谷 大数据”, “黑马程序员 大数据”, “Flink 实战”, “数仓建模” | Khóa trọn bộ hàng trăm giờ, miễn phí, sát công việc thật: Hadoop → Hive → Spark → Flink → Kafka → kho dữ liệu → dự án |
+| **中国大学MOOC** (icourse163.org) | Khóa của Thanh Hoa, Bắc Đại, Chiết Giang: CSDL, cấu trúc dữ liệu, học máy | Có chứng chỉ, nhiều khóa miễn phí |
+| **学堂在线 XuetangX** | Khóa nền tảng của Thanh Hoa | Cũng có bản quốc tế tiếng Anh |
+| **阿里云开发者社区 / 天池学习** | Khóa ngắn về MaxCompute, Flink, PAI | Học cách cloud TQ vận hành |
+### 🖥️ GPU & mô hình
+| Nền tảng | Dùng để | Ghi chú |
+|---|---|---|
+| **魔搭 ModelScope** (modelscope.cn) | “Hugging Face Trung Quốc” của Alibaba: hàng chục nghìn mô hình, dataset, notebook | Có **notebook CPU miễn phí** và **giờ GPU dùng thử** khi liên kết tài khoản Alibaba Cloud. Hạn mức thay đổi theo thời điểm, có lúc hết tài nguyên; kiểm tra trên trang trước khi lên kế hoạch |
+| **飞桨 AI Studio** (aistudio.baidu.com) | Notebook có GPU của Baidu, khóa học, cuộc thi | Thường có điểm tính toán miễn phí cho người mới |
+| **智谱 / DeepSeek / 通义 API** | Gọi LLM giá rẻ để làm dự án RAG, agent | Giá token rất thấp; nhiều nơi có hạn mức dùng thử |
+### 🗂️ Dữ liệu
+| Nền tảng | Dùng để | Ghi chú |
+|---|---|---|
+| **OpenDataLab 浦数** (opendatalab.com) | Kho dữ liệu AI mở của Phòng thí nghiệm AI Thượng Hải: hơn 6.500 bộ dữ liệu, hơn 50 loại tác vụ | Có công cụ **MinerU** (tách PDF thành Markdown, rất hợp làm RAG) |
+| **天池数据集** (tianchi.aliyun.com/dataset) | Dữ liệu thương mại điện tử, logistics, tài chính thật từ Alibaba | Rất hợp để làm dự án kho dữ liệu, phân tích hành vi người dùng |
+| **ModelScope Datasets** | Dữ liệu văn bản, giọng nói, hình ảnh tiếng Trung | Dùng cho NLP đa ngôn ngữ |
+| **智源 BAAI** (baai.ac.cn) | Viện AI Bắc Kinh: bộ dữ liệu lớn, mô hình embedding **BGE** | BGE là embedding phổ biến nhất cho RAG tiếng Trung và đa ngôn ngữ |
+### 🏆 Cuộc thi
+| Nền tảng | Đặc điểm | Ghi chú |
+|---|---|---|
+| **阿里天池 Tianchi** | Cuộc thi lớn nhất TQ: AI, dữ liệu, gần đây có cả **trí tuệ hiện thân (robot)** và **Data+AI engineering** | Có **新人赛** (giải nhập môn) chạy quanh năm để luyện tay. Ví dụ năm 2026: cuộc thi mô hình hiện thân của Ant Lingbo với hơn 1.800 đội |
+| **DataFountain / DataCastle** | Đề từ doanh nghiệp, ngân hàng, chính quyền | Đề thực tế: dự báo, phát hiện gian lận |
+| **飞桨 AI Studio 比赛** | Cuộc thi thị giác, NLP | Thường có GPU kèm theo |
+### 📰 Học thuật & báo cáo
+| Nền tảng | Dùng để | Ghi chú |
+|---|---|---|
+| **中国信通院 CAICT** (caict.ac.cn) | Viện nghiên cứu của Bộ Công nghiệp & CNTT. Báo cáo/白皮书 miễn phí: **数据要素发展报告 (2025)**, **数据智能研究报告 (2025)**, AI, điện toán | Cách nhanh nhất để hiểu xu hướng ngành dữ liệu TQ. Tải PDF trực tiếp |
+| **CNKI 知网 / 万方** | Cơ sở dữ liệu bài báo, luận văn lớn nhất TQ | Từ Việt Nam thường bị giới hạn hoặc trả phí: tìm tiêu đề rồi tìm bản miễn phí trên arXiv hoặc trang tác giả |
+| **arXiv** | Báo cáo kỹ thuật DeepSeek, Qwen, GLM, các bài VLDB/SIGMOD của Alibaba, ByteDance | Miễn phí, tiếng Anh |
+| **InfoQ 中国 / 阿里云开发者 / 美团技术团队 / 字节跳动技术团队** | Blog kỹ thuật: kiến trúc kho dữ liệu, real-time, lakehouse | **美团技术团队 (tech.meituan.com)** là một trong những blog data engineering hay nhất thế giới |
+### 💬 Cộng đồng
+| Nền tảng | Dùng để |
+|---|---|
+| **知乎 Zhihu** | Hỏi đáp chuyên sâu: “数据工程师 学习路线”, “数仓建模 经验” |
+| **掘金 Juejin**, **CSDN**, **博客园** | Blog kỹ thuật, hướng dẫn từng bước (CSDN nhiều bài chất lượng thấp, lọc kỹ) |
+| **机器之心, 量子位** | Tin tức AI nhanh nhất |
+| **微信公众号** | Tài khoản chính thức của Apache Doris, DolphinScheduler, Flink 中文社区… |
+:::
+
+## 3. Dự án Apache & mã nguồn mở gốc Trung Quốc: góp code để có hồ sơ “xịn”
+
+> [!tip] Vì sao nên góp code vào các dự án này?
+> Cộng đồng các dự án gốc Trung Quốc **rất chào đón người mới**: có nhãn `good first issue`, có nhóm WeChat/Slack hỗ trợ, maintainer trả lời nhanh. Một PR được merge vào dự án Apache là điểm cộng lớn trong CV mà rất ít sinh viên Việt có.
+
+| Dự án | Là gì | Nguồn gốc | Bạn học được |
+|---|---|---|---|
+| **Apache Doris** | CSDL phân tích thời gian thực (OLAP), truy vấn dưới giây trên dữ liệu lớn | Từ dự án Palo của Baidu, mở mã 2017 | MPP, columnar, vectorized execution |
+| **StarRocks** | OLAP nhánh từ Doris, rất nhanh cho lakehouse | Nhánh tách từ Doris | Truy vấn trực tiếp trên Iceberg/Hudi/Paimon |
+| **Apache DolphinScheduler** | Điều phối workflow trực quan (như Airflow có giao diện kéo thả) | Cộng đồng TQ, Top-Level Project từ 4/2021 | Lập lịch, DAG, phân tán |
+| **Apache SeaTunnel** | Tích hợp dữ liệu: hàng trăm connector source/sink | Cộng đồng TQ, dùng ở ByteDance, Didi, Tencent Cloud | ELT, CDC, connector |
+| **Apache Paimon** | Định dạng bảng lakehouse cho streaming | Từ Flink Table Store (Alibaba) | Lakehouse, LSM tree |
+| **Flink CDC** | Bắt thay đổi CSDL theo thời gian thực | Alibaba / Ververica | CDC, streaming ETL |
+| **Apache Kyuubi** | Cổng SQL đa người dùng cho Spark | NetEase | Serverless SQL |
+| **TiDB, OceanBase** | CSDL phân tán | PingCAP, Ant Group | Raft, HTAP |
+| **Milvus** | Vector database | Zilliz | RAG, ANN index |
+
+**Cách bắt đầu:** đọc CONTRIBUTING → lọc issue `good first issue` → sửa tài liệu hoặc test trước → tham gia họp cộng đồng → nhận issue lớn hơn. Ghi tiến trình vào [Hồ sơ GitHub đỉnh cao](#gh-elite).
+
+## 4. Dùng từ Việt Nam thế nào cho trơn tru
+
+:::steps
+### Tài khoản
+Hầu hết nền tảng cho đăng ký bằng **số điện thoại quốc tế (+84)** hoặc email. Một số (CNKI bản đầy đủ, vài cuộc thi có thưởng) cần số TQ hoặc xác minh danh tính: khi đó chọn bản quốc tế (international) nếu có.
+### Ngôn ngữ
+Dùng **Chrome dịch trang** để lướt, nhưng học thuộc ~300 thuật ngữ cốt lõi (bộ thẻ [Tiếng Trung chuyên ngành dữ liệu](#cn-zh)): 数据仓库 kho dữ liệu, 实时 thời gian thực, 离线 xử lý lô, 调度 điều phối, 埋点 gắn sự kiện, 数据治理 quản trị dữ liệu, 宽表 bảng rộng, 指标 chỉ số…
+### Tìm kiếm
+Gõ từ khóa tiếng Trung trên **Bilibili, Zhihu, Baidu**: “Doris 实战”, “Flink CDC 入门”, “数仓分层 ODS DWD DWS ADS”. Kết quả tốt hơn hẳn tìm bằng tiếng Anh.
+### Tốc độ mạng
+Một số trang TQ chậm từ Việt Nam: tải tài liệu vào giờ thấp điểm; dùng bản sao Gitee khi GitHub chậm và ngược lại.
+### An toàn
+Không đưa dữ liệu cá nhân hay dữ liệu công ty lên nền tảng nước ngoài (xem [Luật dữ liệu](#law-data)). Dùng email riêng cho các tài khoản học tập.
+:::
+
+## 5. Mô hình kho dữ liệu kiểu Trung Quốc: thứ bạn nên học trước tiên
+
+Hầu như mọi công ty TQ xây kho dữ liệu theo **mô hình phân tầng (数仓分层)**. Học thuộc nó, bạn đọc được 80% bài chia sẻ kỹ thuật:
+
+| Tầng | Tên | Làm gì | Tương đương phương Tây |
+|---|---|---|---|
+| **ODS** | 原始数据层 | Dữ liệu thô sao chép từ nguồn, giữ nguyên | Bronze / raw |
+| **DWD** | 明细数据层 | Làm sạch, chuẩn hóa, mức chi tiết nhất | Silver / staging |
+| **DWS** | 汇总数据层 | Tổng hợp theo chủ đề (người dùng/ngày…) | Gold / marts (aggregate) |
+| **ADS** | 应用数据层 | Bảng phục vụ báo cáo, API, dashboard | Serving layer |
+| **DIM** | 维度层 | Bảng chiều dùng chung | Dimensions (Kimball) |
+
+Kèm theo: **指标体系** (hệ thống chỉ số, có định nghĩa thống nhất), **数据治理** (quản trị: chất lượng, lineage, bảo mật), **一致性维度** (chiều nhất quán, đúng tinh thần Kimball).
+
+## 6. Lộ trình 90 ngày khai thác học liệu Trung Quốc
+
+| Tuần | Làm gì | Kết quả |
+|---|---|---|
+| 1–2 | Lập tài khoản Datawhale (GitHub), Bilibili, ModelScope, Tianchi. Học 100 thuật ngữ dữ liệu tiếng Trung | Đọc được tiêu đề và mục lục |
+| 3–6 | Xem khóa 尚硅谷 **数仓项目** trên Bilibili, làm theo bằng Docker: Kafka → Flink → Doris, phân tầng ODS/DWD/DWS/ADS | Dự án kho dữ liệu thương mại điện tử hoàn chỉnh trên GitHub |
+| 7–8 | Lấy một bộ dữ liệu Tianchi (hành vi người dùng), làm dashboard và tham gia một 新人赛 | Có thứ hạng và notebook công khai |
+| 9–10 | Học **happy-llm** chương RAG + dùng ModelScope notebook. Dựng RAG tài liệu tiếng Việt với embedding BGE và Qwen | Dự án AI + Data gây ấn tượng |
+| 11–12 | Chọn 1 issue `good first issue` ở Doris/DolphinScheduler/SeaTunnel, gửi PR. Đọc 2 báo cáo CAICT, viết tóm tắt tiếng Việt lên blog | PR mã nguồn mở + bài viết chứng minh tầm nhìn ngành |
+
+> [!warn] Đừng sa đà
+> Mục tiêu là **lấy kỹ năng, không sưu tầm tài liệu**. Mỗi tuần chỉ 1 nguồn chính, luôn có sản phẩm cụ thể (code, bài viết, PR). Học liệu nhiều đến đâu cũng vô ích nếu không làm.
+
+## 7. Từ khóa tiếng Trung để tự tìm tiếp
+
+| Muốn tìm | Gõ |
+|---|---|
+| Lộ trình học Data Engineer | 大数据开发 学习路线 |
+| Dự án kho dữ liệu | 数仓项目 实战 |
+| Phỏng vấn | 大数据 面试题 / 数仓 面试 |
+| Xử lý thời gian thực | 实时数仓 Flink Doris |
+| Lakehouse | 湖仓一体 Paimon |
+| Quản trị dữ liệu | 数据治理 实践 |
+| Kỹ sư LLM | 大模型 应用开发 RAG |
+| Robot / trí tuệ hiện thân | 具身智能 数据采集 |
+</script>
+
+<script type="text/md" data-id="cn-now" data-g="Trung Quốc & AI/Robot" data-i="globe" data-t="Trung Quốc bây giờ có gì? Bài học cho ngành dữ liệu và cho bạn" data-l="Không phải tin tức giật gân: đây là bức tranh có hệ thống về những gì Trung Quốc đang làm với dữ liệu, AI và robot năm 2025–2026, cái gì đáng học, cái gì nên tránh, và cách biến nó thành nghề nghiệp, thu nhập cho bạn.">
+> [!brand] Kết luận trước
+> Trung Quốc đang coi **dữ liệu là một yếu tố sản xuất** ngang đất đai, lao động, vốn và công nghệ. Họ dựng cả bộ máy nhà nước, sàn giao dịch dữ liệu, kế toán tài sản dữ liệu và chiến lược “AI+” quanh nó. Hệ quả cho bạn: **người biết biến dữ liệu thô thành dữ liệu sạch, có quản trị, dùng được cho AI sẽ thiếu trong ít nhất 10 năm nữa**, ở cả Trung Quốc lẫn Việt Nam.
+
+## 1. Bảy thứ Trung Quốc đang có (và vì sao liên quan đến bạn)
+
+| # | Họ có gì | Thực tế | Liên quan ngành bạn ở đâu |
+|---|---|---|---|
+| 1 | **Chiến lược “AI+” (人工智能+)** | Quốc vụ viện ban hành 8/2025: mục tiêu tỷ lệ ứng dụng thiết bị thông minh và tác tử AI **vượt 70% vào 2027, vượt 90% vào 2030**, phủ 6 lĩnh vực (khoa học, công nghiệp, tiêu dùng, dân sinh, quản trị, hợp tác quốc tế) | AI cần dữ liệu sạch, có nhãn, có quản trị. Mỗi dự án AI là vài dự án data engineering |
+| 2 | **Cục Dữ liệu Quốc gia (国家数据局)** | Thành lập 2023, chuyên lo hạ tầng dữ liệu, “yếu tố dữ liệu”, kinh tế số | Nhà nước có hẳn một cơ quan cho ngành của bạn: tín hiệu ngành bền vững |
+| 3 | **Kế hoạch “数据要素×” (Dữ liệu × ngành)** | Kế hoạch hành động 2024–2026 đưa dữ liệu vào 12 ngành: sản xuất, nông nghiệp, logistics, tài chính, y tế… | Mỗi ngành đều cần pipeline, kho dữ liệu, chất lượng dữ liệu |
+| 4 | **Sàn giao dịch dữ liệu & “tài sản dữ liệu lên bảng cân đối”** | Sàn dữ liệu Thượng Hải, Thâm Quyến, Quý Dương. Từ 1/2024 doanh nghiệp được ghi nhận tài sản dữ liệu trong báo cáo tài chính (数据资产入表) | Dữ liệu thành **tài sản có giá**: cần catalog, lineage, chất lượng, định giá. Đó là nghề Data Governance, Data Product |
+| 5 | **Trí tuệ hiện thân (具身智能) & robot hình người** | Unitree, UBTech, AgiBot, Galbot… Robot đánh bốc, chạy bán marathon, nhà máy “dữ liệu robot” thu hàng nghìn giờ thao tác người | Robot học từ **dữ liệu chuyển động**. Thu, làm sạch, đánh nhãn, lưu trữ dữ liệu cảm biến là việc của kỹ sư dữ liệu. Xem [Robot bắt chước người](#robot-mimic) |
+| 6 | **Xe tự lái, robotaxi, kinh tế tầm thấp (drone)** | Baidu Apollo Go, Pony.ai chạy robotaxi thương mại; giao hàng bằng drone ở nhiều thành phố | Dữ liệu cảm biến khổng lồ (lidar, camera), pipeline thời gian thực, data lake hàng petabyte |
+| 7 | **Mô hình AI mở giá rẻ** | DeepSeek, Qwen, GLM, Kimi, MiniMax công bố trọng số mở, giá API rất thấp | Doanh nghiệp Việt có thể tự host AI. Cần người dựng RAG, vector DB, pipeline dữ liệu cho LLM |
+
+## 2. Chuỗi giá trị dữ liệu kiểu Trung Quốc: bạn đứng ở đâu?
+
+:::steps
+### Thu thập (采集)
+App, IoT, cảm biến robot, camera, log. **Kỹ năng:** Kafka, CDC,埋点 (gắn sự kiện), MQTT.
+### Xử lý & lưu trữ (加工 · 存储)
+Kho dữ liệu phân tầng ODS → DWD → DWS → ADS, lakehouse. **Kỹ năng:** Spark, Flink, Doris/StarRocks, Paimon/Iceberg, dbt.
+### Quản trị (治理)
+Chất lượng, lineage, phân loại bảo mật, quyền truy cập. **Kỹ năng:** data contract, Great Expectations, catalog, PDPL/luật dữ liệu.
+### Sản phẩm hóa (产品化)
+Bảng chỉ số, API dữ liệu, dataset cho AI, tài sản dữ liệu. **Kỹ năng:** semantic layer, data product, định nghĩa chỉ số.
+### Ứng dụng AI (AI+)
+RAG, agent, mô hình dự báo, robot. **Kỹ năng:** vector DB, embedding, MLOps, đánh giá mô hình.
+:::
+
+> [!tip] Vị trí đẹp nhất cho bạn
+> Đứng ở **bước 2–3–4**: xử lý + quản trị + sản phẩm hóa dữ liệu. Đây là phần **khó tự động hóa nhất** (cần hiểu nghiệp vụ, chịu trách nhiệm, đảm bảo đúng), và là phần mà mọi dự án AI đều phụ thuộc.
+
+## 3. Bài học nên học từ Trung Quốc
+
+:::grid2
+### ✅ Học
+- **Tốc độ lặp:** ra bản chạy được trong 1 tuần, cải tiến liên tục, không chờ hoàn hảo.
+- **Tư duy hệ thống chỉ số:** mọi chỉ số có định nghĩa thống nhất, chủ sở hữu, nguồn rõ ràng.
+- **Kho dữ liệu phân tầng chuẩn mực:** ai vào cũng hiểu cấu trúc.
+- **Học từ cộng đồng mở:** Datawhale, Bilibili, blog kỹ thuật 美团/阿里/字节. Xem [Kho học liệu Trung Quốc](#cn-learn).
+- **Gắn kỹ thuật với tiền:** mỗi pipeline phải trả lời “giúp doanh nghiệp kiếm hay tiết kiệm bao nhiêu?”.
+- **Đầu tư dài hạn vào nền tảng:** họ xây hạ tầng dữ liệu trước, ứng dụng AI đến sau.
+### ⚠️ Tránh
+- **内卷 (cạnh tranh nội bộ kiệt sức):** làm nhiều giờ hơn không phải là lợi thế bền vững; làm việc có đòn bẩy mới là.
+- **996 và “khủng hoảng tuổi 35”:** ở TQ, nhiều kỹ sư bị đào thải khi chỉ biết một việc lặp lại. Bài học: luôn nâng tầm vai trò.
+- **Chạy theo phong trào:** mỗi năm một khái niệm (big data, data middle platform 数据中台, metaverse…). Học nguyên lý, đừng học khẩu hiệu.
+- **Chỉ biết công cụ, không hiểu nghiệp vụ:** công cụ thay đổi 3 năm một lần, nghiệp vụ và nguyên lý thì không.
+:::
+
+## 4. Sáu cơ hội cụ thể cho người Việt hiểu Trung Quốc
+
+| Cơ hội | Vì sao | Chuẩn bị gì |
+|---|---|---|
+| **Công ty TQ đầu tư vào Việt Nam** (thương mại điện tử, logistics, xe điện, điện tử, fintech) | Cần người vừa hiểu hệ thống TQ vừa hiểu thị trường Việt | Tiếng Trung giao tiếp + Doris/Flink/DolphinScheduler |
+| **Triển khai mô hình AI mở cho doanh nghiệp Việt** | Giá rẻ, tự host được, đáp ứng luật dữ liệu | RAG, vLLM, vector DB, đánh giá mô hình |
+| **Dữ liệu cho robot & nhà máy thông minh** | Nhà máy chuyển từ TQ sang Việt Nam mang theo IoT, robot | Streaming, time-series DB, dữ liệu cảm biến |
+| **Data governance & tuân thủ** | Luật dữ liệu Việt Nam, xuyên biên giới với TQ | Phân loại dữ liệu, mã hóa, lineage. Xem [Luật dữ liệu](#law-data) |
+| **Cầu nối tài liệu & cộng đồng** | Ít người Việt đọc được tài liệu gốc | Viết blog tiếng Việt tóm tắt kỹ thuật TQ: xây thương hiệu cá nhân |
+| **Làm từ xa cho công ty quốc tế** | Kỹ năng data engineering có thể bán toàn cầu | Tiếng Anh tốt + hồ sơ GitHub. Xem [Việc từ xa](#remote) |
+
+## 5. Bản đồ kỹ năng “chuẩn Trung Quốc” cho sinh viên năm 2
+
+| Mức | Kỹ năng | Học ở đâu |
+|---|---|---|
+| **Nền** | SQL thành thạo, Python, Linux, Git, mạng máy tính cơ bản | [Lộ trình](#roadmap) |
+| **Lõi DE** | Mô hình hóa (Kimball + phân tầng ODS/DWD/DWS/ADS), Spark, Kafka, Airflow/DolphinScheduler, dbt | Bilibili 尚硅谷, [Kho dự án](#proj-bank) |
+| **Real-time & OLAP** | Flink, Flink CDC, Doris/StarRocks | Tài liệu tiếng Trung của Apache |
+| **Lakehouse** | Iceberg/Paimon/Hudi, object storage | Blog 阿里云, 美团技术团队 |
+| **AI + Data** | Embedding, vector DB, RAG, đánh giá chất lượng dữ liệu cho AI | Datawhale happy-llm, ModelScope |
+| **Quản trị** | Data contract, chất lượng, lineage, bảo mật, luật | CAICT báo cáo, [Luật dữ liệu](#law-data) |
+| **Mềm** | Tiếng Anh + tiếng Trung giao tiếp, viết tài liệu, trình bày | [Học viện ngôn ngữ](#lx-hub) |
+
+> [!info] Đọc tiếp
+> [Kho học liệu Trung Quốc](#cn-learn) · [Robot bắt chước người hoạt động thế nào](#robot-mimic) · [Hệ thống giàu lên & không thất nghiệp](#rich-safe) · [Data stack “Made in China”](#cn-stack)
+</script>
+
+<script type="text/md" data-id="rich-safe" data-g="Hiểu thế giới" data-i="wallet" data-t="Hệ thống giàu lên & không bao giờ thất nghiệp cho kỹ sư dữ liệu" data-l="Giàu không phải nhờ may mắn, mà nhờ 3 động cơ chạy cùng lúc: thu nhập tăng nhanh, tiết kiệm đều, đầu tư kỷ luật. Không thất nghiệp không phải nhờ công ty tốt, mà nhờ 'hào phòng thủ' nghề nghiệp. Trang này có máy mô phỏng tài sản và bài kiểm tra hào phòng thủ.">
+> [!brand] Công thức một dòng
+> **Tài sản = (Thu nhập − Chi tiêu) × Thời gian × Lãi kép.** Ở tuổi 20, biến số lớn nhất bạn kiểm soát là **thu nhập** (kỹ năng) và **thời gian** (bắt đầu sớm). Đầu tư giỏi chỉ quan trọng khi bạn đã có tiền để đầu tư.
+
+## 1. Máy mô phỏng tài sản 10–30 năm
+
+Kéo các thanh trượt, xem tài sản của bạn thay đổi thế nào. Thử bấm các kịch bản để thấy **kỹ năng** quan trọng hơn **chọn cổ phiếu** ra sao.
+
+<<widget:wealthsim>>
+
+## 2. Ba động cơ làm giàu (theo thứ tự ưu tiên)
+
+:::steps
+### Động cơ 1: Thu nhập (0–8 năm đầu quan trọng nhất)
+Tăng lương nhanh nhất bằng **nâng tầm vai trò**, không phải làm nhiều giờ hơn: Junior → Mid → Senior → Lead/Architect. Mỗi bậc thường tăng 30–60% lương. Đổi việc có chiến lược 2–3 năm một lần thường tăng nhanh hơn chờ tăng lương định kỳ. Thêm **tiếng Anh tốt** để mở cánh cửa lương quốc tế/remote.
+### Động cơ 2: Tỷ lệ tiết kiệm
+Mặc định tiết kiệm **ít nhất 20–30%** thu nhập, tự động chuyển ngay ngày nhận lương. Khi tăng lương, chỉ tăng chi tiêu bằng một nửa phần tăng. Tránh “lạm phát lối sống”: điện thoại mới, xe mới mỗi lần lên lương.
+### Động cơ 3: Đầu tư kỷ luật
+Thứ tự an toàn: **quỹ khẩn cấp 6 tháng chi tiêu** → bảo hiểm sức khỏe → đầu tư định kỳ dài hạn vào tài sản đa dạng (quỹ chỉ số, quỹ mở, trái phiếu, vàng một phần). Không vay để đầu tư, không đầu tư thứ bạn không hiểu, cẩn thận các lời mời “lợi nhuận cao, chắc chắn”.
+:::
+
+> [!warn] Đây không phải lời khuyên đầu tư
+> Các con số trong máy mô phỏng là **giả định minh họa**. Lợi nhuận thực tế có thể âm, lạm phát có thể cao hơn. Mục đích là hiểu **cơ chế**: tiết kiệm sớm, thu nhập tăng và lãi kép tác động thế nào.
+
+## 3. Thu nhập thứ hai hợp với dân Data (chỉ làm khi việc chính đã vững)
+
+| Nguồn | Thu nhập | Bắt đầu thế nào | Rủi ro |
+|---|---|---|---|
+| **Freelance dashboard / ETL** cho doanh nghiệp nhỏ | Theo dự án | 3 dự án mẫu trên GitHub + bài viết giải thích | Ôm quá nhiều, ảnh hưởng học tập |
+| **Dạy & viết nội dung** (SQL, Python, tiếng Trung kỹ thuật) | Tăng dần | Blog, video ngắn, khóa nhỏ | Mất thời gian đầu, thu nhập chậm |
+| **Template & công cụ** (dbt package, dashboard mẫu) | Thụ động một phần | Giải quyết đúng một nỗi đau cụ thể | Phải bảo trì |
+| **Remote cho công ty nước ngoài** | Cao nhất | Tiếng Anh + hồ sơ GitHub mạnh. Xem [Việc từ xa](#remote) | Cạnh tranh toàn cầu |
+| **Cuộc thi có thưởng** (Kaggle, Tianchi) | Không đều | Học được nhiều, có thứ hạng ghi CV | Không ổn định |
+
+## 4. Hệ thống không bao giờ thất nghiệp: 6 lớp hào phòng thủ
+
+| Lớp | Là gì | Làm gì mỗi tháng |
+|---|---|---|
+| **1. Kỹ năng khó thay thế** | Mô hình hóa dữ liệu, thiết kế hệ thống, debug hệ phân tán, quản trị dữ liệu: những thứ AI hỗ trợ được nhưng không chịu trách nhiệm thay được | Làm 1 dự án khó hơn tháng trước |
+| **2. Hiểu nghiệp vụ** | Biết tài chính, thương mại điện tử, logistics hay y tế vận hành ra sao. Người hiểu nghiệp vụ là người cuối cùng bị cắt | Đọc 1 báo cáo ngành, hỏi “chỉ số này để làm gì?” |
+| **3. Dùng AI giỏi hơn người khác** | AI không thay bạn, **người dùng AI giỏi** mới thay bạn. Dùng AI viết code, test, tài liệu nhanh gấp 2–3 lần | Tự động hóa 1 việc lặp lại bằng AI |
+| **4. Bằng chứng công khai** | GitHub, blog, PR mã nguồn mở, chứng chỉ. Nhà tuyển dụng tìm thấy bạn | 1 bài viết hoặc 1 PR |
+| **5. Mạng lưới** | 30–50 người trong ngành biết bạn làm được gì: thầy cô, bạn cũ, đồng nghiệp, cộng đồng | Gặp/nhắn 2 người, giúp 1 người |
+| **6. Đệm tài chính & ngoại ngữ** | Quỹ khẩn cấp 6 tháng + 2 ngoại ngữ = có thời gian tìm việc tốt và cơ hội ở nhiều thị trường | Học viện ngôn ngữ mỗi ngày 30–45 phút |
+
+## 5. Kiểm tra hào phòng thủ của bạn
+
+<<widget:moat>>
+
+## 6. Quy tắc vàng 10 năm đầu
+
+1. **Năm 1–3: đầu tư vào bản thân là khoản đầu tư lợi nhuận cao nhất.** Sách, khóa học, máy tính tốt, thời gian làm dự án.
+2. **Chọn môi trường học được nhiều nhất**, không phải lương cao nhất, ở 2 công việc đầu tiên.
+3. **Luôn có thể nghỉ việc trong 6 tháng mà không hoảng:** đó là tự do thật sự.
+4. **Tăng lương ít nhất 15%/năm** bằng kỹ năng và đổi vai trò; nếu 2 năm không tăng, thay đổi gì đó.
+5. **Không bao giờ chỉ biết một công cụ.** Biết nguyên lý, công cụ nào cũng học nhanh.
+6. **Sức khỏe là tài sản lớn nhất:** ngủ đủ, vận động, không biến 996 thành thói quen.
+7. **Đo mọi thứ:** tài sản ròng, tỷ lệ tiết kiệm, điểm hào phòng thủ, mỗi quý một lần.
+
+> [!info] Liên quan
+> [Đàm phán offer](#offer) · [Thị trường dữ liệu 2026–2030](#market-2030) · [Trung Quốc bây giờ có gì](#cn-now) · [Hồ sơ GitHub đỉnh cao](#gh-elite)
+</script>
+
+<script type="text/md" data-id="robot-mimic" data-g="Trung Quốc & AI/Robot" data-i="cpu" data-t="Robot bắt chước người hoạt động thế nào? Nguyên lý, công cụ, và vai trò của kỹ sư dữ liệu" data-l="Bạn thấy robot hình người cử động y hệt người trên livestream. Trang này giải thích từ cảm biến, chuyển đổi chuyển động, học tăng cường trong mô phỏng, đến độ trễ, kèm máy mô phỏng tự chỉnh và lộ trình để bạn bước vào mảng dữ liệu robot.">
+> [!brand] Trả lời nhanh
+> **Có, Trung Quốc đang dẫn đầu thế giới về robot hình người giá rẻ, sản xuất số lượng lớn.** Nhưng cảnh “robot cử động y hệt người” phần lớn là **điều khiển từ xa (teleoperation)**: một người mặc bộ cảm biến chuyển động, robot sao chép theo thời gian thực nhờ một bộ điều khiển AI đã được huấn luyện trong mô phỏng. Đây chưa phải robot tự nghĩ. Và **có, nó liên quan trực tiếp đến ngành bạn**: robot học từ **dữ liệu chuyển động**, và thu, làm sạch, lưu trữ, phục vụ dữ liệu đó chính là kỹ thuật dữ liệu.
+
+## 1. Thử ngay: tự chỉnh một robot bắt chước người
+
+<<widget:mimic>>
+
+> [!tip] Cách chơi để hiểu bản chất
+> Đặt độ trễ 300 ms rồi xem “Đấm thẳng”: robot luôn chậm một nhịp. Tắt **Bộ giữ thăng bằng** rồi chọn “Đá”: robot ngã. Kéo nhiễu IMU lên 10° và α lên 1: robot rung giật. Bấm **Ghi 10 giây** để tải về đúng dạng dữ liệu mà các công ty dùng để huấn luyện robot.
+
+## 2. Chuỗi kỹ thuật phía sau (5 khâu)
+
+:::steps
+### Bắt chuyển động người (motion capture)
+Ba cách: **bộ đồ IMU** (cảm biến quán tính ở mỗi khớp, cơ động, dùng trên sân khấu), **mocap quang học** (camera hồng ngoại + điểm đánh dấu, rất chính xác, đắt), **camera thường + AI ước lượng tư thế** (MediaPipe, OpenPose, rẻ nhất nhưng kém ổn định). Kết quả: góc các khớp người, 60–240 lần/giây.
+### Chuyển đổi chuyển động (retargeting)
+Người và robot khác chiều dài tay chân, số khớp, giới hạn khớp. Phần mềm ánh xạ chuyển động người sang “bộ xương” robot bằng **động học ngược (IK)** và tối ưu, rồi **kẹp** vào giới hạn an toàn của từng khớp.
+### Bộ điều khiển toàn thân học tăng cường (RL whole-body controller)
+Sao chép góc thô sẽ làm robot ngã. Vì vậy kỹ sư huấn luyện một mạng nơ-ron trong **mô phỏng vật lý** (MuJoCo, Isaac Sim/Isaac Lab) qua hàng triệu lượt thử: “bám theo chuyển động tham chiếu nhưng không được ngã”. Nhiều nghiên cứu gần đây (ví dụ TWIST, các hệ teleoperation dùng bộ đồ cảm biến trên robot Unitree G1) đều theo hướng này.
+### Từ mô phỏng ra thực tế (sim-to-real)
+Mô phỏng không giống thật hoàn toàn. Kỹ thuật **ngẫu nhiên hóa miền (domain randomization)**: thay đổi ngẫu nhiên ma sát, khối lượng, độ trễ, nhiễu cảm biến trong lúc huấn luyện, để robot chịu được thế giới thật.
+### Độ trễ & an toàn
+Tổng độ trễ (cảm biến → mạng → retarget → điều khiển → mô-tơ) phải thấp, thường cố gắng dưới khoảng 100 ms để trông “y hệt”. Có lọc nhiễu (EMA, Kalman), giới hạn tốc độ, nút dừng khẩn cấp.
+:::
+
+## 3. Trung Quốc đã làm gì (sự thật đã kiểm chứng)
+
+| Sự kiện | Chi tiết | Ý nghĩa |
+|---|---|---|
+| **Giải đấu bốc robot của CMG** (Hàng Châu, 5/2025) | Robot **Unitree G1** thi đấu, **do người điều khiển** bằng tay cầm, giọng nói và cảm biến chuyển động; các đòn được dạy trước từ dữ liệu **motion capture của võ sĩ thật** | Kết hợp teleoperation + kỹ năng học sẵn: đúng chuỗi 5 khâu ở trên |
+| **Robot hình người giá rẻ** | Unitree G1 có giá khởi điểm khoảng 16.000 USD, rẻ hơn nhiều so với đối thủ phương Tây | Phòng lab, trường đại học, startup mua được: dữ liệu robot bùng nổ |
+| **Nhà máy dữ liệu robot** | Các trung tâm thu thập dữ liệu (数据采集训练场) nơi người vận hành thao tác hàng nghìn giờ để tạo dữ liệu huấn luyện; bộ dữ liệu mở như **AgiBot World** | Robot cần dữ liệu như LLM cần văn bản: **đây là mảnh đất của kỹ sư dữ liệu** |
+| **Chiến lược “AI+” và trí tuệ hiện thân** | Robot hình người, trí tuệ hiện thân nằm trong các lĩnh vực ưu tiên | Dòng vốn và việc làm còn kéo dài |
+
+## 4. Kỹ sư dữ liệu đứng ở đâu trong ngành robot?
+
+| Bài toán dữ liệu robot | Kỹ năng DE tương ứng |
+|---|---|
+| Mỗi robot sinh ra hàng GB/giờ: camera, IMU, lực, góc khớp, đồng bộ thời gian | Streaming, time-series, nén, định dạng **MCAP / rosbag / LeRobot (Parquet + video)** |
+| Hàng nghìn giờ teleoperation cần lọc lỗi, cắt đoạn, đánh nhãn | Pipeline làm sạch, kiểm tra chất lượng, đánh nhãn bán tự động |
+| Huấn luyện mô hình cần tìm “mọi đoạn robot gắp cốc thất bại” | Data lake + catalog + truy vấn metadata (DuckDB, Iceberg) |
+| Phiên bản dữ liệu ↔ phiên bản mô hình | Data versioning (DVC, lakeFS), lineage |
+| Mô phỏng sinh dữ liệu tổng hợp | Điều phối hàng loạt job GPU (Airflow, Ray) |
+
+> [!info] Một câu cho CV
+> “Xây pipeline xử lý dữ liệu teleoperation robot: đồng bộ đa cảm biến, kiểm tra chất lượng, xuất định dạng LeRobot cho huấn luyện.” Rất ít sinh viên có dòng này.
+
+## 5. Công cụ để bắt đầu (miễn phí)
+
+| Công cụ | Dùng làm gì |
+|---|---|
+| **MediaPipe Pose** | Lấy tư thế người từ webcam: tự làm mocap bằng laptop |
+| **MuJoCo** | Mô phỏng vật lý nhanh, có sẵn mô hình robot hình người |
+| **Isaac Lab (NVIDIA)** | Huấn luyện RL quy mô lớn (cần GPU) |
+| **ROS 2** | “Hệ điều hành” cho robot, chuẩn công nghiệp |
+| **LeRobot (Hugging Face)** | Thư viện + định dạng dữ liệu robot, có sẵn dataset |
+| **Foxglove** | Xem dữ liệu MCAP/rosbag trực quan |
+| **Unitree SDK / mô hình URDF** | Điều khiển robot thật hoặc mô phỏng G1/H1 |
+
+## 6. Lộ trình 3 dự án (từ dễ đến khó)
+
+:::steps
+### Dự án 1: Webcam điều khiển nhân vật (2 tuần)
+MediaPipe lấy 33 điểm khớp → tính góc khớp → lọc EMA → điều khiển hình que trên màn hình. Ghi CSV ở 30 Hz. Học: xử lý luồng, lọc nhiễu, đo độ trễ.
+### Dự án 2: Retarget sang robot trong MuJoCo (3–4 tuần)
+Đưa góc khớp người vào mô hình Unitree G1 trong MuJoCo, kẹp giới hạn khớp, quan sát khi nào robot ngã. Lưu trajectory ra Parquet. Học: động học, mô phỏng, định dạng dữ liệu.
+### Dự án 3: Pipeline dữ liệu robot (4–6 tuần, đúng chất DE)
+Tải một dataset LeRobot → pipeline kiểm tra chất lượng (khung hỏng, lệch thời gian, góc vượt biên) → bảng metadata trong DuckDB → dashboard thống kê → xuất tập huấn luyện sạch. Đây là dự án ăn tiền cho hướng Robot/IoT Data.
+:::
+
+> [!warn] Tỉnh táo
+> Robot hình người hiện vẫn **đắt, pin ngắn, làm việc thật còn hạn chế**; nhiều màn trình diễn được dàn dựng hoặc điều khiển từ xa. Đừng bỏ nền tảng dữ liệu để chạy theo robot: hãy **mang kỹ năng dữ liệu vào robot**. Đọc thêm [Robot Trung Quốc](#cn-robot) và [Trung Quốc bây giờ có gì](#cn-now).
+</script>
+
+<script type="text/md" data-id="de-pro" data-g="Lộ trình & lịch" data-i="wrench" data-t="Xưởng công cụ kỹ sư dữ liệu Pro: SQL Lab, DAG, Spark, Kafka, schema, data contract" data-l="Sáu công cụ chuyên nghiệp chạy ngay trong trình duyệt, không gửi dữ liệu đi đâu: bắt lỗi SQL, sinh DAG Airflow, tính cấu hình Spark và Kafka, phát hiện schema drift, sinh data contract kèm bộ kiểm tra chất lượng.">
+> [!brand] Dùng thế nào
+> Mỗi công cụ tự lưu dữ liệu bạn nhập trên máy. Dùng khi làm đồ án, khi luyện phỏng vấn system design, hoặc khi đi thực tập. Xem thêm [Hộp công cụ cơ bản](#toolbox).
+
+## 1. SQL Lab: định dạng và bắt chống mẫu
+
+Dán một truy vấn bất kỳ. Máy định dạng lại, đếm độ phức tạp, và chỉ ra lỗi mà người review hay bắt: bẫy NULL trong NOT IN, hàm bọc cột làm mất index, BETWEEN trên ngày, JOIN kiểu dấu phẩy…
+
+<<widget:sqllab>>
+
+## 2. Sinh DAG Airflow
+
+Mô tả task và phụ thuộc bằng chữ, nhận về sơ đồ và code Airflow chạy được, đã áp dụng thói quen tốt: retry có backoff, `catchup=False`, `max_active_runs=1`, xử lý theo `{{ ds }}` để chạy lại an toàn.
+
+<<widget:daggen>>
+
+> [!tip] Nguyên tắc vàng của pipeline
+> **Idempotent**: chạy lại 10 lần cho cùng một ngày phải ra cùng một kết quả (xóa phân vùng rồi nạp lại, hoặc MERGE). **Nhỏ và rõ**: mỗi task làm một việc. **Quan sát được**: log, cảnh báo, đo thời gian chạy.
+
+## 3. Tính cấu hình Spark
+
+<<widget:sparkcalc>>
+
+## 4. Ước lượng cụm Kafka
+
+<<widget:kafkasize>>
+
+## 5. Phát hiện schema drift
+
+Nguồn dữ liệu đổi schema là nguyên nhân số một làm pipeline hỏng lúc 2 giờ sáng. Công cụ này phân loại thay đổi: tương thích ngược, cần xem xét, hay phá vỡ.
+
+<<widget:schemadiff>>
+
+## 6. Data contract + kiểm tra chất lượng
+
+Data contract là “hợp đồng” giữa đội sản xuất dữ liệu và đội dùng dữ liệu: schema, ràng buộc, độ tươi, khối lượng, chủ sở hữu. Công cụ sinh ra cùng lúc bản YAML, test dbt và các câu SQL kiểm tra.
+
+<<widget:contract>>
+
+> [!info] Đưa vào CV thế nào
+> “Áp dụng data contract và kiểm tra chất lượng tự động (dbt tests) cho pipeline đơn hàng, phát hiện schema drift trước khi vào kho dữ liệu.” Đây đúng là thứ đội dữ liệu doanh nghiệp đang cần. Xem [Kho dự án](#proj-bank).
 </script>
 
 <script>
@@ -11551,7 +12005,7 @@ function renderMD(src,ctx){
 
 /* ---------- pages ---------- */
 const CUSTOM={home:{t:"Tổng quan",i:"home",g:"Bắt đầu"},roadmap:{t:"Lộ trình tuần",i:"map",g:"Học & làm"},calendar:{t:"Lịch học",i:"cal",g:"Học & làm"}};
-const NAV=[["Bắt đầu",["home","here","kit","start","master","sv-az","day30","setup","faq"]],["Lộ trình & lịch",["de-cal","roadmap","calendar","projects","proj-bank","toolbox","gpa"]],["Trung Quốc & AI/Robot",["cn-why","cn-ai","cn-deep","cn-stack","cn-robot","cn-zh","cn-plan"]],["Tinh hoa thế giới",["world-de","gh-elite"]],["Ngành & 7 hướng đi",["roles-101","major","choose","job-reality","tr-de","de-deep","de-cases","tr-da","tr-ae","tr-ds","tr-ai","tr-plat","tr-sec","tracks-plan"]],["Việc làm",["cv-lab","iv-bank","career","cv-iv","offer","intern-vn","remote"]],["Học & kỹ năng",["learn","math","glossary","res","gh-res","certs"]],["Học viện ngôn ngữ",["lx-hub","zh-app","en-app","zh-grammar","en-fix"]],["Ngoại ngữ",["english","speak","games","comm-en","lang-zh","lang-de"]],["Giao tiếp",["comm"]],["Nghiên cứu khoa học",["nckh","nckh-start","nckh-do","nckh-pub"]],["Làm chủ AI",["ai","ai-future","ai-map","ai-how","ai-prompt","prompts","ai-flow","ai-build"]],["Du học & học bổng",["ab-overview","ab-paths","ab-steps","ab-skills","ab-timeline","ab-apply","ab-docs","ab-interview","ab-money","ab-tw","ab-kr","ab-cn","ab-de","ab-jp","ab-hu","ab-eu"]],["Hiểu thế giới",["market","market-2030","law-data","society","money","sch-vn","safety"]],["Sự nghiệp dài hạn",["career-20y","life"]],["Bản thân",["adhd","review","mindset","planb","settings"]]];
+const NAV=[["Bắt đầu",["home","here","kit","start","master","sv-az","day30","setup","faq"]],["Lộ trình & lịch",["de-cal","roadmap","calendar","projects","proj-bank","toolbox","de-pro","gpa"]],["Trung Quốc & AI/Robot",["cn-now","cn-why","cn-ai","cn-deep","cn-stack","cn-robot","robot-mimic","cn-learn","cn-zh","cn-plan"]],["Tinh hoa thế giới",["world-de","gh-elite"]],["Ngành & 7 hướng đi",["roles-101","major","choose","job-reality","tr-de","de-deep","de-cases","tr-da","tr-ae","tr-ds","tr-ai","tr-plat","tr-sec","tracks-plan"]],["Việc làm",["cv-lab","iv-bank","career","cv-iv","offer","intern-vn","remote"]],["Học & kỹ năng",["learn","math","glossary","res","gh-res","certs"]],["Học viện ngôn ngữ",["lx-hub","zh-app","en-app","zh-grammar","en-fix"]],["Ngoại ngữ",["english","speak","games","comm-en","lang-zh","lang-de"]],["Giao tiếp",["comm"]],["Nghiên cứu khoa học",["nckh","nckh-start","nckh-do","nckh-pub"]],["Làm chủ AI",["ai","ai-future","ai-map","ai-how","ai-prompt","prompts","ai-flow","ai-build"]],["Du học & học bổng",["ab-overview","ab-paths","ab-steps","ab-skills","ab-timeline","ab-apply","ab-docs","ab-interview","ab-money","ab-tw","ab-kr","ab-cn","ab-de","ab-jp","ab-hu","ab-eu"]],["Hiểu thế giới",["rich-safe","market","market-2030","law-data","society","money","sch-vn","safety"]],["Sự nghiệp dài hạn",["career-20y","life"]],["Bản thân",["adhd","review","mindset","planb","settings"]]];
 const P={};const ORDER=[];
 $$('script[type="text/md"]').forEach(s=>{const d=s.dataset;P[d.id]={id:d.id,t:d.t,g:d.g,i:d.i,l:d.l,md:s.textContent}});
 for(const k in CUSTOM)P[k]=Object.assign({id:k,custom:true},CUSTOM[k]);
@@ -11956,7 +12410,7 @@ function lpGen(l,o){const D=LP[l];S.events=S.events.filter(e=>e.src!=="lp-"+l);S
   o.weeks=wk+1;save();return count}
 
 /* ---------- START WIZARD ---------- */
-const CORE=[["Bắt đầu",["home","here","kit","toolbox"]],["Lộ trình & lịch",["de-cal","roadmap","calendar","proj-bank","gpa"]],["🔥 Trung Quốc & tinh hoa",["cn-why","cn-deep","cn-robot","cn-stack","world-de","gh-elite"]],["7 hướng đi",["choose","tr-de","tr-da","tr-ae","tr-ds","tr-ai","tr-plat","tr-sec"]],["Ngoại ngữ",["lx-hub","zh-app","en-app","english","speak","lang-zh","games"]],["Trang bị thêm",["cv-lab","iv-bank","market-2030","cv-iv","certs","nckh","ai-future","remote","ab-overview"]],["Bản thân",["adhd","review","settings"]]];
+const CORE=[["Bắt đầu",["home","here","kit","toolbox"]],["Lộ trình & lịch",["de-cal","roadmap","calendar","proj-bank","gpa"]],["🔥 Trung Quốc & tinh hoa",["cn-now","cn-learn","robot-mimic","cn-deep","cn-stack","world-de","gh-elite"]],["💰 Giàu & vững nghề",["rich-safe","de-pro"]],["7 hướng đi",["choose","tr-de","tr-da","tr-ae","tr-ds","tr-ai","tr-plat","tr-sec"]],["Ngoại ngữ",["lx-hub","zh-app","en-app","english","speak","lang-zh","games"]],["Trang bị thêm",["cv-lab","iv-bank","market-2030","cv-iv","certs","nckh","ai-future","remote","ab-overview"]],["Bản thân",["adhd","review","settings"]]];
 const TRACKS7=[["tr-de","Data Engineer","Xây đường ống dữ liệu","★ hướng chính"],["tr-da","Data Analyst / BI","Phân tích, dashboard",""],["tr-ae","Analytics Engineer","Lai DE và DA, dbt",""],["tr-ds","Data Scientist / ML","Mô hình dự đoán",""],["tr-ai","AI Engineer","Ứng dụng LLM, RAG, agent",""],["tr-plat","Data Platform","Hạ tầng, streaming",""],["tr-sec","Data Security","Bảo mật, quản trị dữ liệu",""]];
 function renderTracks(){const bento=$(".bento");if(!bento||$("#tracksCard"))return;const anchor=$("#journeyCard");
   const html=`<div class="card span12" id="tracksCard"><div class="ct-h"><h3>${ico("layers")}7 hướng đi của ngành Kỹ thuật dữ liệu</h3><a class="btn sm ghost" href="#choose">Trắc nghiệm chọn hướng →</a></div><div class="trk7">${TRACKS7.map(([id,t,d,m])=>`<a href="#${id}"${m?' class="main"':""}><b>${t}</b><small>${d}</small>${m?`<em>${m}</em>`:""}</a>`).join("")}<a href="#tracks-plan" class="more"><b>Kế hoạch 12 tháng</b><small>cho từng hướng</small></a></div></div>`;
@@ -13125,6 +13579,211 @@ SV B23DCCN123 liên hệ +84987654321; CCCD 001203004567</textarea></div><div cl
    const ms=[...txt.matchAll(re)].slice(0,500);let hl="",last=0;ms.forEach(m=>{if(!m[0])return;hl+=esc(txt.slice(last,m.index))+`<mark>${esc(m[0])}</mark>`;last=m.index+m[0].length});hl+=esc(txt.slice(last));const rep=_q(el,".rxS").value;
    out.innerHTML=`<b>${ms.filter(m=>m[0]).length} kết quả khớp</b><pre class="rx-hl">${hl}</pre>${ms.some(m=>m.length>1)?`<div class="tbl"><table><thead><tr><th>#</th><th>Khớp</th>${ms[0]&&ms[0].length>1?ms[0].slice(1).map((_,i)=>`<th>Nhóm ${i+1}</th>`).join(""):""}</tr></thead><tbody>${ms.slice(0,30).map((m,i)=>`<tr><td>${i+1}</td><td><code>${esc(m[0])}</code></td>${m.slice(1).map(g=>`<td>${esc(g||"")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`:""}${rep?`<b>Kết quả sau khi thay:</b><pre class="rx-hl">${esc(txt.replace(re,rep))}</pre>`:""}<small style="color:var(--muted)">Dùng trong Python: <code>re.sub(r"${esc(src)}", "${esc(rep||"")}", text)</code> · PostgreSQL: <code>regexp_replace(col, '${esc(src)}', '${esc(rep||"")}', 'g')</code></small>`};
   _q(el,".rxP").onchange=e=>{const p=PR[e.target.value];if(p){_q(el,".rxR").value=p[1];_q(el,".rxF").value=p[2];go()}};["rxR","rxF","rxS","rxT"].forEach(k=>_q(el,"."+k).oninput=go);go()}
+});
+
+/* ===== NEW WIDGETS (part 3): wealth, moat ===== */
+const fmtM=v=>{const a=Math.abs(v);return a>=1000?(v/1000).toFixed(a>=10000?1:2).replace(/\.?0+$/,"")+" tỷ":Math.round(v).toLocaleString("vi-VN")+" tr"};
+Object.assign(WIDGETS,{
+ wealthsim(el){S.ws=S.ws||{sal:12,raise:10,jump:25,every:3,sav:25,ret:7,inf:4,side:0,sideY:3,years:25,age:22,cap:0,ceil:150};const P=S.ws;if(P.ceil==null)P.ceil=150;
+  const F=[["sal","Lương khởi điểm (triệu/tháng)",5,80,1],["raise","Tăng lương hằng năm (%)",0,30,1],["jump","Tăng thêm khi đổi việc/lên bậc (%)",0,80,5],["every","Đổi việc/lên bậc mỗi (năm)",1,6,1],["sav","Tỷ lệ tiết kiệm (%)",0,70,5],["ret","Lợi nhuận đầu tư (%/năm)",0,15,.5],["inf","Lạm phát (%/năm)",0,10,.5],["side","Thu nhập phụ (triệu/tháng)",0,60,1],["sideY","Bắt đầu thu nhập phụ từ năm",1,15,1],["ceil","Trần lương (triệu/tháng, theo giá hôm nay)",30,600,10],["years","Số năm mô phỏng",5,35,1],["age","Tuổi bắt đầu đi làm",18,35,1],["cap","Vốn ban đầu (triệu)",0,2000,10]];
+  const PRE={"😴 Dậm chân":{raise:4,jump:0,sav:10,ret:6,side:0,ceil:40},"💪 Kỹ sư chăm":{raise:10,jump:25,every:3,sav:25,ret:7,side:0,ceil:150},"🚀 Senior + remote":{raise:12,jump:35,every:3,sav:35,ret:7,side:8,sideY:4,ceil:250},"🎰 Chỉ mong đầu tư giỏi":{raise:4,jump:0,sav:10,ret:12,side:0,ceil:40}};
+  el.innerHTML=`<div class="wg ws"><h4>💰 Máy mô phỏng tài sản</h4><div class="row ws-pre">${Object.keys(PRE).map(k=>`<button class="btn sm ghost" data-p="${k}">${k}</button>`).join("")}</div><div class="ws-f">${F.map(f=>`<label><span>${f[1]}: <b class="v-${f[0]}"></b></span><input type="range" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${P[f[0]]}"></label>`).join("")}</div><div class="ws-kpi"></div><svg class="ws-svg" viewBox="0 0 700 260" role="img" aria-label="Biểu đồ tài sản ròng theo năm"></svg><div class="ws-leg"><span class="n">Tài sản danh nghĩa</span><span class="r">Tài sản theo sức mua hôm nay</span><span class="c">Tổng tiền bạn tự bỏ vào</span></div><div class="ws-ins"></div><div class="tbl"><table class="ws-t"></table></div><p class="muted" style="font-size:12.5px">Giả định: lương 13 tháng/năm; lương không vượt trần (tính theo giá hôm nay, tăng theo lạm phát); thu nhập phụ 12 tháng; tiết kiệm được đầu tư ngay; lợi nhuận đều mỗi năm. Thực tế có năm lỗ. Chỉ để hiểu cơ chế, không phải lời khuyên đầu tư.</p></div>`;
+  const calc=()=>{let sal=P.sal,nw=P.cap,put=P.cap;const rows=[];let fi=null,b1=null,b5=null;
+   for(let y=1;y<=P.years;y++){if(y>1){sal*=1+P.raise/100;if((y-1)%P.every===0)sal*=1+P.jump/100;sal=Math.min(sal,P.ceil*Math.pow(1+P.inf/100,y-1))}const inc=sal*13+(y>=P.sideY?P.side*12:0);const s=inc*P.sav/100,ex=inc-s;nw=nw*(1+P.ret/100)+s*(1+P.ret/200);put+=s;const real=nw/Math.pow(1+P.inf/100,y);
+    if(b1==null&&real>=1000)b1=y;if(b5==null&&real>=5000)b5=y;if(fi==null&&nw*.04>=ex)fi=y;rows.push({y,age:P.age+y-1,sal,inc,ex,nw,real,put})}return{rows,fi,b1,b5}};
+  const draw=()=>{F.forEach(f=>_q(el,".v-"+f[0]).textContent=P[f[0]]);const{rows,fi,b1,b5}=calc();const L=rows[rows.length-1];
+   _q(el,".ws-kpi").innerHTML=`<div><small>Tài sản năm thứ ${P.years} (tuổi ${L.age})</small><b>${fmtM(L.nw)}</b></div><div><small>Theo sức mua hôm nay</small><b class="g">${fmtM(L.real)}</b></div><div><small>Lương tháng cuối kỳ</small><b>${fmtM(L.sal)}</b></div><div><small>Tiền lãi tạo ra</small><b>${fmtM(L.nw-L.put)}</b></div>`;
+   const W=700,H=260,x=i=>48+i/(rows.length-1||1)*(W-64),mx=Math.max(1,...rows.map(r=>r.nw)),y=v=>14+(1-v/mx)*(H-44);
+   const ln=k=>rows.map((r,i)=>`${x(i).toFixed(1)},${y(r[k]).toFixed(1)}`).join(" ");
+   const ticks=[0,.25,.5,.75,1].map(t=>`<line x1="48" x2="${W-16}" y1="${y(mx*t)}" y2="${y(mx*t)}" class="gl"/><text x="4" y="${y(mx*t)+4}">${fmtM(mx*t)}</text>`).join("");
+   const xt=rows.filter((r,i)=>i%5===4||i===0).map(r=>`<text x="${x(r.y-1)-8}" y="${H-8}">N${r.y}</text>`).join("");
+   const mk=(yy,t)=>yy?`<line x1="${x(yy-1)}" x2="${x(yy-1)}" y1="14" y2="${H-30}" class="mk"/><text x="${x(yy-1)+4}" y="26" class="mkt">${t}</text>`:"";
+   _q(el,".ws-svg").innerHTML=ticks+xt+`<polygon class="n" points="48,${y(0)} ${ln("nw")} ${x(rows.length-1)},${y(0)}"/><polyline class="n" points="${ln("nw")}"/><polyline class="r" points="${ln("real")}"/><polyline class="c" points="${ln("put")}"/>`+mk(fi,"Tự do tài chính")+mk(b1,"1 tỷ");
+   _q(el,".ws-ins").innerHTML=`<ul>${b1?`<li>Chạm <b>1 tỷ</b> (theo sức mua hôm nay) ở năm thứ <b>${b1}</b>, tuổi <b>${P.age+b1-1}</b>.</li>`:"<li>Chưa chạm 1 tỷ (sức mua hôm nay) trong kỳ mô phỏng.</li>"}${b5?`<li>Chạm <b>5 tỷ</b> ở năm thứ ${b5}, tuổi ${P.age+b5-1}.</li>`:""}<li>${fi?`<b>Tự do tài chính</b> (lãi 4%/năm đủ trang trải chi tiêu) ở năm thứ <b>${fi}</b>, tuổi <b>${P.age+fi-1}</b>.`:"Chưa đạt tự do tài chính trong kỳ: thử tăng tỷ lệ tiết kiệm hoặc tốc độ tăng lương."}</li><li>Lãi kép tạo ra <b>${Math.round((L.nw-L.put)/Math.max(1,L.nw)*100)}%</b> tài sản cuối kỳ: càng bắt đầu sớm, tỷ lệ này càng lớn.</li></ul>`;
+   _q(el,".ws-t").innerHTML=`<thead><tr><th>Năm</th><th>Tuổi</th><th>Lương/tháng</th><th>Chi tiêu/năm</th><th>Tài sản</th><th>Sức mua hôm nay</th></tr></thead><tbody>${rows.filter(r=>r.y===1||r.y%5===0||r.y===P.years).map(r=>`<tr${r.y===fi?' class="b"':""}><td>${r.y}</td><td>${r.age}</td><td>${fmtM(r.sal)}</td><td>${fmtM(r.ex)}</td><td>${fmtM(r.nw)}</td><td>${fmtM(r.real)}</td></tr>`).join("")}</tbody>`};
+  _qa(el,"input[type=range]").forEach(i=>i.oninput=()=>{P[i.dataset.k]=+i.value;save();draw()});
+  _qa(el,".ws-pre button").forEach(b=>b.onclick=()=>{Object.assign(P,PRE[b.dataset.p]);_qa(el,"input[type=range]").forEach(i=>i.value=P[i.dataset.k]);save();draw();toast("Kịch bản: "+b.dataset.p)});draw()},
+ moat(el){S.moat=S.moat||{};const A=S.moat;
+  const Q=[["Kỹ năng","SQL",["Cơ bản SELECT/JOIN","Group by, subquery","Window function, CTE thành thạo","Đọc query plan, tối ưu trên dữ liệu lớn"],"Giải 30 bài SQL nâng cao (window, gaps-and-islands), học EXPLAIN."],
+   ["Kỹ năng","Mô hình hóa & thiết kế hệ thống",["Chưa biết","Biết star schema","Tự thiết kế kho dữ liệu cho 1 bài toán","Thiết kế được hệ batch + streaming, giải thích đánh đổi"],"Đọc Kimball chương 1–4 và thiết kế 1 kho dữ liệu thương mại điện tử từ đầu."],
+   ["Kỹ năng","Công cụ big data/cloud đã dùng trong dự án",["0","1–2","3–5","Trên 5, có triển khai thật"],"Làm 1 dự án end-to-end: Kafka → Spark/Flink → kho dữ liệu → dashboard, chạy bằng Docker."],
+   ["Nghiệp vụ","Hiểu một ngành cụ thể",["Không","Biết sơ","Hiểu chỉ số chính của 1 ngành","Nói chuyện được với người làm nghiệp vụ"],"Chọn 1 ngành (TMĐT, tài chính, logistics), học 20 chỉ số quan trọng của nó."],
+   ["AI","Dùng AI trong công việc",["Không dùng","Thỉnh thoảng hỏi","Hằng ngày: code, test, tài liệu","Tự xây công cụ/agent tự động hóa"],"Dùng AI viết test và tài liệu cho mọi dự án; dựng 1 RAG nhỏ."],
+   ["Bằng chứng","Dự án GitHub công khai",["0","1–2 bài tập","3 dự án có README tốt","Dự án có người dùng/sao/PR mã nguồn mở"],"Đóng gói 3 dự án tốt nhất với README, sơ đồ kiến trúc, demo."],
+   ["Bằng chứng","Viết/chia sẻ công khai",["Chưa","Vài bài","Đều đặn mỗi tháng","Có người theo dõi, được mời chia sẻ"],"Mỗi tháng 1 bài: “tôi đã giải quyết X thế nào”."],
+   ["Ngoại ngữ","Tiếng Anh",["Đọc chậm","Đọc tài liệu được","Họp, phỏng vấn được","Làm việc trôi chảy với người nước ngoài"],"Học viện tiếng Anh 30 phút/ngày, phỏng vấn thử bằng tiếng Anh mỗi tháng."],
+   ["Ngoại ngữ","Ngoại ngữ thứ 2 (tiếng Trung…)",["Không","Mới bắt đầu","Giao tiếp cơ bản","Đọc tài liệu kỹ thuật"],"Học viện tiếng Trung: 24 bài giao tiếp + 300 thuật ngữ dữ liệu."],
+   ["Mạng lưới","Người trong ngành biết bạn làm được gì",["0–5","5–15","15–40","Trên 40, có người giới thiệu việc"],"Mỗi tháng gặp/nhắn 2 người, tham gia 1 meetup/cộng đồng."],
+   ["Tài chính","Quỹ khẩn cấp",["0","Dưới 2 tháng chi tiêu","2–5 tháng","6 tháng trở lên"],"Tự động chuyển 20% thu nhập vào tài khoản riêng đến khi đủ 6 tháng chi tiêu."],
+   ["Học tập","Thời gian học có chủ đích mỗi tuần",["Dưới 1 giờ","1–4 giờ","5–9 giờ","10 giờ trở lên"],"Khóa lịch cố định 1 giờ/ngày, ghi lại trong Lịch học."]];
+  el.innerHTML=`<div class="wg mo"><h4>🛡️ Kiểm tra hào phòng thủ nghề nghiệp</h4><p class="muted" style="font-size:13px;margin:0 0 10px">Trả lời trung thực. Kết quả lưu trên máy, làm lại mỗi quý để xem tiến bộ.</p><div class="mo-q">${Q.map((q,i)=>`<div class="mo-r"><div><small>${q[0]}</small><b>${q[1]}</b></div><div class="mo-o">${q[2].map((o,j)=>`<button data-i="${i}" data-v="${j}">${o}</button>`).join("")}</div></div>`).join("")}</div><div class="mo-out"></div></div>`;
+  const draw=()=>{_qa(el,".mo-o button").forEach(b=>b.classList.toggle("on",A[b.dataset.i]==+b.dataset.v));const n=Object.keys(A).length;if(n<Q.length){_q(el,".mo-out").innerHTML=`<div class="muted">Đã trả lời ${n}/${Q.length} câu.</div>`;return}
+   const sc=Math.round(Q.reduce((s,q,i)=>s+(A[i]||0),0)/(Q.length*3)*100);const cats={};Q.forEach((q,i)=>{(cats[q[0]]=cats[q[0]]||[]).push(A[i]||0)});
+   const band=sc>=75?["Hào rất sâu","ok","Bạn khó bị thay thế. Giữ nhịp và bắt đầu đòn bẩy: dẫn dắt, mã nguồn mở, thu nhập quốc tế."]:sc>=50?["Hào khá","","Nền tốt. Tập trung lấp 3 điểm yếu nhất bên dưới trong 90 ngày tới."]:sc>=30?["Hào nông","warn","Còn dễ bị thay thế. Ưu tiên kỹ năng lõi và bằng chứng công khai."]:["Chưa có hào","warn","Bình thường với sinh viên năm đầu. Làm theo 3 việc bên dưới, mỗi quý kiểm tra lại."];
+   const weak=Q.map((q,i)=>[i,A[i]||0]).sort((a,b)=>a[1]-b[1]).slice(0,3);
+   const hist=S.moatH=S.moatH||[];const td=today();if(!hist.length||hist[hist.length-1][0]!==td)hist.push([td,sc]);else hist[hist.length-1][1]=sc;save();
+   _q(el,".mo-out").innerHTML=`<div class="mo-sc"><div class="mo-ring" style="--p:${sc}"><b>${sc}</b><small>/100</small></div><div><span class="pill ${band[1]}">${band[0]}</span><p>${band[2]}</p></div></div><div class="mo-cats">${Object.entries(cats).map(([k,v])=>{const p=Math.round(v.reduce((a,b)=>a+b,0)/(v.length*3)*100);return`<div><span>${k}</span><div class="bar"><i style="width:${p}%"></i></div><b>${p}%</b></div>`}).join("")}</div><h5>3 việc nên làm trong 90 ngày tới</h5><ol>${weak.map(([i])=>`<li><b>${Q[i][1]}:</b> ${Q[i][3]}</li>`).join("")}</ol>${hist.length>1?`<div class="muted" style="font-size:12.5px">Lịch sử: ${hist.slice(-6).map(h=>`${h[0]}: ${h[1]}`).join(" → ")}</div>`:""}`};
+  _qa(el,".mo-o button").forEach(b=>b.onclick=()=>{A[b.dataset.i]=+b.dataset.v;save();draw()});draw()}
+});
+/* ===== robot mimic (teleoperation / retargeting simulator) ===== */
+Object.assign(WIDGETS,{mimic(el){
+ const J=[["torso","Thân",-25,25],["shL","Vai trái",-80,175],["elL","Khuỷu trái",0,145],["shR","Vai phải",-80,175],["elR","Khuỷu phải",0,145],["hipL","Hông trái",-40,90],["knL","Gối trái",0,130],["hipR","Hông phải",-40,90],["knR","Gối phải",0,130]];
+ const MOV={
+  jab:t=>{const p=(Math.sin(t*5)+1)/2,q=(Math.sin(t*5+Math.PI)+1)/2;return{torso:6*Math.sin(t*5),shL:60+40*p,elL:120-110*p,shR:60+40*q,elR:120-110*q,hipL:12,knL:20,hipR:-8,knR:15}},
+  wave:t=>({torso:3*Math.sin(t),shL:15,elL:10,shR:160+10*Math.sin(t*2),elR:50+40*Math.sin(t*6),hipL:4,knL:3,hipR:-4,knR:3}),
+  squat:t=>{const p=(1-Math.cos(t*2))/2;return{torso:18*p,shL:80*p+10,elL:20,shR:80*p+10,elR:20,hipL:85*p,knL:120*p,hipR:85*p,knR:120*p}},
+  dance:t=>({torso:14*Math.sin(t*3),shL:90+70*Math.sin(t*3),elL:60+50*Math.sin(t*6),shR:90+70*Math.sin(t*3+Math.PI),elR:60+50*Math.sin(t*6+1),hipL:25+25*Math.sin(t*3),knL:30+30*Math.sin(t*3),hipR:25-25*Math.sin(t*3),knR:30-30*Math.sin(t*3)}),
+  kick:t=>{const p=Math.max(0,Math.sin(t*2.5));return{torso:-12*p,shL:40,elL:90,shR:40,elR:90,hipL:5,knL:8,hipR:110*p,knR:90-80*p}}};
+ const P={mv:"jab",lat:80,ema:.35,noise:2,lim:1,hz:50,rl:1,run:1};
+ el.innerHTML=`<div class="wg mm"><h4>🤖 Mô phỏng robot bắt chước người (teleoperation)</h4>
+ <div class="mm-ctl"><label>Động tác<select class="mm-mv"><option value="jab">🥊 Đấm thẳng (như đấu bốc robot)</option><option value="wave">👋 Vẫy tay</option><option value="squat">🏋️ Ngồi xổm</option><option value="dance">💃 Nhảy</option><option value="kick">🦵 Đá</option></select></label>
+ <label>Độ trễ mạng + xử lý: <b class="v-lat"></b> ms<input type="range" class="mm-lat" min="0" max="600" step="10"></label>
+ <label>Lọc mượt EMA α: <b class="v-ema"></b><input type="range" class="mm-ema" min="0.05" max="1" step="0.05"></label>
+ <label>Nhiễu cảm biến IMU: <b class="v-noise"></b>°<input type="range" class="mm-noise" min="0" max="15" step="0.5"></label>
+ <label>Tần số gửi lệnh: <b class="v-hz"></b> Hz<input type="range" class="mm-hz" min="5" max="100" step="5"></label>
+ <label class="mm-ck"><input type="checkbox" class="mm-lim" checked> Giới hạn khớp (an toàn phần cứng)</label><label class="mm-ck"><input type="checkbox" class="mm-rl" checked> Bộ giữ thăng bằng (mô phỏng RL controller)</label></div>
+ <canvas class="mm-cv" width="760" height="330"></canvas>
+ <div class="mm-kpi"><div><small>Sai số bám</small><b class="k-err">0°</b></div><div><small>Độ rung (jitter)</small><b class="k-jit">0</b></div><div><small>Khớp chạm giới hạn</small><b class="k-lim">0</b></div><div><small>Thăng bằng</small><b class="k-bal">OK</b></div><div><small>Dữ liệu đã ghi</small><b class="k-dat">0</b></div></div>
+ <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm ghost mm-pause">⏸ Dừng</button><button class="btn sm grad mm-rec">⏺ Ghi 10 giây dữ liệu huấn luyện</button><span class="muted mm-note" style="font-size:12.5px"></span></div>
+ <div class="mm-tip"></div></div>`;
+ const cv=_q(el,".mm-cv"),g=cv.getContext("2d");const css=n=>getComputedStyle(el).getPropertyValue(n).trim();
+ const bind=(c,k,f)=>{const i=_q(el,".mm-"+c);i.value=P[k];_q(el,".v-"+c)&&(_q(el,".v-"+c).textContent=P[k]);i.oninput=()=>{P[k]=+i.value;_q(el,".v-"+c).textContent=P[k];tip()}};
+ bind("lat","lat");bind("ema","ema");bind("noise","noise");bind("hz","hz");
+ _q(el,".mm-mv").onchange=e=>{P.mv=e.target.value};_q(el,".mm-lim").onchange=e=>{P.lim=e.target.checked?1:0;tip()};_q(el,".mm-rl").onchange=e=>{P.rl=e.target.checked?1:0;tip()};
+ _q(el,".mm-pause").onclick=e=>{P.run=!P.run;e.target.textContent=P.run?"⏸ Dừng":"▶ Chạy";if(P.run)loop()};
+ const buf=[];let rob=null,cmd=null,lastCmd=0,t=0,fallT=-1e9,lastFall=-1e9,falls=0,errA=0,jitA=0,limN=0,data=0,rec=null,prevR=null;
+ const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+ function tip(){const m=[];if(P.lat>200)m.push("Độ trễ trên 200 ms: robot đấm khi đối thủ đã né. Đấu bốc robot thật cần tổng độ trễ dưới ~100 ms: mạng có dây/5G riêng, xử lý ngay trên robot.");if(P.ema<.2)m.push("α nhỏ: rất mượt nhưng chậm, giống thêm độ trễ. Kỹ sư phải cân bằng mượt và nhanh.");if(P.ema>.85&&P.noise>4)m.push("α lớn + nhiễu cao: robot rung giật, mô-tơ nóng và mòn. Cần lọc (EMA, Kalman) trước khi gửi lệnh.");if(!P.lim)m.push("Tắt giới hạn khớp: lệnh vượt biên độ cơ khí có thể làm gãy khớp. Robot thật luôn kẹp (clamp) góc và tốc độ.");if(!P.rl)m.push("Tắt bộ giữ thăng bằng: sao chép góc thô từ người sang robot khiến robot ngã vì khối lượng, tỷ lệ chân tay khác người. Đây là lý do cần bộ điều khiển học tăng cường huấn luyện trong mô phỏng.");if(P.hz<20)m.push("Tần số gửi lệnh thấp: chuyển động bị bậc thang. Hệ thật chạy 50–500 Hz.");_q(el,".mm-tip").innerHTML=m.length?`<ul class="lx-tips">${m.map(x=>"<li>"+x+"</li>").join("")}</ul>`:`<div class="muted" style="font-size:13px">Cấu hình tốt. Thử tăng độ trễ, tắt giới hạn khớp hoặc bộ thăng bằng để thấy vấn đề kỹ thuật thật.</div>`}
+ function fig(cx,base,pose,robot,lims){const s=robot?1.08:1;const L={tor:70*s,up:44*s,lo:40*s,th:52*s,sh:50*s};const r=a=>a*Math.PI/180;const hip=[cx,base-L.th-L.sh];const ta=r(pose.torso);const neck=[hip[0]+Math.sin(ta)*L.tor,hip[1]-Math.cos(ta)*L.tor];
+  const col=robot?css("--brand")||"#6366f1":css("--text")||"#222";g.lineCap="round";g.lineJoin="round";
+  const seg=(a,b,w,c)=>{g.strokeStyle=c||col;g.lineWidth=w;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke()};
+  const dot=(p,hit)=>{g.fillStyle=hit?"#dc2626":robot?"#0ea5e9":col;g.beginPath();g.arc(p[0],p[1],hit?6:robot?4.5:3.5,0,7);g.fill()};
+  const arm=(side,shA,elA,hitS,hitE)=>{const d=side;const sa=r(shA),ea=r(elA);const elb=[neck[0]+d*Math.sin(sa)*L.up,neck[1]+Math.cos(sa)*L.up];const wr=[elb[0]+d*Math.sin(sa-ea)*L.lo,elb[1]+Math.cos(sa-ea)*L.lo];seg(neck,elb,robot?9:5);seg(elb,wr,robot?8:4.5);dot(elb,hitS);dot(wr,hitE);return wr};
+  const leg=(side,hA,kA,hitH,hitK)=>{const d=side;const ha=r(hA),ka=r(kA);const kn2=[hip[0]+d*8+Math.sin(ha)*L.th*.6*d,hip[1]+Math.cos(ha)*L.th];const an=[kn2[0]-Math.sin(ka-ha)*L.sh*.5*d,kn2[1]+Math.cos(ka-ha)*L.sh];seg(hip,kn2,robot?10:5.5);seg(kn2,an,robot?9:5);dot(kn2,hitH);dot(an,hitK);seg([an[0]-8,an[1]],[an[0]+10,an[1]],robot?6:4)};
+  const h=lims||{};
+  leg(-1,pose.hipL,pose.knL,h.hipL,h.knL);leg(1,pose.hipR,pose.knR,h.hipR,h.knR);seg(hip,neck,robot?14:6);
+  arm(-1,pose.shL,pose.elL,h.shL,h.elL);arm(1,pose.shR,pose.elR,h.shR,h.elR);
+  if(robot){g.fillStyle=col;g.beginPath();g.roundRect?g.roundRect(neck[0]-13,neck[1]-30,26,24,6):g.rect(neck[0]-13,neck[1]-30,26,24);g.fill();g.fillStyle="#0ea5e9";g.fillRect(neck[0]-8,neck[1]-22,16,5)}else{g.strokeStyle=col;g.lineWidth=4;g.beginPath();g.arc(neck[0],neck[1]-16,12,0,7);g.stroke()}
+  return{hip,neck}}
+ let last=performance.now();
+ function loop(){if(!el.isConnected||!P.run)return;const now=performance.now();const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+  const hum=MOV[P.mv](t);buf.push([now,hum]);while(buf.length&&now-buf[0][0]>1200)buf.shift();
+  let del=buf[0][1];for(let i=buf.length-1;i>=0;i--){if(now-buf[i][0]>=P.lat){del=buf[i][1];break}}
+  if(now-lastCmd>=1000/P.hz){lastCmd=now;cmd={};J.forEach(([k])=>cmd[k]=del[k]+gauss()*P.noise)}
+  if(!rob)rob={...cmd};const hits={};let nh=0;
+  J.forEach(([k,,lo,hi])=>{let v=rob[k]+(cmd[k]-rob[k])*P.ema;if(P.lim){if(v<lo){v=lo;hits[k]=1;nh++}if(v>hi){v=hi;hits[k]=1;nh++}}rob[k]=v});
+  let bal="OK";const legAsym=Math.abs(rob.hipL-rob.hipR)+Math.abs(rob.torso)*2;if(P.rl){if(legAsym>70){const k=(legAsym-70)/legAsym;rob.torso*=1-k*.6}}else if(legAsym>60){fallT=now;falls+=legAsym>90&&now-lastFall>1500?(lastFall=now,1):0}if(!P.rl&&now-fallT<1200)bal=`⚠️ Mất thăng bằng (ngã ${falls} lần)`;else if(!P.rl&&falls)bal=`Đứng lại được · ngã ${falls} lần`
+  let e=0,jt=0;J.forEach(([k])=>{e+=Math.abs(rob[k]-hum[k]);if(prevR)jt+=Math.abs((rob[k]-prevR[k])-0)});e/=J.length;jt/=J.length;prevR={...rob};
+  errA=errA*.95+e*.05;jitA=jitA*.9+jt*.1;limN=limN*.9+nh*.1;data++;
+  if(rec){rec.rows.push([+(t.toFixed(3)),...J.map(([k])=>+hum[k].toFixed(2)),...J.map(([k])=>+rob[k].toFixed(2))]);if(now-rec.t0>10000){const head=["t",...J.map(j=>"human_"+j[0]),...J.map(j=>"robot_"+j[0])];dlFile("teleop_"+P.mv+"_"+ymd(new Date())+".csv",[head.join(","),...rec.rows.map(r=>r.join(","))].join("\n"),"text/csv");_q(el,".mm-note").textContent=`Đã xuất ${rec.rows.length} khung × ${head.length} cột. Đây chính là dạng dữ liệu dùng để huấn luyện robot.`;rec=null;_q(el,".mm-rec").textContent="⏺ Ghi 10 giây dữ liệu huấn luyện"}}
+  g.clearRect(0,0,cv.width,cv.height);g.fillStyle=css("--muted")||"#888";g.font="13px system-ui";g.fillText("NGƯỜI (bộ đồ mocap / camera)",90,22);g.fillText("ROBOT hình người",505,22);g.strokeStyle=css("--line")||"#ddd";g.lineWidth=1;g.beginPath();g.moveTo(20,300);g.lineTo(740,300);g.stroke();
+  g.setLineDash([4,6]);g.beginPath();g.moveTo(380,40);g.lineTo(380,290);g.stroke();g.setLineDash([]);
+  const pk=Math.min(1,P.lat/600);g.fillStyle=`rgba(${Math.round(80+175*pk)},${Math.round(180-120*pk)},120,.9)`;const px=300+((t*160)%160);g.beginPath();g.arc(px,150,5,0,7);g.fill();g.fillStyle=css("--muted")||"#888";g.font="11px system-ui";g.fillText(`${P.hz} Hz · trễ ${P.lat} ms`,330,175);
+  fig(190,300,hum,false);g.save();if(bal!=="OK"){g.translate(570,300);g.rotate(.25*Math.sin(t*3));g.translate(-570,-300)}fig(570,300,rob,true,hits);g.restore();
+  _q(el,".k-err").textContent=errA.toFixed(1)+"°";_q(el,".k-jit").textContent=jitA.toFixed(2);_q(el,".k-lim").textContent=limN>.5?"⚠️ "+limN.toFixed(1):"0";_q(el,".k-bal").textContent=bal;_q(el,".k-dat").textContent=`${data} khung · ${(data*J.length*2*4/1024).toFixed(0)} KB`;
+  requestAnimationFrame(loop)}
+ _q(el,".mm-rec").onclick=e=>{if(rec)return;rec={t0:performance.now(),rows:[]};e.target.textContent="⏺ Đang ghi…";_q(el,".mm-note").textContent="Đang ghi 10 giây: góc khớp của người (đầu vào) và của robot (đầu ra)…"};
+ tip();loop()}});
+
+/* ===== DE PRO TOOLS ===== */
+const cpBtn=(el,sel,getText,name)=>{const b=_q(el,sel);if(b)b.onclick=()=>{const t=getText();try{navigator.clipboard.writeText(t).then(()=>toast("Đã chép"),()=>dlFile(name,t,"text/plain"))}catch(e){dlFile(name,t,"text/plain")}}};
+Object.assign(WIDGETS,{
+/* ---------- SQL LAB ---------- */
+sqllab(el){const KW="select|from|where|group by|order by|having|limit|offset|join|left join|right join|inner join|full join|full outer join|left outer join|cross join|on|and|or|union all|union|with|as|case|when|then|else|end|insert into|values|update|set|delete from|create table|distinct|over|partition by|in|not|is|null|between|like|exists|qualify|window|rows|range|asc|desc";
+ const RULES=[
+  [/select\s+\*/i,"warn","SELECT *","Đọc mọi cột: tốn I/O trên kho dạng cột, vỡ khi bảng nguồn thêm/bớt cột.","Liệt kê đúng cột cần dùng."],
+  [/^\s*(update|delete)\b(?![\s\S]*\bwhere\b)/im,"bad","UPDATE/DELETE không có WHERE","Sẽ sửa/xóa toàn bộ bảng.","Luôn có WHERE, chạy SELECT với cùng điều kiện trước, dùng transaction."],
+  [/not\s+in\s*\(\s*select/i,"bad","NOT IN (subquery)","Nếu subquery trả về một giá trị NULL, kết quả rỗng hoàn toàn (bẫy NULL).","Dùng NOT EXISTS hoặc LEFT JOIN … WHERE b.id IS NULL."],
+  [/(=|<>|!=)\s*null\b/i,"bad","So sánh = NULL","NULL không bằng gì cả, điều kiện luôn sai.","Dùng IS NULL / IS NOT NULL."],
+  [/where[\s\S]*\b(year|month|date|lower|upper|cast|substring|substr|trim|coalesce|date_trunc|to_char)\s*\(\s*[a-z_.]+\s*[,)][\s\S]*?(=|>|<)/i,"warn","Hàm bọc cột trong WHERE","Không dùng được index/partition pruning (non-sargable): quét toàn bảng.","Viết điều kiện trên cột gốc: created_at >= '2026-01-01' AND created_at < '2027-01-01'."],
+  [/like\s+'%/i,"warn","LIKE '%…' (wildcard đầu)","Không dùng được index, quét toàn bảng.","Dùng full-text search, cột đảo ngược, hoặc chấp nhận nếu bảng nhỏ."],
+  [/from\s+[a-z_.]+(\s+[a-z_]+)?\s*,\s*[a-z_.]+/i,"warn","JOIN kiểu dấu phẩy (implicit join)","Dễ quên điều kiện nối → tích Descartes, khó đọc.","Viết JOIN … ON rõ ràng."],
+  [/\bunion\b(?!\s+all)/i,"info","UNION (không ALL)","UNION phải sắp xếp/khử trùng: chậm.","Dùng UNION ALL nếu chắc chắn không trùng hoặc không cần khử trùng."],
+  [/select\s+distinct[\s\S]*\bjoin\b/i,"warn","DISTINCT sau JOIN","Thường là dấu hiệu JOIN sai làm nhân bản dòng (fan-out).","Kiểm tra khóa nối và grain của từng bảng thay vì che bằng DISTINCT."],
+  [/\bcross\s+join\b/i,"warn","CROSS JOIN","Số dòng = tích hai bảng, có thể bùng nổ.","Chắc chắn đây là chủ ý (ví dụ sinh lịch)."],
+  [/group\s+by\s+\d+(\s*,\s*\d+)*/i,"info","GROUP BY theo số thứ tự","Dễ sai khi đổi thứ tự cột SELECT.","Ghi rõ tên cột (một số kho chấp nhận, nhưng khó review)."],
+  [/order\s+by[^;]*\)\s*(as\s+)?[a-z_]*\s*(where|join|group|$)/i,"info","ORDER BY trong subquery","Hầu hết engine bỏ qua thứ tự trong subquery.","Chỉ ORDER BY ở truy vấn ngoài cùng."],
+  [/\bbetween\s+'\d{4}-\d{2}-\d{2}'\s+and\s+'\d{4}-\d{2}-\d{2}'/i,"warn","BETWEEN trên ngày","Với cột timestamp, ngày cuối chỉ lấy tới 00:00:00, mất gần trọn một ngày.","Dùng >= ngày_đầu AND < ngày_sau_ngày_cuối."],
+  [/\bor\b[^()]*\bjoin\b|\bon\b[^;]*\bor\b/i,"warn","OR trong điều kiện JOIN","Engine khó tối ưu, thường thành nested loop.","Tách thành 2 JOIN rồi UNION ALL, hoặc chuẩn hóa khóa."],
+  [/count\s*\(\s*distinct[\s\S]*over\s*\(/i,"info","COUNT(DISTINCT) trong window","Nhiều engine không hỗ trợ hoặc rất chậm.","Dùng dense_rank hoặc tiền tổng hợp."],
+  [/\boffset\s+\d{4,}/i,"warn","OFFSET lớn","Phân trang sâu phải đọc rồi bỏ hàng nghìn dòng.","Dùng keyset pagination: WHERE id > last_id ORDER BY id LIMIT n."]];
+ const ex=`select *, YEAR(o.created_at) y from orders o, customers c where o.customer_id = c.id and YEAR(o.created_at) = 2026 and c.email like '%gmail.com' and o.id not in (select order_id from refunds) union select * from orders_archive`;
+ el.innerHTML=`<div class="wg sl"><h4>🧪 SQL Lab: định dạng + bắt lỗi chống mẫu (${RULES.length} luật)</h4><textarea class="sl-in" rows="7" spellcheck="false">${esc(S.slq||ex)}</textarea><div class="row" style="gap:6px;margin:8px 0;flex-wrap:wrap"><button class="btn sm grad sl-go">Phân tích</button><button class="btn sm ghost sl-cp">📋 Chép SQL đã định dạng</button><label class="row" style="gap:4px;font-size:13px"><input type="checkbox" class="sl-up" checked> Từ khóa VIẾT HOA</label></div><div class="sl-m"></div><div class="sl-iss"></div><pre class="sl-out"></pre></div>`;
+ const fmt=(q,up)=>{let s=q.replace(/\s+/g," ").trim();const re=new RegExp("\\b("+KW.split("|").sort((a,b)=>b.length-a.length).map(k=>k.replace(/ /g,"\\s+")).join("|")+")\\b","gi");s=s.replace(re,m=>up?m.toUpperCase().replace(/\s+/g," "):m.toLowerCase().replace(/\s+/g," "));
+  const brk=["SELECT","FROM","WHERE","GROUP BY","HAVING","ORDER BY","LIMIT","UNION ALL","UNION","WITH","QUALIFY","LEFT JOIN","RIGHT JOIN","INNER JOIN","FULL JOIN","FULL OUTER JOIN","LEFT OUTER JOIN","CROSS JOIN","JOIN"];
+  brk.sort((a,b)=>b.length-a.length).forEach(k=>{s=s.replace(new RegExp("\\s+"+(k==="JOIN"?"(?<![A-Za-z] )":"")+"("+k.replace(/ /g,"\\s+")+")\\b","gi"),(m,g1)=>"\n"+g1)});s=s.replace(/\b(UNION(?: ALL)?)\s+(SELECT)\b/gi,"$1\n$2");
+  s=s.replace(/\s+\b(AND|OR)\b\s+/gi,(m,g1)=>"\n  "+g1+" ");let d=0;return s.split("\n").map(l=>{const t=l.trim();const o=(t.match(/\(/g)||[]).length,c=(t.match(/\)/g)||[]).length;const ind="  ".repeat(Math.max(0,d-(t.startsWith(")")?1:0)));d+=o-c;return ind+t}).join("\n").replace(/,\s*/g,", ")};
+ const run=()=>{const q=_q(el,".sl-in").value;S.slq=q;save();const out=fmt(q,_q(el,".sl-up").checked);_q(el,".sl-out").textContent=out;
+  const iss=RULES.filter(r=>r[0].test(q));const sc=Math.max(0,100-iss.reduce((s,r)=>s+(r[1]==="bad"?25:r[1]==="warn"?10:3),0));
+  const n=re=>(q.match(re)||[]).length;_q(el,".sl-m").innerHTML=`<div class="sl-kpi"><div><b class="${sc>=80?"g":sc>=50?"m":"r"}">${sc}</b><small>điểm chất lượng</small></div><div><b>${n(/\bjoin\b|from\s+[a-z_.]+\s*(\s[a-z_]+)?\s*,/gi)}</b><small>phép nối</small></div><div><b>${n(/\(\s*select/gi)}</b><small>subquery</small></div><div><b>${n(/\bas\s*\(/gi)}</b><small>CTE</small></div><div><b>${n(/\bover\s*\(/gi)}</b><small>window</small></div></div>`;
+  _q(el,".sl-iss").innerHTML=iss.length?iss.map(r=>`<div class="sl-i ${r[1]}"><b>${r[1]==="bad"?"⛔":r[1]==="warn"?"⚠️":"ℹ️"} ${r[2]}</b><span>${r[3]}</span><span class="fx">✅ ${r[4]}</span></div>`).join(""):`<div class="sl-i ok"><b>✅ Không thấy chống mẫu phổ biến</b><span>Vẫn nên kiểm tra kế hoạch thực thi (EXPLAIN) trên dữ liệu thật.</span></div>`};
+ _q(el,".sl-go").onclick=run;_q(el,".sl-up").onchange=run;cpBtn(el,".sl-cp",()=>_q(el,".sl-out").textContent,"query.sql");run()},
+/* ---------- AIRFLOW DAG GENERATOR ---------- */
+daggen(el){const P=S.dg=S.dg||{id:"daily_sales_pipeline",sch:"0 2 * * *",start:"2026-01-01",owner:"data-team",ret:2,tasks:"extract_orders: python\nextract_customers: python\nload_staging: sql < extract_orders, extract_customers\ndbt_run: bash < load_staging\ndbt_test: bash < dbt_run\nnotify_slack: python < dbt_test"};
+ el.innerHTML=`<div class="wg dg"><h4>🌀 Sinh DAG Airflow từ mô tả</h4><div class="dg-f"><label>DAG id<input data-k="id"></label><label>Lịch (cron)<input data-k="sch"></label><label>Ngày bắt đầu<input data-k="start" type="date"></label><label>Owner<input data-k="owner"></label><label>Số lần thử lại<input data-k="ret" type="number" min="0" max="10"></label></div><label class="dg-tl">Task, mỗi dòng: <code>tên: python|bash|sql &lt; phụ_thuộc_1, phụ_thuộc_2</code><textarea data-k="tasks" rows="7" spellcheck="false"></textarea></label><div class="dg-warn"></div><svg class="dg-svg"></svg><div class="row" style="gap:6px;margin:6px 0"><button class="btn sm grad dg-cp">📋 Chép code</button><button class="btn sm ghost dg-dl">⬇ Tải .py</button></div><pre class="dg-out"></pre></div>`;
+ _qa(el,"[data-k]").forEach(i=>{i.value=P[i.dataset.k];i.oninput=()=>{P[i.dataset.k]=i.type==="number"?+i.value:i.value;save();run()}});
+ const parse=()=>{const T={},err=[];P.tasks.split("\n").map(x=>x.trim()).filter(Boolean).forEach((ln,i)=>{const m=ln.match(/^([A-Za-z_][\w]*)\s*:\s*(python|bash|sql)\s*(?:<\s*(.*))?$/i);if(!m){err.push(`Dòng ${i+1} sai cú pháp: “${ln}”`);return}T[m[1]]={n:m[1],t:m[2].toLowerCase(),d:(m[3]||"").split(",").map(s=>s.trim()).filter(Boolean)}});
+  Object.values(T).forEach(t=>t.d.forEach(d=>{if(!T[d])err.push(`“${t.n}” phụ thuộc “${d}” chưa được khai báo`)}));
+  const lv={},vis={};let cyc=false;const dfs=(n,st)=>{if(st.has(n)){cyc=true;return 0}if(lv[n]!=null)return lv[n];st.add(n);const t=T[n];const v=t?Math.max(-1,...t.d.filter(d=>T[d]).map(d=>dfs(d,st)))+1:0;st.delete(n);lv[n]=v;return v};Object.keys(T).forEach(n=>dfs(n,new Set()));if(cyc)err.push("Có vòng lặp phụ thuộc: DAG phải là đồ thị không chu trình");return{T,lv,err}};
+ const code=({T})=>{const ops={python:"PythonOperator",bash:"BashOperator",sql:"SQLExecuteQueryOperator"};const used=[...new Set(Object.values(T).map(t=>t.t))];
+  const imp=[`from datetime import datetime, timedelta`,`from airflow import DAG`,used.includes("python")?`from airflow.operators.python import PythonOperator`:"",used.includes("bash")?`from airflow.operators.bash import BashOperator`:"",used.includes("sql")?`from airflow.providers.common.sql.operators.sql import SQLExecuteQueryOperator`:""].filter(Boolean).join("\n");
+  const fns=Object.values(T).filter(t=>t.t==="python").map(t=>`def ${t.n}(**context):\n    """TODO: ${t.n}. Dùng context["ds"] làm ngày xử lý để chạy lại (backfill) an toàn."""\n    ds = context["ds"]\n    print(f"Running ${t.n} for {ds}")\n`).join("\n");
+  const [y,m,d]=(P.start||"2026-01-01").split("-").map(Number);
+  const tasks=Object.values(T).map(t=>t.t==="python"?`    ${t.n} = PythonOperator(task_id="${t.n}", python_callable=${t.n})`:t.t==="bash"?`    ${t.n} = BashOperator(task_id="${t.n}", bash_command="echo ${t.n} {{ ds }}")`:`    ${t.n} = SQLExecuteQueryOperator(\n        task_id="${t.n}",\n        conn_id="warehouse",\n        sql="-- idempotent: xóa phân vùng rồi nạp lại\\nDELETE FROM target WHERE load_date = '{{ ds }}';",\n    )`).join("\n\n");
+  const deps=Object.values(T).filter(t=>t.d.length).map(t=>`    ${t.d.length>1?"["+t.d.join(", ")+"]":t.d[0]} >> ${t.n}`).join("\n");
+  return `${imp}\n\ndefault_args = {\n    "owner": "${P.owner}",\n    "retries": ${P.ret},\n    "retry_delay": timedelta(minutes=5),\n    "retry_exponential_backoff": True,\n}\n\n${fns}\nwith DAG(\n    dag_id="${P.id}",\n    schedule="${P.sch}",\n    start_date=datetime(${y}, ${m}, ${d}),\n    catchup=False,\n    max_active_runs=1,\n    default_args=default_args,\n    tags=["generated", "data-compass"],\n) as dag:\n${tasks}\n\n${deps}\n`};
+ const run=()=>{const R=parse();_q(el,".dg-warn").innerHTML=R.err.map(e=>`<div class="sl-i bad"><b>⛔ ${esc(e)}</b></div>`).join("");if(R.err.length&&!Object.keys(R.T).length)return;
+  const by={};Object.entries(R.lv).forEach(([n,l])=>(by[l]=by[l]||[]).push(n));const L=Object.keys(by).length,M=Math.max(1,...Object.values(by).map(a=>a.length));const W=Math.max(520,L*170),H=M*54+20;const pos={};
+  Object.entries(by).forEach(([l,a])=>a.forEach((n,i)=>{pos[n]=[20+l*170,10+i*54+(M-a.length)*27]}));const sv=_q(el,".dg-svg");sv.setAttribute("viewBox",`0 0 ${W} ${H}`);
+  sv.innerHTML=`<defs><marker id="dgA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="ar"/></marker></defs>`+Object.values(R.T).map(t=>t.d.filter(d=>pos[d]).map(d=>{const a=pos[d],b=pos[t.n];return`<path d="M${a[0]+140},${a[1]+18} C${a[0]+155},${a[1]+18} ${b[0]-15},${b[1]+18} ${b[0]},${b[1]+18}" class="ed" marker-end="url(#dgA)"/>`}).join("")).join("")+Object.values(R.T).map(t=>{const p=pos[t.n];return p?`<g><rect x="${p[0]}" y="${p[1]}" width="140" height="36" rx="9" class="nd ${t.t}"/><text x="${p[0]+10}" y="${p[1]+15}" class="tt">${esc(t.n.length>18?t.n.slice(0,17)+"…":t.n)}</text><text x="${p[0]+10}" y="${p[1]+29}" class="ty">${t.t}</text></g>`:""}).join("");
+  _q(el,".dg-out").textContent=code(R)};
+ cpBtn(el,".dg-cp",()=>_q(el,".dg-out").textContent,P.id+".py");_q(el,".dg-dl").onclick=()=>dlFile(P.id+".py",_q(el,".dg-out").textContent,"text/x-python");run()},
+/* ---------- SPARK SIZING ---------- */
+sparkcalc(el){const P=S.sp=S.sp||{gb:500,nodes:6,cores:16,mem:64,cpe:5,part:128};
+ const F=[["gb","Dữ liệu đầu vào (GB)",1,20000],["nodes","Số máy worker",1,500],["cores","Lõi CPU mỗi máy",2,128],["mem","RAM mỗi máy (GB)",4,1024],["cpe","Lõi mỗi executor (khuyến nghị 4–5)",1,8],["part","Kích thước partition mục tiêu (MB)",32,512]];
+ el.innerHTML=`<div class="wg spc"><h4>⚡ Máy tính cấu hình Spark (YARN/K8s)</h4><div class="dg-f">${F.map(f=>`<label>${f[1]}<input type="number" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" value="${P[f[0]]}"></label>`).join("")}</div><div class="sp-o"></div><pre class="sp-code"></pre><button class="btn sm ghost sp-cp">📋 Chép cấu hình</button></div>`;
+ const run=()=>{const uc=Math.max(1,P.cores-1),um=Math.max(1,P.mem-1);const epn=Math.max(1,Math.floor(uc/P.cpe));const ex=Math.max(1,epn*P.nodes-1);const memPer=um/epn;const exMem=Math.max(1,Math.floor(memPer/1.1));const ovh=Math.max(.384,memPer-exMem);const tc=ex*P.cpe;
+  let sp=Math.ceil(P.gb*1024/P.part);sp=Math.max(tc,Math.ceil(sp/tc)*tc);const waves=sp/tc;const exec=(exMem*.6).toFixed(1);
+  _q(el,".sp-o").innerHTML=`<div class="sl-kpi"><div><b>${ex}</b><small>executor (đã chừa 1 cho driver/AM)</small></div><div><b>${P.cpe}</b><small>lõi/executor</small></div><div><b>${exMem} GB</b><small>bộ nhớ heap/executor</small></div><div><b>${tc}</b><small>task song song</small></div><div><b>${sp}</b><small>shuffle partitions</small></div><div><b>${waves.toFixed(1)}</b><small>lượt (wave) mỗi stage</small></div></div>
+  <ul class="sp-why"><li>Chừa <b>1 lõi + 1 GB</b> mỗi máy cho hệ điều hành và NodeManager.</li><li><b>${P.cpe} lõi/executor</b>: trên 5 thường làm thông lượng HDFS/S3 giảm; 1 lõi thì không tận dụng được bộ nhớ chung.</li><li>Overhead ~10% (tối thiểu 384 MB) ngoài heap: ${ovh.toFixed(1)} GB. Vùng execution + storage ≈ ${exec} GB/executor.</li><li>Partition ~${P.part} MB và là bội số của số task song song để mọi lõi đều bận.</li>${P.gb/ (ex*exMem)>3?"<li>⚠️ Dữ liệu lớn gấp nhiều lần tổng RAM: chắc chắn sẽ spill xuống đĩa. Lọc sớm, chọn cột sớm, cân nhắc thêm máy.</li>":""}<li>Lệch dữ liệu (skew)? Bật AQE skew join, hoặc thêm “salt” vào khóa nóng.</li></ul>`;
+  _q(el,".sp-code").textContent=`spark-submit \\\n  --master yarn --deploy-mode cluster \\\n  --num-executors ${ex} \\\n  --executor-cores ${P.cpe} \\\n  --executor-memory ${exMem}g \\\n  --conf spark.executor.memoryOverhead=${Math.ceil(ovh*1024)}m \\\n  --driver-memory ${Math.min(exMem,16)}g \\\n  --conf spark.sql.shuffle.partitions=${sp} \\\n  --conf spark.sql.adaptive.enabled=true \\\n  --conf spark.sql.adaptive.coalescePartitions.enabled=true \\\n  --conf spark.sql.adaptive.skewJoin.enabled=true \\\n  --conf spark.sql.files.maxPartitionBytes=${P.part}m \\\n  --conf spark.serializer=org.apache.spark.serializer.KryoSerializer \\\n  job.py`};
+ _qa(el,"[data-k]").forEach(i=>i.oninput=()=>{P[i.dataset.k]=Math.max(+i.min,+i.value||+i.min);save();run()});cpBtn(el,".sp-cp",()=>_q(el,".sp-code").textContent,"spark-submit.sh");run()},
+/* ---------- KAFKA SIZING ---------- */
+kafkasize(el){const P=S.kf=S.kf||{mps:20000,kb:1,peak:3,days:7,rf:3,comp:3,pp:10,cp:5,cons:3,disk:4000};
+ const F=[["mps","Tin nhắn/giây (trung bình)",1,1e7],["kb","Kích thước tin nhắn (KB)",.1,1024],["peak","Hệ số đỉnh (peak/trung bình)",1,20],["days","Thời gian lưu (ngày)",.1,3650],["rf","Hệ số nhân bản (replication)",1,5],["comp","Tỷ lệ nén (lz4/zstd ~2–5)",1,10],["pp","Thông lượng ghi/partition (MB/s)",1,100],["cp","Thông lượng đọc/consumer (MB/s)",1,100],["cons","Số nhóm consumer đọc topic",1,50],["disk","Dung lượng đĩa mỗi broker (GB)",100,100000]];
+ el.innerHTML=`<div class="wg kfc"><h4>📨 Ước lượng cụm Kafka</h4><div class="dg-f">${F.map(f=>`<label>${f[1]}<input type="number" step="any" data-k="${f[0]}" min="${f[2]}" max="${f[3]}" value="${P[f[0]]}"></label>`).join("")}</div><div class="kf-o"></div><pre class="kf-code"></pre></div>`;
+ const run=()=>{const inMB=P.mps*P.kb/1024,pk=inMB*P.peak;const stor=inMB*86400*P.days*P.rf/P.comp/1024;const parts=Math.max(Math.ceil(pk/P.pp),Math.ceil(pk/P.cp),6);const p2=Math.pow(2,Math.ceil(Math.log2(parts)));
+  const brokers=Math.max(P.rf,Math.ceil(stor*1.3/P.disk*1024/1024),Math.ceil(pk*P.rf/ 120));const net=pk*(P.rf-1+P.cons)/brokers;
+  _q(el,".kf-o").innerHTML=`<div class="sl-kpi"><div><b>${inMB.toFixed(1)}</b><small>MB/s ghi vào (TB)</small></div><div><b>${pk.toFixed(1)}</b><small>MB/s lúc đỉnh</small></div><div><b>${(inMB*86400/1024/1024).toFixed(2)}</b><small>TB/ngày (chưa nén)</small></div><div><b>${stor>=1024?(stor/1024).toFixed(1)+" TB":stor.toFixed(0)+" GB"}</b><small>đĩa cần (có RF, đã nén)</small></div><div><b>${parts}</b><small>partition tối thiểu (nên ${p2})</small></div><div><b>${brokers}</b><small>broker gợi ý</small></div></div>
+  <ul class="sp-why"><li>Partition = max(đỉnh ÷ thông lượng ghi/partition, đỉnh ÷ thông lượng 1 consumer) để consumer group đọc kịp lúc cao điểm.</li><li>Mạng ra mỗi broker lúc đỉnh ≈ <b>${net.toFixed(0)} MB/s</b> (nhân bản + ${P.cons} nhóm đọc). ${net>110?"⚠️ Gần giới hạn card 1 GbE: cần 10 GbE hoặc thêm broker.":"Trong ngưỡng card 1 GbE."}</li><li>Chừa 30% đĩa trống; đặt <code>min.insync.replicas=${Math.max(1,P.rf-1)}</code> và <code>acks=all</code> để không mất dữ liệu.</li><li>Khóa (key) phân bố đều để tránh partition nóng; cần thứ tự thì key theo thực thể (user_id, order_id).</li></ul>`;
+  _q(el,".kf-code").textContent=`kafka-topics.sh --create --topic events \\\n  --partitions ${p2} --replication-factor ${P.rf} \\\n  --config retention.ms=${Math.round(P.days*864e5)} \\\n  --config min.insync.replicas=${Math.max(1,P.rf-1)} \\\n  --config compression.type=zstd\n\n# producer\nacks=all\nenable.idempotence=true\nlinger.ms=10\nbatch.size=131072\ncompression.type=zstd`};
+ _qa(el,"[data-k]").forEach(i=>i.oninput=()=>{P[i.dataset.k]=Math.max(+i.min,+i.value||+i.min);save();run()});run()},
+/* ---------- SCHEMA DRIFT ---------- */
+schemadiff(el){const P=S.sd=S.sd||{a:"id bigint not null\nemail varchar(255)\ncreated_at timestamp\namount int\nstatus varchar(20)",b:"id bigint not null\nemail varchar(320) not null\ncreated_at timestamp\namount decimal(12,2)\nchannel varchar(30)\nstatus int"};
+ el.innerHTML=`<div class="wg sd"><h4>🧬 Phát hiện thay đổi schema (schema drift)</h4><p class="muted" style="font-size:13px;margin:0 0 6px">Dán schema cũ và mới: dạng <code>tên kiểu [not null]</code> mỗi dòng, <code>CREATE TABLE</code>, hoặc một bản ghi JSON mẫu.</p><div class="sd-g"><label>Schema cũ (đang chạy)<textarea class="sd-a" rows="8" spellcheck="false"></textarea></label><label>Schema mới (nguồn gửi đến)<textarea class="sd-b" rows="8" spellcheck="false"></textarea></label></div><div class="sd-o"></div><pre class="sd-sql"></pre></div>`;
+ const parse=t=>{t=t.trim();const cols={};if(/^\{/.test(t)){try{const j=JSON.parse(t);Object.entries(j).forEach(([k,v])=>cols[k.toLowerCase()]={t:v===null?"unknown":typeof v==="number"?(Number.isInteger(v)?"bigint":"double"):typeof v==="boolean"?"boolean":typeof v==="object"?"json":/^\d{4}-\d{2}-\d{2}T/.test(v)?"timestamp":"varchar",nn:v!==null})}catch(e){}return cols}
+  const body=t.replace(/^[\s\S]*?create\s+table[^(]*\(/i,"").replace(/\)\s*;?\s*$/,"");body.split(/,\s*\n|\n/).map(s=>s.trim().replace(/,$/,"")).filter(s=>s&&!/^(primary|constraint|unique|foreign|key|index)\b/i.test(s)).forEach(s=>{const m=s.match(/^[`"]?([\w]+)[`"]?\s+([\w]+(?:\s*\([\d,\s]+\))?)(.*)$/);if(m)cols[m[1].toLowerCase()]={t:m[2].toLowerCase().replace(/\s+/g,""),nn:/not\s+null/i.test(m[3])}});return cols};
+ const fam=t=>/int/.test(t)?["int",{tinyint:1,smallint:2,int:4,integer:4,bigint:8}[t.replace(/\(.*/,"")]||4]:/decimal|numeric|double|float|real/.test(t)?["num",9]:/char|text|string/.test(t)?["str",+((t.match(/\((\d+)\)/)||[])[1]||1e6)]:/timestamp|datetime/.test(t)?["ts",2]:/^date/.test(t)?["ts",1]:[t,0];
+ const cmp=(a,b)=>{if(a===b)return["same"];const A=fam(a),B=fam(b);if(A[0]===B[0])return B[1]>=A[1]?["widen","Mở rộng an toàn"]:["narrow","Thu hẹp: có thể cắt dữ liệu"];if(A[0]==="int"&&B[0]==="num")return["widen","Số nguyên → số thực: an toàn"];if(B[0]==="str")return["widen","Chuyển sang chuỗi: an toàn nhưng mất kiểu"];return["break","Đổi kiểu không tương thích"]};
+ const run=()=>{P.a=_q(el,".sd-a").value;P.b=_q(el,".sd-b").value;save();const A=parse(P.a),B=parse(P.b);const rows=[];let br=0,wn=0;
+  Object.keys(A).forEach(k=>{if(!B[k]){rows.push(["removed",k,A[k].t,"—","⛔ Cột bị xóa: truy vấn và báo cáo dùng cột này sẽ lỗi"]);br++;return}const c=cmp(A[k].t,B[k].t);if(c[0]!=="same"){rows.push([c[0],k,A[k].t,B[k].t,(c[0]==="break"||c[0]==="narrow"?"⛔ ":"✅ ")+c[1]]);if(c[0]==="break"||c[0]==="narrow")br++}if(!A[k].nn&&B[k].nn){rows.push(["nn",k,"nullable","NOT NULL","⚠️ Thêm NOT NULL: dữ liệu cũ có NULL sẽ vi phạm"]);wn++}if(A[k].nn&&!B[k].nn){rows.push(["nn",k,"NOT NULL","nullable","⚠️ Có thể xuất hiện NULL: kiểm tra logic tính toán"]);wn++}});
+  Object.keys(B).forEach(k=>{if(!A[k]){rows.push(["added",k,"—",B[k].t,B[k].nn?"⚠️ Cột mới NOT NULL: cần giá trị mặc định cho dữ liệu cũ":"✅ Cột mới cho phép NULL: tương thích ngược"]);if(B[k].nn)wn++}});
+  const v=br?["⛔ PHÁ VỠ TƯƠNG THÍCH","bad","Dừng pipeline, báo cho đội nguồn, thương lượng data contract. Không tự động áp dụng."]:wn?["⚠️ Cần xem xét","warn","Có thể áp dụng sau khi kiểm tra dữ liệu và thêm giá trị mặc định."]:rows.length?["✅ Tương thích ngược","ok","Có thể tự động tiến hóa schema (schema evolution)."]:["✅ Không thay đổi","ok",""];
+  _q(el,".sd-o").innerHTML=`<div class="sl-i ${v[1]}"><b>${v[0]}</b><span>${v[2]}</span></div>${rows.length?`<div class="tbl"><table><thead><tr><th>Cột</th><th>Cũ</th><th>Mới</th><th>Đánh giá</th></tr></thead><tbody>${rows.map(r=>`<tr class="sd-${r[0]}"><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>${r[4]}</td></tr>`).join("")}</tbody></table></div>`:""}`;
+  _q(el,".sd-sql").textContent=rows.length?"-- Gợi ý migration (kiểm tra trên bản sao trước)\n"+rows.map(r=>r[0]==="added"?`ALTER TABLE target ADD COLUMN ${r[1]} ${r[3]};`:r[0]==="removed"?`-- ALTER TABLE target DROP COLUMN ${r[1]};  -- chỉ sau khi mọi downstream ngừng dùng`:r[0]==="widen"?`ALTER TABLE target ALTER COLUMN ${r[1]} TYPE ${r[3]};`:r[0]==="nn"?`-- ${r[1]}: ${r[2]} -> ${r[3]}`:`-- ${r[1]}: ${r[2]} -> ${r[3]}  cần cột mới + backfill + chuyển đổi`).join("\n"):""};
+ _q(el,".sd-a").value=P.a;_q(el,".sd-b").value=P.b;_q(el,".sd-a").oninput=run;_q(el,".sd-b").oninput=run;run()},
+/* ---------- DATA CONTRACT ---------- */
+contract(el){const P=S.dc=S.dc||{name:"orders",dom:"sales",owner:"team-checkout@company.vn",fresh:2,vmin:10000,vmax:500000,cols:"order_id string required unique\ncustomer_id string required\namount decimal required min:0\ncurrency string required enum:VND|USD\nstatus string required enum:created|paid|shipped|cancelled\ncreated_at timestamp required\nemail string pii"};
+ el.innerHTML=`<div class="wg dc"><h4>📜 Sinh data contract + bộ kiểm tra chất lượng</h4><div class="dg-f"><label>Dataset<input data-k="name"></label><label>Miền nghiệp vụ<input data-k="dom"></label><label>Chủ sở hữu<input data-k="owner"></label><label>Độ tươi tối đa (giờ)<input data-k="fresh" type="number"></label><label>Số dòng/ngày tối thiểu<input data-k="vmin" type="number"></label><label>Số dòng/ngày tối đa<input data-k="vmax" type="number"></label></div><label class="dg-tl">Cột, mỗi dòng: <code>tên kiểu [required] [unique] [pii] [enum:a|b] [min:0] [max:100]</code><textarea data-k="cols" rows="7" spellcheck="false"></textarea></label><div class="lx-subt dc-t"><button data-v="y" class="on">Contract YAML</button><button data-v="d">dbt tests</button><button data-v="s">SQL kiểm tra</button></div><pre class="dc-out"></pre><button class="btn sm ghost dc-cp">📋 Chép</button></div>`;
+ let view="y";_qa(el,"[data-k]").forEach(i=>{i.value=P[i.dataset.k];i.oninput=()=>{P[i.dataset.k]=i.type==="number"?+i.value:i.value;save();run()}});
+ _qa(el,".dc-t button").forEach(b=>b.onclick=()=>{view=b.dataset.v;_qa(el,".dc-t button").forEach(x=>x.classList.toggle("on",x===b));run()});
+ const cols=()=>P.cols.split("\n").map(s=>s.trim()).filter(Boolean).map(s=>{const p=s.split(/\s+/);const o={n:p[0],t:p[1]||"string",req:p.includes("required"),uq:p.includes("unique"),pii:p.includes("pii")};p.forEach(x=>{if(/^enum:/.test(x))o.en=x.slice(5).split("|");if(/^min:/.test(x))o.min=+x.slice(4);if(/^max:/.test(x))o.max=+x.slice(4)});return o});
+ const run=()=>{const C=cols(),N=P.name;let out="";
+  if(view==="y")out=`# Data contract (dạng rút gọn theo tinh thần Open Data Contract Standard)\napiVersion: v3.0.0\nkind: DataContract\nid: ${P.dom}.${N}\nname: ${N}\nversion: 1.0.0\nstatus: active\ndomain: ${P.dom}\nowner: ${P.owner}\ndescription: "Bảng ${N}. Thay đổi phá vỡ tương thích phải báo trước 14 ngày."\nschema:\n  - name: ${N}\n    physicalType: table\n    properties:\n${C.map(c=>`      - name: ${c.n}\n        logicalType: ${c.t}\n        required: ${c.req}${c.uq?"\n        unique: true":""}${c.pii?"\n        classification: pii   # mã hóa/che khi xuất ra ngoài":""}${c.en?`\n        quality:\n          - rule: validValues\n            validValues: [${c.en.join(", ")}]`:""}${c.min!=null||c.max!=null?`\n        quality:\n          - rule: range${c.min!=null?`\n            mustBeGreaterOrEqualTo: ${c.min}`:""}${c.max!=null?`\n            mustBeLessOrEqualTo: ${c.max}`:""}`:""}`).join("\n")}\nquality:\n  - rule: rowCount\n    description: Số dòng mỗi ngày\n    mustBeBetween: [${P.vmin}, ${P.vmax}]\nslaProperties:\n  - property: freshness\n    value: ${P.fresh}\n    unit: h\n  - property: retention\n    value: 3\n    unit: y\nsupport:\n  - channel: "#data-${P.dom}"\n    tool: slack\n`;
+  else if(view==="d")out=`version: 2\nmodels:\n  - name: ${N}\n    description: "Contract-enforced model"\n    config:\n      contract:\n        enforced: true\n    tests:\n      - dbt_utils.recency:\n          datepart: hour\n          field: ${(C.find(c=>/timestamp|date/.test(c.t))||{n:"updated_at"}).n}\n          interval: ${P.fresh}\n    columns:\n${C.map(c=>{const t=[];if(c.req)t.push("not_null");if(c.uq)t.push("unique");if(c.en)t.push(`accepted_values:\n              values: [${c.en.map(v=>`'${v}'`).join(", ")}]`);if(c.min!=null||c.max!=null)t.push(`dbt_utils.accepted_range:\n              ${c.min!=null?"min_value: "+c.min:""}${c.min!=null&&c.max!=null?"\n              ":""}${c.max!=null?"max_value: "+c.max:""}`);return`      - name: ${c.n}\n        data_type: ${c.t}${c.pii?"\n        meta: {pii: true}":""}${t.length?"\n        tests:\n"+t.map(x=>"          - "+x).join("\n"):""}`}).join("\n")}\n`;
+  else out=`-- Mỗi truy vấn trả về 0 dòng = đạt\n${C.filter(c=>c.req).map(c=>`-- ${c.n} không được NULL\nSELECT COUNT(*) AS bad FROM ${N} WHERE ${c.n} IS NULL HAVING COUNT(*) > 0;`).join("\n")}\n${C.filter(c=>c.uq).map(c=>`-- ${c.n} phải duy nhất\nSELECT ${c.n}, COUNT(*) FROM ${N} GROUP BY ${c.n} HAVING COUNT(*) > 1;`).join("\n")}\n${C.filter(c=>c.en).map(c=>`-- ${c.n} chỉ nhận giá trị hợp lệ\nSELECT ${c.n}, COUNT(*) FROM ${N} WHERE ${c.n} NOT IN (${c.en.map(v=>`'${v}'`).join(", ")}) GROUP BY ${c.n};`).join("\n")}\n${C.filter(c=>c.min!=null||c.max!=null).map(c=>`-- ${c.n} trong khoảng cho phép\nSELECT * FROM ${N} WHERE ${[c.min!=null?`${c.n} < ${c.min}`:"",c.max!=null?`${c.n} > ${c.max}`:""].filter(Boolean).join(" OR ")};`).join("\n")}\n-- Độ tươi: dữ liệu mới nhất không cũ hơn ${P.fresh} giờ\nSELECT MAX(${(C.find(c=>/timestamp|date/.test(c.t))||{n:"updated_at"}).n}) AS latest FROM ${N}\nHAVING MAX(${(C.find(c=>/timestamp|date/.test(c.t))||{n:"updated_at"}).n}) < CURRENT_TIMESTAMP - INTERVAL '${P.fresh} hours';\n-- Khối lượng hôm qua\nSELECT COUNT(*) FROM ${N} WHERE ${(C.find(c=>/timestamp|date/.test(c.t))||{n:"updated_at"}).n} >= CURRENT_DATE - 1 AND ${(C.find(c=>/timestamp|date/.test(c.t))||{n:"updated_at"}).n} < CURRENT_DATE\nHAVING COUNT(*) NOT BETWEEN ${P.vmin} AND ${P.vmax};\n`;
+  _q(el,".dc-out").textContent=out};
+ cpBtn(el,".dc-cp",()=>_q(el,".dc-out").textContent,"contract.txt");run()}
 });
 
 /* ===== Language Academy engine (shared by zh + en) ===== */
