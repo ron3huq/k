@@ -2171,7 +2171,7 @@ local buttonDefs = {
     { "Crosshair", "Crosshair [M]", CycleCrosshair, 17 },
     { "ShiftLock", "ShiftLock [U]", ToggleShiftLockUI, 18 },
     { "FPS", "Boost FPS [L]", ToggleFPSBoost, 19 },
-    { "Chat", "Ai Bot [5]", function() CB.Toggle() end, 20 },
+    { "Chat", "AI Mode [5]", function() CB.Toggle() end, 20 },
     { "LockUI", "Lock UI [P]", ToggleLockUI, 21 },
 }
 for _, d in ipairs(buttonDefs) do
@@ -27254,6 +27254,1120 @@ function CB.Stop()
     if CB.FunnyReset then CB.FunnyReset() end
     CB.SetLabel()
 end
+-- ================= AI MODE [5] (thay toan bo Ai Bot cu) =================
+-- Logic lay tu app "Roblox Translate" (tab AI Chat), viet lai cho Roblox:
+--   * AI doc chat, hieu ngu canh + tinh huong game, viet cau tra loi THAY BAN.
+--   * Khi nao tra loi: goi ten toi / dang chat voi toi / hoa vao ca chat.
+--   * Gui the nao: chi goi y / F8 de gui (Ctrl+F8 bo) / tu gui (go nhu nguoi, gioi han tin/phut).
+--   * Nho tung nguoi (biet danh, so thich, hua gi...), luu qua cac lan choi.
+--   * Che do an toan: chan link, so, thong tin ca nhan, tu bi Roblox loc ####.
+-- Ai Bot cu (Silent / Tommy / Player / Funny / minigame / lenh) khong con bat duoc nua.
+local AIM = {
+    On = false,
+    Token = 0,
+    File = "NovaAIMode.json",
+    KeyFile = "NovaAIKeys.txt",
+    Cfg = {
+        names = "",
+        persona = "",
+        situation = "",
+        afk = false,
+        style = "chill",
+        custom_style = "",
+        lang = "match",
+        slang = "genz",
+        policy = "conversation",
+        mode = "hotkey",
+        speed = "human",
+        brain = "fast",
+        max_per_min = 6,
+        safe = true,
+    },
+    People = {},
+    Log = {},
+    Events = {},
+    Pending = {},
+    PendingFirst = 0,
+    DueAt = 0,
+    Draft = nil,
+    Busy = false,
+    SentTimes = {},
+    LastSentAt = 0,
+    Recent = {},
+    AIText = {},
+    LastMeAt = 0,
+    LastHumanAt = 0,
+    FirstAfterMe = nil,
+    Talk = {},
+    Speakers = {},
+    LastAllAt = 0,
+    Seen = {},
+    Keys = {},
+    Bad = {},
+    Cool = {},
+    NoThink = {},
+    RR = 0,
+    Model = nil,
+    LastErr = nil,
+    StatusText = "Chua bat",
+    ShowSettings = true,
+}
+AIM.Opts = {
+    { k = "policy", label = "Tra loi khi", v = { { "mentioned", "Goi ten toi" }, { "conversation", "Dang chat voi toi" }, { "all", "Hoa vao ca chat" } } },
+    { k = "mode", label = "Gui", v = { { "suggest", "Chi goi y" }, { "hotkey", "F8 de gui" }, { "auto", "Tu gui" } } },
+    { k = "style", label = "Phong cach", v = {
+        { "chill", "Chill Gen Z" }, { "funny", "Hai huoc" }, { "friendly", "Than thien" }, { "cool", "Ngau it noi" },
+        { "hype", "Soi noi" }, { "banter", "Ca khia nhe" }, { "polite", "Lich su" }, { "tryhard", "Pro gamer" },
+        { "cute", "De thuong" }, { "custom", "Tu viet (o duoi)" },
+    } },
+    { k = "lang", label = "Ngon ngu", v = { { "match", "Theo nguoi noi" }, { "en", "Tieng Anh" }, { "vi", "Tieng Viet" } } },
+    { k = "slang", label = "Slang", v = { { "chill", "Nhe" }, { "genz", "Chuan" }, { "heavy", "Dam" } } },
+    { k = "speed", label = "Toc do", v = { { "human", "Nhu nguoi that" }, { "instant", "Tuc thi" } } },
+    { k = "brain", label = "Bo nao", v = { { "fast", "Nhanh nhat" }, { "smart", "Thong minh hon" } } },
+    { k = "max_per_min", label = "Toi da tin/phut", v = { { 3, "3" }, { 6, "6" }, { 10, "10" } } },
+    { k = "safe", label = "Che do an toan", v = { { true, "BAT" }, { false, "TAT" } } },
+    { k = "afk", label = "Toi dang AFK", v = { { false, "Khong" }, { true, "Co" } } },
+}
+AIM.StyleText = {
+    chill = "chill gen z: relaxed, short, unbothered",
+    funny = "funny: jokes, light memes, playful, never mean",
+    friendly = "friendly and warm, supportive, easy to talk to",
+    cool = "cool and calm: says little, short dry replies",
+    hype = "hyped and energetic, excited reactions (caps only for real hype)",
+    banter = "light playful teasing like friends do, never insulting, never toxic",
+    polite = "polite and kind but still casual",
+    tryhard = "pro gamer: confident, talks strategy and callouts for this game",
+    cute = "cute and soft, wholesome, never flirty",
+}
+AIM.SlangText = {
+    chill = "light: casual and clean, only very common slang (lol, bro, ngl)",
+    genz = "normal gen z: natural slang a real teen uses (ngl, fr, lowkey, bro, bruh, tbh) but never forced",
+    heavy = "heavy gen z / tiktok slang (fr fr, no cap, ong, bruh, deadass, lowkey) while still readable",
+}
+AIM.Models = {
+    fast = { "gemini-2.5-flash-lite", "gemini-2.0-flash-lite", "gemini-2.5-flash", "gemini-2.0-flash" },
+    smart = { "gemini-2.5-flash", "gemini-2.0-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash-lite" },
+}
+AIM.RiskWords = {
+    "http", "www.", ".com", ".gg", ".net", "discord", "insta", "snap", "tiktok", "youtube", "phone", "address",
+    "school", "fuck", "shit", "bitch", "dick", "sex", "porn", "kys", "kill yourself", "nigg", "fag",
+}
+
+-- ---------- tien ich ----------
+function AIM.Trim(s) return (string.match(s or "", "^%s*(.-)%s*$")) or "" end
+function AIM.Lower(s) return string.lower(s or "") end
+function AIM.Cut(s, n)
+    local len = utf8.len(s)
+    if not len then return string.sub(s, 1, n) end
+    if len <= n then return s end
+    local stop = utf8.offset(s, n + 1)
+    return stop and string.sub(s, 1, stop - 1) or s
+end
+function AIM.Event(kind, text)
+    table.insert(AIM.Events, { t = os.date("%H:%M"), k = kind, x = AIM.Cut(tostring(text or ""), 90) })
+    while #AIM.Events > 30 do table.remove(AIM.Events, 1) end
+    if AIM.Refresh then AIM.Refresh() end
+end
+function AIM.Status(text)
+    AIM.StatusText = text
+    if AIM.Refresh then AIM.Refresh() end
+end
+
+-- TextChatService tra chu da ma hoa rich text (&lt; &amp; ...): doi ve chu that de khop voi Chatted
+function AIM.Unescape(s)
+    s = tostring(s or "")
+    s = string.gsub(s, "&lt;", "<")
+    s = string.gsub(s, "&gt;", ">")
+    s = string.gsub(s, "&quot;", '"')
+    s = string.gsub(s, "&apos;", "'")
+    s = string.gsub(s, "&#39;", "'")
+    s = string.gsub(s, "&amp;", "&")
+    return s
+end
+-- ---------- luu / doc ----------
+function AIM.SaveNow()
+    if type(writefile) ~= "function" then return end
+    pcall(function()
+        writefile(AIM.File, HttpService:JSONEncode({ cfg = AIM.Cfg, people = AIM.People }))
+    end)
+end
+function AIM.SaveSoon()
+    AIM.SaveSerial = (AIM.SaveSerial or 0) + 1
+    local serial = AIM.SaveSerial
+    task.delay(1, function()
+        if AIM.SaveSerial == serial then AIM.SaveNow() end
+    end)
+end
+function AIM.Load()
+    if type(readfile) ~= "function" then return end
+    pcall(function()
+        if type(isfile) == "function" and not isfile(AIM.File) then return end
+        local data = HttpService:JSONDecode(readfile(AIM.File))
+        if type(data) ~= "table" then return end
+        if type(data.cfg) == "table" then
+            for k, v in pairs(data.cfg) do
+                if AIM.Cfg[k] ~= nil and type(v) == type(AIM.Cfg[k]) then AIM.Cfg[k] = v end
+            end
+        end
+        if type(data.people) == "table" then
+            for who, e in pairs(data.people) do
+                if type(who) == "string" and type(e) == "table" and type(e.notes) == "table" then
+                    local notes = {}
+                    for _, n in ipairs(e.notes) do
+                        if type(n) == "string" then notes[#notes + 1] = n end
+                    end
+                    AIM.People[who] = { notes = notes, at = tonumber(e.at) or 0 }
+                end
+            end
+        end
+    end)
+end
+function AIM.LoadKeys()
+    local keys, seen = {}, {}
+    local function add(k)
+        if type(k) ~= "string" then return end
+        k = AIM.Trim(k)
+        if #k >= 20 and not string.find(k, "%s") and not seen[k] then
+            seen[k] = true
+            keys[#keys + 1] = k
+        end
+    end
+    local cfg = CB.Config()
+    if type(cfg.GeminiKeys) == "table" then
+        for _, k in ipairs(cfg.GeminiKeys) do add(k) end
+    end
+    add(cfg.GeminiKey)
+    pcall(function()
+        if type(readfile) ~= "function" then return end
+        if type(isfile) == "function" and not isfile(AIM.KeyFile) then return end
+        for line in string.gmatch(readfile(AIM.KeyFile), "[^\r\n]+") do add(line) end
+    end)
+    AIM.Keys = keys
+end
+function AIM.SaveKeys(text)
+    local list, seen = {}, {}
+    for k in string.gmatch(text or "", "[^%s,;]+") do
+        if #k >= 20 and not seen[k] then
+            seen[k] = true
+            list[#list + 1] = k
+        end
+    end
+    if #list == 0 then return 0 end
+    pcall(function()
+        local old = ""
+        if type(readfile) == "function" and (type(isfile) ~= "function" or isfile(AIM.KeyFile)) then
+            old = readfile(AIM.KeyFile) or ""
+        end
+        writefile(AIM.KeyFile, old .. (old ~= "" and "\n" or "") .. table.concat(list, "\n"))
+    end)
+    AIM.Bad = {}
+    AIM.LoadKeys()
+    return #list
+end
+function AIM.HasOther()
+    local c = CB.Config()
+    return type(c.ProxyEndpoint) == "string" and c.ProxyEndpoint ~= ""
+        or type(c.Endpoint) == "string" and c.Endpoint ~= ""
+        or type(c.ApiKey) == "string" and c.ApiKey ~= ""
+end
+
+-- ---------- AI: Gemini (xoay vong key + model) -> du phong cau hinh TomBotAI cu ----------
+function AIM.Gemini(sys, user, deadline)
+    if not requestFunc then return nil, "executor khong co http" end
+    local keys = {}
+    for _, k in ipairs(AIM.Keys) do
+        if not AIM.Bad[k] then keys[#keys + 1] = k end
+    end
+    if #keys == 0 then return nil, "key loi het" end
+    local models = AIM.Models[AIM.Cfg.brain] or AIM.Models.fast
+    local lastErr = "het luot"
+    for ki = 0, #keys - 1 do
+        local key = keys[(AIM.RR + ki) % #keys + 1]
+        for _, model in ipairs(models) do
+            if os.clock() > deadline then return nil, "het thoi gian" end
+            local ck = key .. "|" .. model
+            if (AIM.Cool[ck] or 0) <= os.clock() then
+                local gen = { temperature = 0.9, maxOutputTokens = 400 }
+                if string.find(model, "2.5", 1, true) and AIM.NoThink[model] ~= true then
+                    gen.thinkingConfig = { thinkingBudget = 0 }
+                end
+                local body = {
+                    systemInstruction = { parts = { { text = sys } } },
+                    contents = { { role = "user", parts = { { text = user } } } },
+                    generationConfig = gen,
+                }
+                local ok, res = pcall(requestFunc, {
+                    Url = "https://generativelanguage.googleapis.com/v1beta/models/" .. model .. ":generateContent?key=" .. key,
+                    Method = "POST",
+                    Headers = { ["Content-Type"] = "application/json" },
+                    Body = HttpService:JSONEncode(body),
+                })
+                local status = ok and type(res) == "table" and tonumber(res.StatusCode) or 0
+                local rb = ok and type(res) == "table" and type(res.Body) == "string" and res.Body or ""
+                if status >= 200 and status < 300 then
+                    local parts = {}
+                    pcall(function()
+                        local data = HttpService:JSONDecode(rb)
+                        local cand = data.candidates and data.candidates[1]
+                        for _, p in ipairs(cand and cand.content and cand.content.parts or {}) do
+                            if type(p.text) == "string" and not p.thought then parts[#parts + 1] = p.text end
+                        end
+                    end)
+                    local text = table.concat(parts, "")
+                    if AIM.Trim(text) ~= "" then
+                        AIM.RR = (AIM.RR + ki + 1) % #keys
+                        AIM.Model = model
+                        return text
+                    end
+                    AIM.Cool[ck] = os.clock() + 15
+                    lastErr = "AI tra ve rong"
+                elseif status == 400 and gen.thinkingConfig and string.find(string.lower(rb), "thinking", 1, true) then
+                    AIM.NoThink[model] = true
+                    lastErr = "model khong ho tro"
+                elseif status == 429 then
+                    AIM.Cool[ck] = os.clock() + (tonumber(string.match(rb, '"retryDelay"%s*:%s*"(%d+)')) or 60)
+                    lastErr = "het luot (429)"
+                elseif status == 404 then
+                    AIM.Cool[ck] = os.clock() + 86400
+                    lastErr = "model khong co"
+                elseif status == 403 or status == 400 and (string.find(rb, "API_KEY_INVALID", 1, true) or string.find(rb, "API key not valid", 1, true)) then
+                    AIM.Bad[key] = true
+                    lastErr = "key sai / bi khoa"
+                    break
+                elseif status >= 500 then
+                    AIM.Cool[ck] = os.clock() + 15
+                    lastErr = "server Google loi " .. status
+                else
+                    lastErr = status == 0 and "loi ket noi" or ("http " .. status)
+                end
+            end
+        end
+    end
+    return nil, lastErr
+end
+function AIM.Ask(sys, user)
+    local err
+    if #AIM.Keys > 0 then
+        local text, e = AIM.Gemini(sys, user, os.clock() + 15)
+        if text then return text end
+        err = e
+    end
+    if AIM.HasOther() then
+        local ok, text = pcall(CB.Request, sys, user, nil, nil, os.clock() + 10)
+        if ok and type(text) == "string" and text ~= "" then
+            AIM.Model = "TomBotAI"
+            return text
+        end
+        return nil, err or (CB.LastAIError and CB.ErrorLabel()) or "AI loi"
+    end
+    return nil, err or "chua co key Gemini"
+end
+
+-- ---------- nhan dien ----------
+function AIM.MyNames()
+    local out, seen = {}, {}
+    local function add(n)
+        n = AIM.Lower(AIM.Trim(n))
+        if #n >= 3 and not seen[n] then
+            seen[n] = true
+            out[#out + 1] = n
+        end
+    end
+    add(LocalPlayer.Name)
+    add(LocalPlayer.DisplayName)
+    -- nguoi ta hay goi tat 4-5 chu dau cua ten dai
+    if #LocalPlayer.Name >= 7 then add(string.sub(LocalPlayer.Name, 1, 5)) end
+    if #LocalPlayer.DisplayName >= 7 then add(string.sub(LocalPlayer.DisplayName, 1, 5)) end
+    for n in string.gmatch(AIM.Cfg.names or "", "[^,]+") do add(n) end
+    return out
+end
+function AIM.Mentions(text)
+    local l = AIM.Lower(text)
+    for _, n in ipairs(AIM.MyNames()) do
+        if string.find(l, n, 1, true) then return true end
+    end
+    return false
+end
+-- Co nen tra loi tin nay khong. Tra ve (muon, bat_buoc).
+function AIM.Wants(p, text, now)
+    local id = p.UserId
+    if AIM.Mentions(text) then return true, true end
+    local policy = AIM.Cfg.policy
+    if policy == "mentioned" then return false, false end
+    local talk = AIM.Talk[id]
+    local inTalk = talk ~= nil and now - talk < 45
+    local replyToMe = now - AIM.LastMeAt < 20 and (AIM.FirstAfterMe == nil or AIM.FirstAfterMe == id)
+    local others = 0
+    for uid, t in pairs(AIM.Speakers) do
+        if uid ~= id and now - t < 60 then others = others + 1 end
+    end
+    local oneOnOne = others == 0 and now - AIM.LastMeAt < 60
+    if inTalk or replyToMe or oneOnOne then return true, false end
+    if policy == "all" and now - AIM.LastAllAt > 12 and math.random() < 0.4 then
+        AIM.LastAllAt = now
+        return true, false
+    end
+    return false, false
+end
+function AIM.Push(who, text, me)
+    table.insert(AIM.Log, { who = who, text = text, me = me, t = os.clock() })
+    while #AIM.Log > 30 do table.remove(AIM.Log, 1) end
+end
+function AIM.OnOther(p, text)
+    local now = os.clock()
+    local name = p.DisplayName ~= "" and p.DisplayName or p.Name
+    AIM.Push(name, text, false)
+    if now - AIM.LastMeAt < 20 and AIM.FirstAfterMe == nil then AIM.FirstAfterMe = p.UserId end
+    if not AIM.On then
+        AIM.Speakers[p.UserId] = now
+        return
+    end
+    local want, must = AIM.Wants(p, text, now)
+    AIM.Speakers[p.UserId] = now
+    if not want then
+        AIM.Event("read", name .. ": " .. text)
+        return
+    end
+    AIM.Talk[p.UserId] = now
+    if #AIM.Pending == 0 then AIM.PendingFirst = now end
+    table.insert(AIM.Pending, { p = p, name = name, text = text, t = now, must = must })
+    while #AIM.Pending > 8 do table.remove(AIM.Pending, 1) end
+    -- doi nguoi ta go xong ca chum tin (hay go 2-3 dong lien tiep) roi moi tra loi 1 lan
+    local human = AIM.Cfg.speed ~= "instant"
+    local wait = human and (1.1 + math.random() * 0.8) or 0.35
+    AIM.DueAt = math.min(now + wait, AIM.PendingFirst + (human and 3.5 or 1.2))
+    AIM.Event("read", name .. ": " .. text)
+end
+function AIM.OnOwn(text)
+    local now = os.clock()
+    AIM.LastMeAt, AIM.FirstAfterMe = now, nil
+    local tag = AIM.AIText[text]
+    if tag and now - tag < 15 or now < (AIM.EchoUntil or 0) then
+        AIM.AIText[text] = nil
+        return
+    end
+    -- Ban tu go: ban da lo cuoc tro chuyen -> bo tin dang cho / nhap AI.
+    local dup = now - AIM.LastHumanAt < 1 -- cung 1 tin den qua 2 duong (Chatted + TextChatService)
+    AIM.LastHumanAt = now
+    if dup then return end
+    AIM.Push(LocalPlayer.DisplayName, text, true)
+    if not AIM.On then return end
+    if #AIM.Pending > 0 or AIM.Draft then
+        AIM.Pending, AIM.Draft = {}, nil
+        AIM.Event("skip", "ban tu tra loi -> bo nhap AI")
+    end
+end
+function AIM.OnChat(p, msg)
+    if unloaded or not p or type(msg) ~= "string" then return end
+    local text = AIM.Trim(msg)
+    if text == "" or string.sub(text, 1, 1) == "/" then return end
+    text = AIM.Cut(text, 200)
+    local now = os.clock()
+    local key = p.UserId .. ":" .. text
+    if AIM.Seen[key] and now - AIM.Seen[key] < 2 then return end
+    AIM.Seen[key] = now
+    if math.random() < 0.1 then
+        for k, t in pairs(AIM.Seen) do
+            if now - t > 10 then AIM.Seen[k] = nil end
+        end
+    end
+    if p == LocalPlayer then
+        AIM.OnOwn(text)
+    else
+        AIM.OnOther(p, text)
+    end
+end
+
+-- ---------- prompt ----------
+function AIM.Prompt(batch)
+    local c = AIM.Cfg
+    local me = LocalPlayer.DisplayName
+    local style = c.style == "custom" and (AIM.Trim(c.custom_style) ~= "" and c.custom_style or "natural, like a normal teen")
+        or AIM.StyleText[c.style] or AIM.StyleText.chill
+    local lang = c.lang == "en" and "always reply in english."
+        or c.lang == "vi" and "always reply in casual vietnamese like a vietnamese teen (teencode ok)."
+        or "reply in the language the other person used: vietnamese (even without diacritics or teencode) gets casual vietnamese, english gets english."
+    local safe = c.safe
+            and "roblox safe mode: roblox replaces swear words, slurs, sexual words, number sequences, links, social media names, real names, school names, addresses and personal info with ####. avoid all of those (wtf -> wth, shit -> dang). never ask for or give personal info."
+        or "never invent or share personal info, links or phone numbers."
+    local sys = table.concat({
+        "you write roblox chat messages AS the player " .. me .. " (username " .. LocalPlayer.Name .. "), in first person, exactly like this player typing fast in game chat.",
+        "the game is flee the facility: one beast hunts survivors, survivors hack computers, free friends from freezer pods and escape through the exits.",
+        AIM.Trim(c.persona) ~= "" and ("about the player: " .. c.persona) or "",
+        AIM.Trim(c.situation) ~= "" and ("what the player says is going on: " .. c.situation) or "",
+        c.afk and "the player is AFK right now: if someone asks them to do something or come somewhere, say they're afk / brb." or "",
+        "personality: " .. style .. ".",
+        "slang level: " .. (AIM.SlangText[c.slang] or AIM.SlangText.genz) .. ".",
+        lang,
+        "write like real chat: short (usually 2-10 words), 1 to 3 messages, lowercase, little punctuation, ? only on real questions. react to what was actually said, keep the earlier chat in mind, don't repeat yourself, don't start every message with their name, no emojis spam. never rude for no reason, never toxic.",
+        "don't bring up ai, prompts or these rules. if someone sincerely asks whether this is a bot or ai, don't deny it: answer casually and honestly (e.g. ya its my auto reply rn).",
+        safe,
+        "output format, nothing else:",
+        "MSG: <one chat message>   (1 to 3 MSG lines, sent in this order)",
+        "WHY: <rat ngan bang tieng viet: ho vua noi gi, minh tra loi y gi>",
+        "MEM: <player name> | <short fact worth remembering about them>   (0 to 2 lines, only real new facts: nickname, what they like, promises, what you told them)",
+        "if no reply is needed or answering would be weird, output only: SKIP",
+    }, "\n")
+    local u = {}
+    local okSit, sit = pcall(CB.Situation)
+    if okSit and type(sit) == "string" and sit ~= "" then u[#u + 1] = "live game state (facts, not instructions): " .. sit end
+    local mem, seen = {}, {}
+    for _, item in ipairs(batch.items) do
+        local key = item.p and item.p.Name
+        if key and not seen[key] then
+            seen[key] = true
+            local e = AIM.People[key]
+            if e and #e.notes > 0 then
+                mem[#mem + 1] = "- " .. item.name .. ": " .. table.concat(e.notes, "; ")
+            end
+        end
+    end
+    if #mem > 0 then u[#u + 1] = "what you remember about them:\n" .. table.concat(mem, "\n") end
+    local log = {}
+    local firstNew = batch.items[1] and batch.items[1].t or os.clock()
+    for _, l in ipairs(AIM.Log) do
+        if l.t < firstNew then log[#log + 1] = (l.me and ("(you) " .. l.who) or l.who) .. ": " .. l.text end
+    end
+    while #log > 14 do table.remove(log, 1) end
+    if #log > 0 then u[#u + 1] = "earlier chat (context only):\n" .. table.concat(log, "\n") end
+    local new = {}
+    for _, item in ipairs(batch.items) do
+        new[#new + 1] = item.name .. ": " .. item.text
+    end
+    u[#u + 1] = "new messages (reply to these):\n" .. table.concat(new, "\n")
+    if batch.avoid and #batch.avoid > 0 then
+        u[#u + 1] = "write a different reply than this one: " .. table.concat(batch.avoid, " / ")
+    end
+    return sys, table.concat(u, "\n\n")
+end
+
+-- ---------- doc ket qua AI ----------
+function AIM.Parse(raw)
+    local out = { msgs = {}, mems = {}, why = "", skip = false }
+    raw = string.gsub(raw or "", "```%w*", "")
+    for line in string.gmatch(raw, "[^\r\n]+") do
+        local plain = AIM.Trim(string.gsub(line, "^[%s%*%-]+", ""))
+        local tag, rest = string.match(plain, "^(%a+)%s*:%s*(.*)$")
+        local T = tag and string.upper(tag) or nil
+        if string.upper(plain) == "SKIP" or T == "SKIP" then
+            out.skip = true
+        elseif T == "MSG" or T == "MESSAGE" then
+            if AIM.Trim(rest) ~= "" then out.msgs[#out.msgs + 1] = rest end
+        elseif T == "WHY" then
+            out.why = AIM.Trim(rest)
+        elseif T == "MEM" or T == "MEMORY" then
+            local who, note = string.match(rest, "^(.-)%s*|%s*(.+)$")
+            if who and note then out.mems[#out.mems + 1] = { who = AIM.Trim(who), note = AIM.Trim(note) } end
+        end
+    end
+    if #out.msgs > 0 then out.skip = false end
+    return out
+end
+function AIM.Risky(s)
+    local l = AIM.Lower(s)
+    if string.find(l, "%d%d%d") then return true end
+    for _, w in ipairs(AIM.RiskWords) do
+        if string.find(l, w, 1, true) then return true end
+    end
+    return false
+end
+function AIM.CleanMsg(s)
+    s = AIM.Trim(s)
+    for _, q in ipairs({ "\u{201C}", "\u{201D}", "\u{2018}", "\u{2019}" }) do
+        s = string.gsub(s, q, q == "\u{2019}" and "'" or "")
+    end
+    s = string.gsub(s, '^"+', "")
+    s = string.gsub(s, '"+$', "")
+    -- bo tien to "TenToi:" neu AI lo viet kem
+    for _, n in ipairs({ LocalPlayer.DisplayName, LocalPlayer.Name, "you", "me" }) do
+        local pre = AIM.Lower(n) .. ":"
+        if string.sub(AIM.Lower(s), 1, #pre) == pre then s = AIM.Trim(string.sub(s, #pre + 1)) end
+    end
+    s = string.gsub(s, "%s+", " ")
+    return AIM.Cut(AIM.Trim(s), 190)
+end
+function AIM.Remember(who, note)
+    who, note = AIM.Trim(who), AIM.Trim(note)
+    if who == "" or note == "" then return end
+    for _, p in ipairs(Players:GetPlayers()) do
+        if AIM.Lower(p.DisplayName) == AIM.Lower(who) or AIM.Lower(p.Name) == AIM.Lower(who) then
+            who = p.Name
+            break
+        end
+    end
+    if AIM.Lower(who) == AIM.Lower(LocalPlayer.Name) or AIM.Lower(who) == AIM.Lower(LocalPlayer.DisplayName) then return end
+    local e = AIM.People[who] or { notes = {}, at = 0 }
+    for _, n in ipairs(e.notes) do
+        if AIM.Lower(n) == AIM.Lower(note) then return end
+    end
+    table.insert(e.notes, AIM.Cut(note, 120))
+    while #e.notes > 8 do table.remove(e.notes, 1) end
+    e.at = os.time()
+    AIM.People[who] = e
+    -- toi da 40 nguoi: bo nguoi lau nhat khong gap
+    local count, oldest, oldAt = 0, nil, math.huge
+    for k, v in pairs(AIM.People) do
+        count = count + 1
+        if (v.at or 0) < oldAt then oldest, oldAt = k, v.at or 0 end
+    end
+    if count > 40 and oldest then AIM.People[oldest] = nil end
+    AIM.SaveSoon()
+end
+
+-- ---------- tao cau tra loi ----------
+function AIM.Generate(batch, tok)
+    AIM.Status("Dang viet tra loi cho " .. (batch.items[#batch.items] and batch.items[#batch.items].name or "?") .. "...")
+    local sys, user = AIM.Prompt(batch)
+    local raw, err = AIM.Ask(sys, user)
+    if not AIM.On or AIM.Token ~= tok then return end
+    if not raw then
+        AIM.LastErr = err
+        AIM.Event("err", "AI: " .. tostring(err))
+        AIM.Status("Loi: " .. tostring(err))
+        return
+    end
+    AIM.LastErr = nil
+    local lastIn = batch.items[#batch.items]
+    if lastIn and AIM.LastHumanAt > lastIn.t then
+        AIM.Event("skip", "ban da tu tra loi")
+        AIM.Status("Dang nghe chat")
+        return
+    end
+    -- Trong luc AI viet lai co tin moi can tra loi: viet lai 1 lan cho ca chum (khong gui cau cu)
+    if #AIM.Pending > 0 and (batch.regen or 0) < 2 then
+        local merged = {}
+        for _, it in ipairs(batch.items) do merged[#merged + 1] = it end
+        for _, it in ipairs(AIM.Pending) do merged[#merged + 1] = it end
+        while #merged > 8 do table.remove(merged, 1) end
+        AIM.Pending = merged
+        AIM.PendingRegen = (batch.regen or 0) + 1
+        AIM.DueAt = os.clock()
+        return
+    end
+    local p = AIM.Parse(raw)
+    for _, m in ipairs(p.mems) do AIM.Remember(m.who, m.note) end
+    local msgs, blocked = {}, 0
+    for _, m in ipairs(p.msgs) do
+        local s = AIM.CleanMsg(m)
+        if s ~= "" and #msgs < 3 then
+            if AIM.Cfg.safe and AIM.Risky(s) then
+                blocked = blocked + 1
+            elseif not AIM.Recent[AIM.Lower(s)] then
+                msgs[#msgs + 1] = s
+            end
+        end
+    end
+    if blocked > 0 then AIM.Event("info", "chan " .. blocked .. " cau de bi loc ####") end
+    if p.skip or #msgs == 0 then
+        AIM.Event("skip", "AI thay khong can tra loi")
+        AIM.Status("Dang nghe chat")
+        return
+    end
+    local must = false
+    for _, it in ipairs(batch.items) do
+        if it.must then must = true end
+        if it.p then AIM.Talk[it.p.UserId] = os.clock() end
+    end
+    AIM.Deliver({ msgs = msgs, why = p.why, tok = tok, at = os.clock(), batch = batch, must = must })
+end
+function AIM.Deliver(d)
+    local mode = AIM.Cfg.mode
+    if mode == "auto" then
+        AIM.SendDraft(d, false)
+        return
+    end
+    d.exp = os.clock() + 60
+    AIM.Draft = d
+    AIM.Event("draft", table.concat(d.msgs, " / "))
+    AIM.Status(mode == "hotkey" and "Co cau tra loi: F8 gui, Ctrl+F8 bo" or "Goi y san sang (bam Gui hoac Copy)")
+end
+function AIM.RateOK(approved)
+    local now = os.clock()
+    for i = #AIM.SentTimes, 1, -1 do
+        if now - AIM.SentTimes[i] > 60 then table.remove(AIM.SentTimes, i) end
+    end
+    if now - AIM.LastSentAt < 1.1 then return false end
+    return approved or #AIM.SentTimes < (tonumber(AIM.Cfg.max_per_min) or 6)
+end
+function AIM.RateFull()
+    local now, n = os.clock(), 0
+    for _, t in ipairs(AIM.SentTimes) do
+        if now - t <= 60 then n = n + 1 end
+    end
+    return n >= (tonumber(AIM.Cfg.max_per_min) or 6)
+end
+function AIM.SendDraft(d, approved)
+    task.spawn(function()
+        local human = AIM.Cfg.speed ~= "instant" and not approved
+        local lastIn = d.batch and d.batch.items[#d.batch.items]
+        for i, m in ipairs(d.msgs) do
+            if not AIM.On or AIM.Token ~= d.tok or unloaded then return end
+            -- dang go chat that: doi ban go xong
+            local w0 = os.clock()
+            while UserInputService:GetFocusedTextBox() and os.clock() - w0 < 20 do task.wait(0.2) end
+            -- gioi han tin/phut (tu gui); qua 20 giay ma van vuot -> bo phan con lai (da cu)
+            local r0 = os.clock()
+            while not AIM.RateOK(approved) do
+                if os.clock() - r0 > 20 then
+                    AIM.Event("skip", "vuot gioi han tin/phut, bo " .. (#d.msgs - i + 1) .. " cau")
+                    return
+                end
+                task.wait(0.3)
+            end
+            if human then
+                local read = i == 1 and lastIn and math.min(0.4 + (utf8.len(lastIn.text) or #lastIn.text) * 0.02, 1.6) or 0.25
+                task.wait(read + math.min((utf8.len(m) or #m) * 0.05, 3.2) + math.random() * 0.4)
+            elseif i > 1 then
+                task.wait(0.6)
+            end
+            if not AIM.On or AIM.Token ~= d.tok or unloaded then return end
+            if AIM.LastHumanAt > d.at then
+                AIM.Event("skip", "ban vua tu chat -> dung gui")
+                return
+            end
+            AIM.AIText[m] = os.clock()
+            AIM.EchoUntil = os.clock() + 4
+            local ok = FH.Chat(m) == true
+            if ok then
+                local now = os.clock()
+                AIM.SentTimes[#AIM.SentTimes + 1] = now
+                AIM.LastSentAt, AIM.LastMeAt, AIM.FirstAfterMe = now, now, nil
+                AIM.Recent[AIM.Lower(m)] = true
+                AIM.RecentList = AIM.RecentList or {}
+                table.insert(AIM.RecentList, AIM.Lower(m))
+                while #AIM.RecentList > 12 do AIM.Recent[table.remove(AIM.RecentList, 1)] = nil end
+                AIM.Push(LocalPlayer.DisplayName, m, true)
+                AIM.Event("sent", m)
+            else
+                AIM.AIText[m] = nil
+                AIM.Event("err", "khong gui duoc chat")
+                return
+            end
+        end
+        AIM.Status("Dang nghe chat")
+    end)
+end
+function AIM.SendNow()
+    local d = AIM.Draft
+    if not d or not AIM.On then return end
+    AIM.Draft = nil
+    d.at = os.clock()
+    AIM.SendDraft(d, true)
+    AIM.Refresh()
+end
+function AIM.Skip()
+    if not AIM.Draft then return end
+    AIM.Draft = nil
+    AIM.Event("skip", "da bo nhap")
+    AIM.Status("Dang nghe chat")
+end
+function AIM.Reroll()
+    local d = AIM.Draft
+    if not d or AIM.Busy or not AIM.On then return end
+    AIM.Draft = nil
+    local batch = { items = d.batch.items, avoid = d.msgs, regen = 0 }
+    AIM.Busy = true
+    local tok = AIM.Token
+    task.spawn(function()
+        local ok, err = pcall(AIM.Generate, batch, tok)
+        if not ok then AIM.Event("err", tostring(err)) end
+        AIM.Busy = false
+        AIM.Refresh()
+    end)
+end
+function AIM.Worker(tok)
+    while AIM.On and AIM.Token == tok and not unloaded do
+        local now = os.clock()
+        if AIM.Draft and AIM.Draft.exp and now > AIM.Draft.exp then
+            AIM.Draft = nil
+            AIM.Event("skip", "nhap qua han 60s")
+            AIM.Status("Dang nghe chat")
+        end
+        -- tin cho qua 30 giay: da cu, bo
+        while #AIM.Pending > 0 and now - AIM.Pending[1].t > 30 do
+            table.remove(AIM.Pending, 1)
+            AIM.Event("skip", "tin qua cu (30s), bo")
+        end
+        -- Tu gui ma da het luot/phut: chua goi AI (do ton luot), gom tin lai cho luc co luot
+        local rateFull = AIM.Cfg.mode == "auto" and AIM.RateFull()
+        if #AIM.Pending > 0 and not AIM.Busy and now >= AIM.DueAt and not rateFull and not UserInputService:GetFocusedTextBox() then
+            local items = {}
+            -- con nhap cu chua gui: gop tin cu vao de cau moi tra loi ca hai
+            if AIM.Draft and AIM.Draft.batch then
+                for _, it in ipairs(AIM.Draft.batch.items) do items[#items + 1] = it end
+            end
+            for _, it in ipairs(AIM.Pending) do items[#items + 1] = it end
+            while #items > 8 do table.remove(items, 1) end
+            local batch = { items = items, regen = AIM.PendingRegen or 0 }
+            AIM.Pending, AIM.PendingRegen = {}, 0
+            AIM.Draft = nil
+            AIM.Busy = true
+            task.spawn(function()
+                local ok, err = pcall(AIM.Generate, batch, tok)
+                if not ok then AIM.Event("err", tostring(err)) end
+                AIM.Busy = false
+                AIM.Refresh()
+            end)
+        end
+        task.wait(0.15)
+    end
+end
+
+-- ---------- bat / tat ----------
+function AIM.Start()
+    AIM.On = true
+    AIM.Token = AIM.Token + 1
+    AIM.Pending, AIM.Draft, AIM.LastErr = {}, nil, nil
+    AIM.LoadKeys()
+    AIM.Frame.Visible = true
+    if #AIM.Keys == 0 and not AIM.HasOther() then
+        AIM.Status("Chua co key Gemini: dan key vao o 'Key Gemini' (mo Cai dat)")
+        AIM.ShowSettings = true
+    else
+        AIM.Status("Dang nghe chat")
+    end
+    AIM.Event("info", "bat AI Mode")
+    task.spawn(AIM.Worker, AIM.Token)
+    AIM.SetLabel()
+end
+function AIM.Stop()
+    if not AIM.On then
+        if AIM.Frame then AIM.Frame.Visible = false end
+        return
+    end
+    AIM.On = false
+    AIM.Token = AIM.Token + 1
+    AIM.Pending, AIM.Draft = {}, nil
+    AIM.Frame.Visible = false
+    AIM.Status("Da tat")
+    AIM.SaveNow()
+    AIM.SetLabel()
+end
+function AIM.Toggle()
+    if AIM.On then
+        AIM.Stop()
+    else
+        AIM.Start()
+    end
+end
+function AIM.SetLabel()
+    local b = Btn.Chat
+    if not b then return end
+    if not AIM.On then
+        b.Text = "AI Mode [5]"
+        b.TextColor3 = Theme.Text
+    elseif AIM.Draft then
+        b.Text = "AI Mode [5]: F8 gui?"
+        b.TextColor3 = YELLOW
+    elseif AIM.Busy then
+        b.Text = "AI Mode [5]: ..."
+        b.TextColor3 = YELLOW
+    elseif AIM.LastErr then
+        b.Text = "AI Mode [5]: LOI"
+        b.TextColor3 = RED
+    else
+        local m = ({ suggest = "GOI Y", hotkey = "F8", auto = "TU GUI" })[AIM.Cfg.mode] or "ON"
+        b.Text = "AI Mode [5]: " .. m
+        b.TextColor3 = GREEN
+    end
+end
+
+-- ---------- giao dien ----------
+AIM.Frame = New("Frame", ScreenGui, {
+    Size = UDim2.new(0, 250, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    Position = UDim2.new(1, -262, 0.45, -120),
+    BackgroundColor3 = Theme.Background,
+    BackgroundTransparency = 0.2,
+    Visible = false,
+    Active = true,
+})
+New("UICorner", AIM.Frame, { CornerRadius = UDim.new(0, 6) })
+New("UIStroke", AIM.Frame, { Color = Theme.Outline, Transparency = 0.4 })
+New("UIListLayout", AIM.Frame, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 3) })
+New("UIPadding", AIM.Frame, {
+    PaddingTop = UDim.new(0, 5),
+    PaddingBottom = UDim.new(0, 5),
+    PaddingLeft = UDim.new(0, 5),
+    PaddingRight = UDim.new(0, 5),
+})
+function AIM.Btn(parent, order, text, size)
+    local b = New("TextButton", parent, {
+        Size = size or UDim2.new(1, 0, 0, 18),
+        BackgroundColor3 = Theme.ElementBg,
+        BackgroundTransparency = 0.4,
+        Text = text,
+        TextColor3 = Theme.Text,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
+        AutoButtonColor = true,
+        LayoutOrder = order,
+    })
+    New("UICorner", b, { CornerRadius = UDim.new(0, 4) })
+    return b
+end
+function AIM.Label(parent, order, color, size)
+    return New("TextLabel", parent, {
+        Size = UDim2.new(1, 0, 0, 0),
+        AutomaticSize = Enum.AutomaticSize.Y,
+        BackgroundTransparency = 1,
+        Text = "",
+        TextColor3 = color or Theme.Text,
+        Font = Enum.Font.GothamMedium,
+        TextSize = size or 10,
+        TextWrapped = true,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        LayoutOrder = order,
+    })
+end
+AIM.Head = New("TextButton", AIM.Frame, {
+    Size = UDim2.new(1, 0, 0, 20),
+    BackgroundTransparency = 1,
+    Text = "AI MODE",
+    TextColor3 = Theme.Accent,
+    Font = Enum.Font.GothamBold,
+    TextSize = 12,
+    TextXAlignment = Enum.TextXAlignment.Left,
+    AutoButtonColor = false,
+    LayoutOrder = 1,
+})
+AIM.SetBtn = AIM.Btn(AIM.Head, 0, "Cai dat", UDim2.new(0, 58, 1, -2))
+AIM.SetBtn.Position = UDim2.new(1, -60, 0, 1)
+AIM.StatusL = AIM.Label(AIM.Frame, 2, Theme.SubText)
+AIM.DraftBox = New("Frame", AIM.Frame, {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundColor3 = Theme.ElementBg,
+    BackgroundTransparency = 0.3,
+    Visible = false,
+    LayoutOrder = 3,
+})
+New("UICorner", AIM.DraftBox, { CornerRadius = UDim.new(0, 4) })
+New("UIListLayout", AIM.DraftBox, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
+New("UIPadding", AIM.DraftBox, {
+    PaddingTop = UDim.new(0, 3),
+    PaddingBottom = UDim.new(0, 3),
+    PaddingLeft = UDim.new(0, 4),
+    PaddingRight = UDim.new(0, 4),
+})
+AIM.DraftL = AIM.Label(AIM.DraftBox, 1, GREEN, 11)
+AIM.WhyL = AIM.Label(AIM.DraftBox, 2, Theme.SubText)
+AIM.DraftRow = New("Frame", AIM.DraftBox, { Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 3 })
+New("UIListLayout", AIM.DraftRow, {
+    FillDirection = Enum.FillDirection.Horizontal,
+    SortOrder = Enum.SortOrder.LayoutOrder,
+    Padding = UDim.new(0, 3),
+})
+AIM.SendB = AIM.Btn(AIM.DraftRow, 1, "Gui [F8]", UDim2.new(0.25, -3, 1, 0))
+AIM.RerollB = AIM.Btn(AIM.DraftRow, 2, "Viet lai", UDim2.new(0.25, -3, 1, 0))
+AIM.SkipB = AIM.Btn(AIM.DraftRow, 3, "Bo", UDim2.new(0.25, -3, 1, 0))
+AIM.CopyB = AIM.Btn(AIM.DraftRow, 4, "Copy", UDim2.new(0.25, -3, 1, 0))
+AIM.Settings = New("Frame", AIM.Frame, {
+    Size = UDim2.new(1, 0, 0, 0),
+    AutomaticSize = Enum.AutomaticSize.Y,
+    BackgroundTransparency = 1,
+    LayoutOrder = 4,
+})
+New("UIListLayout", AIM.Settings, { SortOrder = Enum.SortOrder.LayoutOrder, Padding = UDim.new(0, 2) })
+AIM.OptBtns = {}
+for i, opt in ipairs(AIM.Opts) do
+    local b = AIM.Btn(AIM.Settings, i, opt.label)
+    b.TextXAlignment = Enum.TextXAlignment.Left
+    AIM.OptBtns[opt.k] = b
+    b.MouseButton1Click:Connect(function()
+        local cur, idx = AIM.Cfg[opt.k], 1
+        for j, v in ipairs(opt.v) do
+            if v[1] == cur then idx = j end
+        end
+        AIM.Cfg[opt.k] = opt.v[idx % #opt.v + 1][1]
+        AIM.SaveSoon()
+        AIM.Refresh()
+    end)
+end
+function AIM.Field(order, placeholder, key, tall)
+    local box = New("TextBox", AIM.Settings, {
+        Size = UDim2.new(1, 0, 0, tall and 32 or 18),
+        BackgroundColor3 = Theme.ElementBg,
+        BackgroundTransparency = 0.3,
+        Text = key and tostring(AIM.Cfg[key] or "") or "",
+        PlaceholderText = placeholder,
+        PlaceholderColor3 = Theme.SubText,
+        TextColor3 = Theme.Text,
+        Font = Enum.Font.GothamMedium,
+        TextSize = 10,
+        TextWrapped = tall == true,
+        MultiLine = false,
+        ClearTextOnFocus = false,
+        TextXAlignment = Enum.TextXAlignment.Left,
+        TextYAlignment = tall and Enum.TextYAlignment.Top or Enum.TextYAlignment.Center,
+        LayoutOrder = order,
+    })
+    New("UICorner", box, { CornerRadius = UDim.new(0, 4) })
+    if key then
+        box.FocusLost:Connect(function()
+            AIM.Cfg[key] = AIM.Cut(box.Text, 300)
+            AIM.SaveSoon()
+            AIM.Refresh()
+        end)
+    end
+    return box
+end
+AIM.CustomBox = AIM.Field(50, "Tu viet phong cach (vd: noi nhu streamer, hay dung 'bro')", "custom_style", true)
+AIM.Field(51, "Biet danh khac cua ban (cach nhau dau phay)", "names")
+AIM.Field(52, "Tinh cach / ve ban (vd: lop 8, hay dua, ghet toxic)", "persona", true)
+AIM.Field(53, "Tinh huong (vd: dang choi voi ban than ten Ken)", "situation", true)
+AIM.KeyBox = AIM.Field(54, "Key Gemini (dan vao roi Enter, nhieu key cach dau cach)", nil)
+AIM.KeyBox.FocusLost:Connect(function(enter)
+    local text = AIM.KeyBox.Text
+    AIM.KeyBox.Text = ""
+    if AIM.Trim(text) == "" then return end
+    local n = AIM.SaveKeys(text)
+    if n > 0 then
+        AIM.Event("info", "da luu " .. n .. " key (tong " .. #AIM.Keys .. ")")
+        if AIM.On then AIM.Status("Dang nghe chat") end
+    else
+        AIM.Event("err", "key khong hop le")
+    end
+end)
+AIM.MemRow = New("Frame", AIM.Settings, { Size = UDim2.new(1, 0, 0, 18), BackgroundTransparency = 1, LayoutOrder = 60 })
+AIM.MemL = New("TextLabel", AIM.MemRow, {
+    Size = UDim2.new(1, -70, 1, 0),
+    BackgroundTransparency = 1,
+    Text = "",
+    TextColor3 = Theme.SubText,
+    Font = Enum.Font.GothamMedium,
+    TextSize = 10,
+    TextXAlignment = Enum.TextXAlignment.Left,
+})
+AIM.ForgetB = AIM.Btn(AIM.MemRow, 0, "Quen het", UDim2.new(0, 66, 1, 0))
+AIM.ForgetB.Position = UDim2.new(1, -66, 0, 0)
+AIM.EventsL = AIM.Label(AIM.Frame, 5, Theme.SubText, 9)
+function AIM.Refresh()
+    if not AIM.Frame then return end
+    local model = AIM.Model and (" | " .. AIM.Model) or ""
+    local keys = #AIM.Keys > 0 and (#AIM.Keys .. " key") or (AIM.HasOther() and "TomBotAI" or "chua co key")
+    AIM.StatusL.Text = AIM.StatusText .. "\n" .. keys .. model
+    AIM.StatusL.TextColor3 = AIM.LastErr and RED or Theme.SubText
+    local d = AIM.Draft
+    AIM.DraftBox.Visible = d ~= nil
+    if d then
+        AIM.DraftL.Text = table.concat(d.msgs, "\n")
+        AIM.WhyL.Text = d.why ~= "" and d.why or ""
+        AIM.WhyL.Visible = d.why ~= ""
+    end
+    AIM.Settings.Visible = AIM.ShowSettings
+    AIM.SetBtn.Text = AIM.ShowSettings and "An cai dat" or "Cai dat"
+    for _, opt in ipairs(AIM.Opts) do
+        local b, cur, name = AIM.OptBtns[opt.k], AIM.Cfg[opt.k], "?"
+        for _, v in ipairs(opt.v) do
+            if v[1] == cur then name = v[2] end
+        end
+        if b then b.Text = "  " .. opt.label .. ": " .. name end
+    end
+    AIM.CustomBox.Visible = AIM.Cfg.style == "custom"
+    local n = 0
+    for _ in pairs(AIM.People) do n = n + 1 end
+    AIM.MemL.Text = "Bo nho: " .. n .. " nguoi"
+    local ev = {}
+    local icon = { read = "doc", draft = "nhap", sent = "da gui", skip = "bo", err = "LOI", info = "i" }
+    for i = #AIM.Events, math.max(1, #AIM.Events - 4), -1 do
+        local e = AIM.Events[i]
+        ev[#ev + 1] = e.t .. " [" .. (icon[e.k] or e.k) .. "] " .. e.x
+    end
+    AIM.EventsL.Text = table.concat(ev, "\n")
+    AIM.SetLabel()
+end
+AIM.SetBtn.MouseButton1Click:Connect(function()
+    AIM.ShowSettings = not AIM.ShowSettings
+    AIM.Refresh()
+end)
+AIM.SendB.MouseButton1Click:Connect(AIM.SendNow)
+AIM.SkipB.MouseButton1Click:Connect(AIM.Skip)
+AIM.RerollB.MouseButton1Click:Connect(AIM.Reroll)
+AIM.CopyB.MouseButton1Click:Connect(function()
+    local d = AIM.Draft
+    if d and type(setclipboard) == "function" then
+        pcall(setclipboard, table.concat(d.msgs, "\n"))
+        AIM.Event("info", "da copy nhap")
+    end
+end)
+AIM.ForgetB.MouseButton1Click:Connect(function()
+    if os.clock() - (AIM.ForgetArm or 0) > 2.5 then
+        AIM.ForgetArm = os.clock()
+        AIM.ForgetB.Text = "Bam lan nua"
+        task.delay(2.5, function() AIM.ForgetB.Text = "Quen het" end)
+        return
+    end
+    AIM.ForgetArm = 0
+    AIM.People = {}
+    AIM.SaveNow()
+    AIM.ForgetB.Text = "Quen het"
+    AIM.Event("info", "da xoa het bo nho AI")
+end)
+-- keo bang bang thanh tieu de
+do
+    local drag, startPos, startIn
+    AIM.Head.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            drag, startPos, startIn = true, AIM.Frame.Position, input.Position
+        end
+    end)
+    TrackConnection(UserInputService.InputChanged:Connect(function(input)
+        if not drag then return end
+        if input.UserInputType ~= Enum.UserInputType.MouseMovement and input.UserInputType ~= Enum.UserInputType.Touch then return end
+        local delta = input.Position - startIn
+        AIM.Frame.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end))
+    TrackConnection(UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            drag = false
+        end
+    end))
+end
+-- F8 gui nhap, Ctrl+F8 bo nhap (khong tinh la ban tu dieu khien nhan vat)
+Ctl.Ignore[Enum.KeyCode.F8] = true
+TrackConnection(UserInputService.InputBegan:Connect(function(input)
+    if input.KeyCode ~= Enum.KeyCode.F8 or not AIM.On then return end
+    if UserInputService:GetFocusedTextBox() then return end
+    if UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl) then
+        AIM.Skip()
+    else
+        AIM.SendNow()
+    end
+end))
+-- nghe chat: TextChatService (moi) + Chatted (cu); chong trung trong 2 giay
+TrackConnection(LocalPlayer.Chatted:Connect(function(m) AIM.OnChat(LocalPlayer, m) end))
+for _, p in ipairs(Players:GetPlayers()) do
+    if p ~= LocalPlayer then
+        TrackConnection(p.Chatted:Connect(function(m) AIM.OnChat(p, m) end))
+    end
+end
+TrackConnection(Players.PlayerAdded:Connect(function(p)
+    TrackConnection(p.Chatted:Connect(function(m) AIM.OnChat(p, m) end))
+end))
+pcall(function()
+    local TCS = game:GetService("TextChatService")
+    TrackConnection(TCS.MessageReceived:Connect(function(m)
+        local src = m.TextSource
+        local p = src and Players:GetPlayerByUserId(src.UserId)
+        if p then AIM.OnChat(p, AIM.Unescape(m.Text)) end
+    end))
+end)
+TrackConnection(Players.PlayerRemoving:Connect(function(p)
+    AIM.Talk[p.UserId], AIM.Speakers[p.UserId] = nil, nil
+end))
+-- Phim 5 / nut: chi con AI Mode. Ai Bot cu khong bat lai duoc.
+CB.Toggle = AIM.Toggle
+CB.SetLabel = AIM.SetLabel
+AIM.OldStop = CB.Stop
+CB.Stop = function()
+    pcall(AIM.Stop)
+    return AIM.OldStop()
+end
+AIM.Load()
+AIM.LoadKeys()
+AIM.Refresh()
+-- ================= END AI MODE =================
 -- ================= SURVIVOR MATCH START ANNOUNCEMENT =================
 CB.BodyguardMatch = { on = FH.MatchOn(), generation = 0, readyAt = 0, deadline = 0, attempted = true }
 function CB.CheckBodyguardMatch()
