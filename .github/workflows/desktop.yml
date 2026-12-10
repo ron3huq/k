@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pages: write
 
 jobs:
   build:
@@ -61,3 +62,11 @@ jobs:
           gh release delete desktop-latest --yes --cleanup-tag 2>$null
           $notes = "Roblox Translate cho Windows: dịch + AI Chat (khoanh vùng chat, AI trả lời hộ, Roblox PC / MuMu / Discord). Tải RobloxTranslate.exe, bấm đúp để chạy. Nếu Windows hiện 'Windows protected your PC': bấm More info -> Run anyway. Build từ commit ${{ github.sha }}."
           gh release create desktop-latest ai-chat/dist/RobloxTranslate.exe --title "Roblox Translate (Windows)" --notes "$notes" --target ${{ github.sha }} --latest
+
+  pages:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rebuild GitHub Pages (web app)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/pages/builds || echo "pages build request failed"
