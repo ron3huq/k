@@ -27310,7 +27310,8 @@ local AIM = {
     Model = nil,
     LastErr = nil,
     StatusText = "Chua bat",
-    ShowSettings = true,
+    ShowSettings = false,
+    PanelOn = true,
 }
 AIM.Opts = {
     { k = "policy", label = "Tra loi khi", v = { { "mentioned", "Goi ten toi" }, { "conversation", "Dang chat voi toi" }, { "all", "Hoa vao ca chat" } } },
@@ -27422,6 +27423,52 @@ function AIM.Load()
         end
     end)
 end
+-- Cau hinh dat truoc khi load script:  getgenv().AIMode = { GeminiKeys = {...}, Mode = "hotkey", ... }
+-- (xem file AIMode_config_mau.lua). Gia tri o day duoc ap moi lan load, de len cai dat da luu.
+function AIM.PreCfg()
+    local g
+    if type(getgenv) == "function" then
+        local ok, env = pcall(getgenv)
+        if ok and type(env) == "table" and type(env.AIMode) == "table" then g = env.AIMode end
+    end
+    if g == nil and type(AIMode) == "table" then g = AIMode end
+    return g or {}
+end
+AIM.PreMap = {
+    Policy = "policy", Mode = "mode", Style = "style", CustomStyle = "custom_style", Lang = "lang",
+    Slang = "slang", Speed = "speed", Brain = "brain", MaxPerMin = "max_per_min", Safe = "safe",
+    AFK = "afk", Names = "names", Persona = "persona", Situation = "situation",
+}
+function AIM.ApplyPre()
+    local g = AIM.PreCfg()
+    local bad = {}
+    for name, key in pairs(AIM.PreMap) do
+        local v = g[name]
+        if v == nil then v = g[key] end
+        if v ~= nil then
+            local opt
+            for _, o in ipairs(AIM.Opts) do
+                if o.k == key then opt = o end
+            end
+            local ok = false
+            if opt then
+                for _, o in ipairs(opt.v) do
+                    if o[1] == v then ok = true end
+                end
+            else
+                ok = type(v) == type(AIM.Cfg[key])
+            end
+            if ok then
+                AIM.Cfg[key] = v
+            else
+                bad[#bad + 1] = name
+            end
+        end
+    end
+    if g.ShowPanel == false then AIM.PanelOn = false end
+    if #bad > 0 then AIM.Event("err", "AIMode: gia tri sai o " .. table.concat(bad, ", ") .. " (giu mac dinh)") end
+    return g
+end
 function AIM.LoadKeys()
     local keys, seen = {}, {}
     local function add(k)
@@ -27432,11 +27479,14 @@ function AIM.LoadKeys()
             keys[#keys + 1] = k
         end
     end
-    local cfg = CB.Config()
-    if type(cfg.GeminiKeys) == "table" then
-        for _, k in ipairs(cfg.GeminiKeys) do add(k) end
+    for _, cfg in ipairs({ AIM.PreCfg(), CB.Config() }) do
+        if type(cfg.GeminiKeys) == "table" then
+            for _, k in ipairs(cfg.GeminiKeys) do add(k) end
+        elseif type(cfg.GeminiKeys) == "string" then
+            for k in string.gmatch(cfg.GeminiKeys, "[^%s,;]+") do add(k) end
+        end
+        add(cfg.GeminiKey)
     end
-    add(cfg.GeminiKey)
     pcall(function()
         if type(readfile) ~= "function" then return end
         if type(isfile) == "function" and not isfile(AIM.KeyFile) then return end
@@ -28019,9 +28069,9 @@ function AIM.Start()
     AIM.Token = AIM.Token + 1
     AIM.Pending, AIM.Draft, AIM.LastErr = {}, nil, nil
     AIM.LoadKeys()
-    AIM.Frame.Visible = true
     if #AIM.Keys == 0 and not AIM.HasOther() then
-        AIM.Status("Chua co key Gemini: dan key vao o 'Key Gemini' (mo Cai dat)")
+        AIM.LastErr = "chua co key"
+        AIM.Status("Chua co key Gemini: dat getgenv().AIMode.GeminiKeys truoc khi load, hoac dan vao Cai dat")
         AIM.ShowSettings = true
     else
         AIM.Status("Dang nghe chat")
@@ -28037,7 +28087,7 @@ function AIM.Stop()
     end
     AIM.On = false
     AIM.Token = AIM.Token + 1
-    AIM.Pending, AIM.Draft = {}, nil
+    AIM.Pending, AIM.Draft, AIM.LastErr = {}, nil, nil
     AIM.Frame.Visible = false
     AIM.Status("Da tat")
     AIM.SaveNow()
@@ -28132,7 +28182,14 @@ AIM.Head = New("TextButton", AIM.Frame, {
     LayoutOrder = 1,
 })
 AIM.SetBtn = AIM.Btn(AIM.Head, 0, "Cai dat", UDim2.new(0, 58, 1, -2))
-AIM.SetBtn.Position = UDim2.new(1, -60, 0, 1)
+AIM.SetBtn.Position = UDim2.new(1, -84, 0, 1)
+AIM.HideBtn = AIM.Btn(AIM.Head, 0, "An", UDim2.new(0, 22, 1, -2))
+AIM.HideBtn.Position = UDim2.new(1, -23, 0, 1)
+AIM.HideBtn.MouseButton1Click:Connect(function()
+    -- an bang (AI van chay); bang tu hien lai khi co nhap can duyet / co loi
+    AIM.PanelOn, AIM.ShowSettings = false, false
+    AIM.Refresh()
+end)
 AIM.StatusL = AIM.Label(AIM.Frame, 2, Theme.SubText)
 AIM.DraftBox = New("Frame", AIM.Frame, {
     Size = UDim2.new(1, 0, 0, 0),
@@ -28223,6 +28280,7 @@ AIM.KeyBox.FocusLost:Connect(function(enter)
     if AIM.Trim(text) == "" then return end
     local n = AIM.SaveKeys(text)
     if n > 0 then
+        AIM.LastErr = nil
         AIM.Event("info", "da luu " .. n .. " key (tong " .. #AIM.Keys .. ")")
         if AIM.On then AIM.Status("Dang nghe chat") end
     else
@@ -28255,6 +28313,7 @@ function AIM.Refresh()
         AIM.WhyL.Text = d.why ~= "" and d.why or ""
         AIM.WhyL.Visible = d.why ~= ""
     end
+    AIM.Frame.Visible = AIM.On and (AIM.PanelOn or AIM.Draft ~= nil or AIM.LastErr ~= nil or AIM.ShowSettings)
     AIM.Settings.Visible = AIM.ShowSettings
     AIM.SetBtn.Text = AIM.ShowSettings and "An cai dat" or "Cai dat"
     for _, opt in ipairs(AIM.Opts) do
@@ -28365,8 +28424,15 @@ CB.Stop = function()
     return AIM.OldStop()
 end
 AIM.Load()
+AIM.ApplyPre()
 AIM.LoadKeys()
 AIM.Refresh()
+-- AutoStart = true: bat AI Mode ngay khi load script (khong can bam 5)
+if AIM.PreCfg().AutoStart == true then
+    task.delay(1, function()
+        if not unloaded and not AIM.On then AIM.Start() end
+    end)
+end
 -- ================= END AI MODE =================
 -- ================= SURVIVOR MATCH START ANNOUNCEMENT =================
 CB.BodyguardMatch = { on = FH.MatchOn(), generation = 0, readyAt = 0, deadline = 0, attempted = true }
