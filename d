@@ -12,11 +12,46 @@
       * AutoHelp expects FreezePod / PodTrigger / CapturedTorso / Event objects.
       * This file has not been live-tested inside the Roblox experience.
 ]=]
+--// Hiện lỗi ngay trên màn hình (executor thường nuốt lỗi nên trước đây nhìn như "không chạy")
+local function __tombotShowError(message)
+    warn("[TomBot] LỖI KHI CHẠY: " .. tostring(message))
+    pcall(function()
+        local gui = Instance.new("ScreenGui")
+        gui.Name = "TOMBOT_ERROR"
+        gui.ResetOnSpawn = false
+        pcall(function() gui.DisplayOrder = 1000 end)
+        local label = Instance.new("TextLabel")
+        label.Size = UDim2.new(1, -20, 0, 160)
+        label.Position = UDim2.new(0, 10, 0, 10)
+        label.BackgroundColor3 = Color3.fromRGB(60, 10, 10)
+        label.BackgroundTransparency = 0.1
+        label.TextColor3 = Color3.fromRGB(255, 220, 220)
+        label.TextWrapped = true
+        label.TextXAlignment = Enum.TextXAlignment.Left
+        label.TextYAlignment = Enum.TextYAlignment.Top
+        label.TextSize = 14
+        label.Text = "TomBot Companion - LỖI (chụp màn hình gửi lại):\n" .. tostring(message):sub(1, 700)
+        label.Parent = gui
+        local ok = pcall(function()
+            gui.Parent = (type(gethui) == "function" and gethui()) or game:GetService("CoreGui")
+        end)
+        if not ok or not gui.Parent then
+            gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui", 10)
+        end
+        task.delay(30, function() pcall(function() gui:Destroy() end) end)
+    end)
+end
+
+local __tombotOk, __tombotErr = xpcall(function()
+
 
 --// Stop a prior copy before creating new connections or UI.
 if type(_G.TomBotCompanionUnload) == "function" then
     pcall(_G.TomBotCompanionUnload)
 end
+pcall(function()
+    if getgenv and type(getgenv().TomBotCompanionUnload) == "function" then pcall(getgenv().TomBotCompanionUnload) end
+end)
 
 --// Services
 local Players = game:GetService("Players")
@@ -1989,10 +2024,11 @@ local ScreenGui = new("ScreenGui", nil, {
     ResetOnSpawn = false,
     ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 })
+pcall(function() if syn and syn.protect_gui then syn.protect_gui(ScreenGui) end end)
 pcall(function() ScreenGui.Parent = CoreGui end)
-if not ScreenGui.Parent then
-    ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
-end
+if not ScreenGui.Parent then pcall(function() ScreenGui.Parent = game:GetService("CoreGui") end) end
+if not ScreenGui.Parent then ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui", 10) end
+pcall(function() ScreenGui.DisplayOrder = 999 end)
 
 local MainFrame = new("Frame", ScreenGui, {
     Name = "Main",
@@ -2324,4 +2360,18 @@ end
 
 -- Optional global unload handle for the executor console.
 _G.TomBotCompanionUnload = unload
+pcall(function() if getgenv then getgenv().TomBotCompanionUnload = unload end end)
 updateButtons()
+print("[TomBot] Đã tải xong. RightShift = ẩn/hiện menu | 0 = Follow | F = ESP | 9 = AutoHide | 8 = AutoHelp")
+pcall(function()
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "TomBot Companion", Text = "Đã tải xong! RightShift = ẩn/hiện menu", Duration = 5,
+    })
+end)
+
+end, function(e)
+    local tb = ""
+    pcall(function() tb = "\n" .. debug.traceback() end)
+    return tostring(e) .. tb
+end)
+if not __tombotOk then __tombotShowError(__tombotErr) end
