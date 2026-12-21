@@ -548,6 +548,7 @@ local function releaseMotion(owner)
         end)
     end
     Motion.Owner = nil
+    Motion.Cmd = nil
     Motion.Priority = 0
     Motion.LastDirection = Vector3.zero
     Motion.LastPosition = nil
@@ -561,6 +562,7 @@ local function pushMove(owner, humanoid, rawDirection, dt)
     if direction.Magnitude < 0.05 then
         humanoid:Move(Vector3.zero, false)
         Motion.LastDirection = Vector3.zero
+        Motion.Cmd = nil
         return true
     end
     direction = direction.Unit
@@ -573,10 +575,24 @@ local function pushMove(owner, humanoid, rawDirection, dt)
         end
     end
     Motion.LastDirection = direction
+    Motion.Cmd = direction
+    Motion.CmdAt = os.clock()
     humanoid.AutoRotate = true
     humanoid:Move(direction, false)
     return true
 end
+
+-- SỬA LỖI "đi một tí rồi chậm rì": ControlModule của Roblox gọi Move(0) MỖI FRAME và ghi đè lệnh của script
+-- (script chỉ gọi 20 lần/giây). Nay lệnh được gán lại MỖI FRAME ngay sau ControlModule nên đi full tốc độ.
+pcall(function() RunService:UnbindFromRenderStep("TomBotMoveApply") end)
+RunService:BindToRenderStep("TomBotMoveApply", Enum.RenderPriority.Input.Value + 1, function()
+    local cmd = Motion.Cmd
+    if not cmd or not Motion.Owner or os.clock() - (Motion.CmdAt or 0) > 0.25 then return end
+    local humanoid = getLocalHumanoid()
+    if humanoid and not Ctl.On() then
+        humanoid:Move(cmd, false)
+    end
+end)
 
 local function computePath(startPosition, goalPosition, alive)
     if alive and not alive() then return nil end
@@ -2354,6 +2370,7 @@ local function unload()
     releasePod()
     releaseMotion()
     clearPlayerESP()
+    pcall(function() RunService:UnbindFromRenderStep("TomBotMoveApply") end)
     for _, connection in ipairs(connections) do safeDisconnect(connection) end
     safeDestroy(ScreenGui)
 end
