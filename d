@@ -1,5 +1,5 @@
 -- FTF Hub Mini v2 = động cơ V4 (AutoFarm / AutoHelp / AutoHide / ESP / Fly / Noclip / Speed / Invis / Tool Handle) + menu gọn
--- Phím: Tab đổi tab | 0 AutoFarm (cả 3) | 1-5 emote | Q đổi bảng | X noclip | C speed | J fly | Z invis | F ESP | T reset | 9 góc nhìn thứ 3 (tự bật khi là Beast) | P Pose Lab ([ ] đổi emote) | Q TP chỗ trốn (tab Hacks) | G bảng TP sau lưng | H Silent Help | B Beast tự chết
+-- Phím: Tab đổi tab | 0 AutoFarm (cả 3) | 1-5 emote | Q đổi bảng | X noclip | C speed | J fly | Z invis | F ESP | T reset | 9 góc nhìn thứ 3 (tự bật khi là Beast) | P Pose Lab (đóng = tắt pose) | Q TP chỗ trốn (tab Hacks) | G bảng TP sau lưng | H Silent Help | B Beast tự chết
 if type(_G.FTFHubUnload) == "function" then pcall(_G.FTFHubUnload) end
 local V4 = (function()
 -- Tom Bot full script (Luau / Roblox), October 2026.
@@ -29946,11 +29946,10 @@ end))
 -- Mapping runs independently of movement and stops with the script.
 FH.Nav.Start()
 pcall(AH.ReachWatchStart)
--- Bật sẵn khi nạp script: AutoFarm, AutoHide, AutoHelp, ESP Player.
+-- Bật sẵn khi nạp script: chỉ ESP Player (AutoFarm bấm 0 mới bật).
 task.delay(1, function()
     if unloaded then return end
     pcall(function() if not espPlayerActive then TogglePlayerESP() end end)
-    pcall(function() Follow.AutoAll(true) end)
 end)
 -- First load only: lock the UI in place (key P) 5 s after it is up.
 task.delay(5, function()
@@ -30203,7 +30202,7 @@ local measuredTyping = nil -- tốc độ typing THẬT của FTF đo được
 local measure = { track = nil, pos = 0, last = 0, adv = 0, time = 0 }
 local lastSafe, detachedAt = nil, -10
 local TILT_ID = "rbxassetid://283545583"
-local TILT_PERIOD, TILT_FADE, TILT_HOLD = 5, 1.2, 1.3
+local TILT_FADE = 0.6
 local tiltEnabled, tiltTrack, tiltChar, tiltStart, tiltIn = false, nil, nil, 0, false
 local savedAutoRotate = true
 local savedCanCollide = {}
@@ -30287,12 +30286,12 @@ end
 -- ================== NGHIÊNG ĐẦU ==================
 -- Dùng fade của Play/Stop để đầu nghiêng từ từ; animation trên nhân vật mình nên người khác cũng thấy
 local function stopTilt(fade)
-    if tiltTrack then pcall(function() tiltTrack:Stop(fade or 0.2) end) end
+    if tiltTrack then pcall(function() tiltTrack:AdjustSpeed(1) tiltTrack:Stop(fade or 0.2) end) end
     tiltIn = false
     tiltStart = os.clock()
 end
 
-local function updateTilt(char, hum)
+local function updateTilt(char, hum) -- nghiêng đầu 1 lần rồi giữ nguyên, không lặp
     if not tiltEnabled then return end
     if tiltChar ~= char or not tiltTrack then
         local anim = Instance.new("Animation")
@@ -30306,13 +30305,11 @@ local function updateTilt(char, hum)
         tiltTrack, tiltChar, tiltStart, tiltIn = track, char, os.clock(), false
         ownTracks[track] = true
     end
-    local want = (os.clock() - tiltStart) % TILT_PERIOD < TILT_FADE + TILT_HOLD
-    if want and not tiltIn then
-        tiltTrack:Play(TILT_FADE, 8, 1) -- weight cao để đầu vẫn nghiêng khi đang bò
-        tiltIn = true
-    elseif not want and tiltIn then
-        tiltTrack:Stop(TILT_FADE)
-        tiltIn = false
+    if not tiltIn or not tiltTrack.IsPlaying then
+        tiltTrack:Play(TILT_FADE, 8, 1) -- weight cao để đầu vẫn nghiêng khi trộn emote khác
+        tiltIn, tiltStart = true, os.clock()
+    elseif tiltTrack.Speed ~= 0 and os.clock() - tiltStart >= TILT_FADE then
+        tiltTrack:AdjustSpeed(0)
     end
 end
 
@@ -30958,13 +30955,13 @@ local GROUPS = {
 }
 
 -- ================== POSE LAB ==================
+-- 4 ô A-D chạy CÙNG LÚC. Chọn ô -> bấm < > (hoặc bấm trong danh sách) để đổi animation của ô đó.
 local function makePoseLab(env)
     local gui, new, connections, lp = env.gui, env.new, env.connections, env.lp
     local UIS, RunService = env.UIS, env.RunService
     local GREEN, TXT, ELEM, BG = env.GREEN, env.TXT, env.ELEM, env.BG
-    local RED, YELLOW = Color3.fromRGB(255, 90, 90), Color3.fromRGB(255, 215, 80)
-    local MAX_LAYERS, SAVE_FILE = 4, "ftf_poselab.json"
-    local PRIOS = { "Action", "Action4", "Movement", "Idle" }
+    local RED = Color3.fromRGB(255, 90, 90)
+    local SLOTS, SAVE_FILE, NAMES = 4, "ftf_poselab.json", { "A", "B", "C", "D" }
 
     local library = {}
     for name, id in string.gmatch([[
@@ -30987,7 +30984,7 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
         library[#library + 1] = { name = name, layers = { { id = id } } }
     end
 
-    local store = { marks = {}, custom = {}, found = {} }
+    local store = { custom = {}, found = {} }
     local function saveStore()
         if type(writefile) ~= "function" then return false end
         return (pcall(function() writefile(SAVE_FILE, env.Http:JSONEncode(store)) end))
@@ -30995,14 +30992,10 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
     if type(readfile) == "function" then
         pcall(function()
             local data = env.Http:JSONDecode(readfile(SAVE_FILE))
-            if type(data) == "table" then
-                store.marks = type(data.marks) == "table" and data.marks or {}
-                store.custom = type(data.custom) == "table" and data.custom or {}
-                store.found = type(data.found) == "table" and data.found or {}
-            end
+            if type(data.custom) == "table" then store.custom = data.custom end
+            if type(data.found) == "table" then store.found = data.found end
         end)
     end
-
     local known = {}
     for _, e in ipairs(library) do known[e.layers[1].id] = true end
     for _, e in ipairs(store.found) do
@@ -31013,19 +31006,16 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
     local function copyLayer(l)
         return { id = tostring(l.id or ""), time = l.time, w = l.w, speed = l.speed, loop = l.loop }
     end
-
     local function hubEntries()
         local out = {}
         for _, group in ipairs(env.GROUPS) do
             if not group.mine then
                 for _, item in ipairs(group) do
                     if item.kind == "tilt" then
-                        out[#out + 1] = { name = item.name, prio = "Action4", cycle = true,
-                            layers = { { id = env.TILT_ID:match("%d+"), w = 8 } } }
+                        out[#out + 1] = { name = item.name, hold = 0.6, layers = { { id = env.TILT_ID:match("%d+"), w = 8 } } }
                     elseif item.kind == "spider" then
-                        out[#out + 1] = { name = item.name .. " (bò)", prio = "Action4",
-                            layers = { { id = env.CRAWL_ID:match("%d+"), speed = 1.48 } } }
-                    elseif not item.kind then -- Tool Handle không phải animation
+                        out[#out + 1] = { name = item.name, layers = { { id = env.CRAWL_ID:match("%d+"), speed = 1.48 } } }
+                    elseif not item.kind then
                         local e = { name = item.name, hold = item.hold, once = item.once, move = item.move, layers = {} }
                         for _, l in ipairs(item.layers or { item }) do e.layers[#e.layers + 1] = copyLayer(l) end
                         out[#out + 1] = e
@@ -31036,23 +31026,12 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
         return out
     end
 
-    -- ---------- trạng thái đang thử ----------
-    local cur = { name = "(chưa chọn)", layers = {}, loop = true, move = false, cycle = false, prio = "Action" }
-    local original = nil
-    local rt, rtHum = {}, nil
-    local running, alive = false, true
-    local layerIndex, listIndex, source = 1, 0, "Hub"
+    -- ---------- trạng thái ----------
+    local slots, rt, rtHum = {}, {}, nil
+    local sel, source, index = 1, "IDs", 0
     local entries = {}
-    local broken = {} -- [id] = true nếu không tải được
-    local autoOn, autoAt, autoDelay = false, 0, 3
-    local scanGen, scanning = 0, false
-    local message = "Chọn một emote ở danh sách bên trái"
-
-    local function newLayer(l)
-        l = l or {}
-        return { on = true, id = tostring(l.id or ""), frozen = l.time ~= nil and not l.loop,
-            time = l.time or 0, w = l.w or 1, speed = l.speed or 1 }
-    end
+    local running, alive, auto, autoAt = false, true, false, 0
+    local message = "Chọn ô A-D rồi bấm < >"
 
     local function drop(i)
         local r = rt[i]
@@ -31065,68 +31044,41 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
         end
         if r.anim then pcall(function() r.anim:Destroy() end) end
     end
-
     local function release()
-        for i = 1, MAX_LAYERS do drop(i) end
+        for i = 1, SLOTS do drop(i) end
         rtHum = nil
     end
-
     local function stop()
-        running = false
+        running, auto = false, false
         release()
     end
-
     local function play()
-        release()
         running = true
-        env.clearHubEmotes()
+    end
+    local function clearAll()
+        stop()
+        slots, sel = {}, 1
+        message = "Đã xóa hết các ô"
     end
 
-    local addMode, stepping, added = false, false, nil
+    local function makeSlot(entry, l)
+        return { id = tostring(l.id), name = entry.name, frozen = l.time ~= nil and not l.loop, time = l.time or 0,
+            w = l.w or 1, speed = l.speed or 1, once = entry.once, hold = entry.hold, move = entry.move }
+    end
+    -- 1 lớp: vào ô đang chọn (các ô khác vẫn chạy). Emote nhiều lớp: điền lại từ ô A.
     local function load(entry)
-        if not addMode then added = nil end
-        if addMode and #cur.layers > 0 then -- ghép thêm vào tư thế đang có
-            -- lật bằng < > thì đổi lớp vừa ghép; bấm vào danh sách mới ghép lớp mới
-            local reuse = stepping and added and cur.layers[added.index] and added
-            for i = reuse and reuse.index or 1, MAX_LAYERS do
-                local l = cur.layers[i]
-                if reuse or not l or l.id == "" then
-                    cur.layers[i] = newLayer(entry.layers[1])
-                    layerIndex = i
-                    local base = reuse and reuse.base or cur.name
-                    added = { index = i, base = base }
-                    cur.name = base .. " + " .. entry.name
-                    original = { name = cur.name, layers = {} }
-                    for j, x in ipairs(cur.layers) do original.layers[j] = { id = x.id, w = x.w, speed = x.speed, time = x.frozen and x.time or nil } end
-                    message = "Đã thêm vào lớp " .. i .. ": " .. entry.name
-                    running = true
-                    env.clearHubEmotes()
-                    return
-                end
+        if #entry.layers == 1 then
+            drop(sel)
+            slots[sel] = makeSlot(entry, entry.layers[1])
+        else
+            release()
+            slots, sel = {}, 1
+            for i, l in ipairs(entry.layers) do
+                if i <= SLOTS then slots[i] = makeSlot(entry, l) end
             end
-            message = "Đủ 4 lớp rồi, bấm +Lớp để tắt ghép"
-            return
         end
-        cur = { name = entry.name, loop = not entry.once, once = entry.once, hold = entry.hold,
-            move = entry.move == true, cycle = entry.cycle == true, prio = entry.prio or "Action", layers = {} }
-        for i, l in ipairs(entry.layers) do
-            if i > MAX_LAYERS then break end
-            cur.layers[i] = newLayer(l)
-        end
-        original = entry
-        layerIndex = 1
-        message = "Đang thử: " .. entry.name
+        message = "Ô " .. NAMES[sel] .. ": " .. entry.name
         play()
-    end
-
-    local function loadTrack(hum, id)
-        local anim = Instance.new("Animation")
-        anim.AnimationId = "rbxassetid://" .. id
-        local animator = hum:FindFirstChildOfClass("Animator") or hum
-        local ok, track = pcall(function() return animator:LoadAnimation(anim) end)
-        if not ok or not track then anim:Destroy() return nil end
-        env.ownTracks[track] = true
-        return track, anim
     end
 
     local function clampTime(t, len) return math.clamp(t, 0, math.max(len - 0.01, 0)) end
@@ -31137,220 +31089,336 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
         local hum = char and char:FindFirstChildOfClass("Humanoid")
         if not hum or hum.Health <= 0 then release() return end
         local why = env.blocked(hum)
-        if why == "down" then stop() message = "Bị đánh ngã / bị bắt: đã dừng" return end
-        if why == "crawl" then release() return end -- đang bò: tạm dừng, buông Shift chạy lại
-        if rtHum ~= hum then release() rtHum = hum end -- vừa respawn: nạp lại
+        if why == "down" then stop() message = "Bị đánh ngã: đã dừng" return end
+        if why == "crawl" then release() return end
+        if rtHum ~= hum then release() rtHum = hum end
         local now = os.clock()
-        for i = 1, MAX_LAYERS do
-            local L, r = cur.layers[i], rt[i]
-            if not (L and L.on and L.id ~= "") then
+        -- đang bật emote của hub thì cùng mức ưu tiên để trộn với nhau, không thì đè lên animation game
+        local prio = env.hubBusy() and Enum.AnimationPriority.Action or Enum.AnimationPriority.Action4
+        for i = 1, SLOTS do
+            local s, r = slots[i], rt[i]
+            if not s then
                 drop(i)
             else
-                if r and r.id ~= L.id then drop(i) r = nil end
+                if r and r.id ~= s.id then drop(i) r = nil end
                 if not r then
-                    local track, anim = loadTrack(hum, L.id)
-                    r = { id = L.id, track = track, anim = anim, born = now, err = not track }
+                    local anim = Instance.new("Animation")
+                    anim.AnimationId = "rbxassetid://" .. s.id
+                    local animator = hum:FindFirstChildOfClass("Animator") or hum
+                    local ok, track = pcall(function() return animator:LoadAnimation(anim) end)
+                    r = { id = s.id, anim = anim, track = ok and track or nil, born = now, err = not (ok and track) }
+                    if r.track then env.ownTracks[r.track] = true end
                     rt[i] = r
                 end
                 local t = r.track
                 if t then
                     local len = t.Length
-                    if len > 0 then
-                        r.err, broken[r.id] = false, nil
-                    elseif now - r.born > 4 then
-                        r.err, broken[r.id] = true, true
-                    end
-                    t.Priority = Enum.AnimationPriority[cur.prio]
-                    t.Looped = L.frozen or cur.loop
-                    local w = math.max(L.w, 0.001)
-                    if cur.move and not L.frozen then
+                    r.err = len == 0 and now - r.born > 4
+                    local w = math.max(s.w, 0.001)
+                    t.Priority = prio
+                    t.Looped = s.frozen or not s.once
+                    local rate, on = s.speed, true
+                    if s.move and not s.frozen then
                         local hrp = char:FindFirstChild("HumanoidRootPart")
                         local v = hrp and hrp.AssemblyLinearVelocity or Vector3.zero
                         local speed = Vector3.new(v.X, 0, v.Z).Magnitude
-                        if speed > 0.75 and hum.FloorMaterial ~= Enum.Material.Air then
-                            local rate = (env.gameWalkRate(hum:FindFirstChildOfClass("Animator") or hum) or speed / 14.5) * L.speed
-                            if not r.playing then r.playing = true t:Play(0.1, w, rate) end
-                            t:AdjustSpeed(rate)
-                        elseif r.playing then
-                            r.playing = false
-                            t:Stop(0.15)
-                        end
-                    elseif cur.cycle and not L.frozen then
-                        local want = (now - r.born) % 5 < 2.5
-                        if want and not r.playing then
-                            r.playing = true
-                            t:Play(1.2, w, L.speed)
-                        elseif not want and r.playing then
-                            r.playing = false
-                            t:Stop(1.2)
-                        end
+                        on = speed > 0.75 and hum.FloorMaterial ~= Enum.Material.Air
+                        rate = speed / 14.5 * s.speed
+                    end
+                    if not on then
+                        if r.playing then r.playing = false t:Stop(0.15) end
                     else
                         if not r.playing then
                             r.playing, r.at, r.w = true, now, w
-                            t:Play(0.1, w, 1)
+                            t:Play(0.15, w, 1)
                         end
-                        if L.frozen then
+                        if s.frozen then
                             if t.Speed ~= 0 then t:AdjustSpeed(0) end
-                            if len > 0 and math.abs(t.TimePosition - clampTime(L.time, len)) > 0.015 then
-                                t.TimePosition = clampTime(L.time, len)
+                            if len > 0 and math.abs(t.TimePosition - clampTime(s.time, len)) > 0.015 then
+                                t.TimePosition = clampTime(s.time, len)
                             end
-                        elseif cur.hold and t.TimePosition >= cur.hold then
-                            t.TimePosition = cur.hold
-                            t:AdjustSpeed(0)
+                        elseif s.hold and t.TimePosition >= s.hold then
+                            if t.Speed ~= 0 then t.TimePosition = s.hold t:AdjustSpeed(0) end
                         else
-                            if t.Speed ~= L.speed then t:AdjustSpeed(L.speed) end
+                            if t.Speed ~= rate then t:AdjustSpeed(rate) end
                             if not t.IsPlaying and len > 0 and now - r.at > 0.5 then
-                                if not cur.loop and i == 1 then stop() message = "Emote chạy 1 lần đã xong" return end
-                                r.playing = false -- bị game dừng: phát lại
+                                if s.once then slots[i] = nil else r.playing = false end
                             end
                         end
+                        if r.w ~= w then r.w = w t:AdjustWeight(w, 0.05) end
                     end
-                    if r.w ~= w then r.w = w t:AdjustWeight(w, 0.05) end
                 end
             end
         end
     end
 
     -- ---------- giao diện ----------
-    local win = new("Frame", gui, { Size = UDim2.new(0, 440, 0, 344), Position = UDim2.new(0, 186, 0.5, -172),
-        BackgroundColor3 = BG, BackgroundTransparency = 0.25, Visible = false, Active = true })
+    local W, H = 300, 362
+    local win = new("Frame", gui, { Size = UDim2.new(0, W, 0, H), Position = UDim2.new(1, -W - 14, 0.5, -H / 2),
+        BackgroundColor3 = BG, BackgroundTransparency = 0.2, Visible = false, Active = true })
     new("UICorner", win, { CornerRadius = UDim.new(0, 6) })
     local scale = new("UIScale", win, {})
-    local function fit()
-        local cam = workspace.CurrentCamera
-        local vp = cam and cam.ViewportSize
-        if vp then scale.Scale = math.clamp(math.min((vp.X - 195) / 440, (vp.Y - 20) / 344), 0.55, 1) end
-    end
 
-    local function btn(parent, text, x, y, w, h, fn)
-        local b = env.button(parent, text, UDim2.new(0, w, 0, h or 20), UDim2.new(0, x, 0, y))
-        if fn then table.insert(connections, b.MouseButton1Click:Connect(fn)) end
+    local function on(signal, fn) table.insert(connections, signal:Connect(fn)) end
+    local function btn(text, x, y, w, h, fn, parent)
+        local b = env.button(parent or win, text, UDim2.new(0, w, 0, h), UDim2.new(0, x, 0, y))
+        if fn then on(b.MouseButton1Click, fn) end
         return b
     end
-    local function label(text, x, y, w, h, parent)
-        return new("TextLabel", parent or win, { Text = text, Position = UDim2.new(0, x, 0, y), Size = UDim2.new(0, w, 0, h or 20),
-            BackgroundTransparency = 1, TextColor3 = TXT, Font = Enum.Font.Gotham, TextSize = 10,
-            TextXAlignment = Enum.TextXAlignment.Left, TextWrapped = true })
-    end
-    local function box(x, y, w, placeholder, onDone)
-        local b = new("TextBox", win, { Text = "", PlaceholderText = placeholder, Position = UDim2.new(0, x, 0, y),
-            Size = UDim2.new(0, w, 0, 20), BackgroundColor3 = ELEM, BorderSizePixel = 0, TextColor3 = TXT,
-            Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false })
-        new("UICorner", b, { CornerRadius = UDim.new(0, 4) })
-        if onDone then table.insert(connections, b.FocusLost:Connect(function() onDone(b.Text) end)) end
-        return b
+    local function label(text, x, y, w, h)
+        return new("TextLabel", win, { Text = text, Position = UDim2.new(0, x, 0, y), Size = UDim2.new(0, w, 0, h),
+            BackgroundTransparency = 1, TextColor3 = TXT, Font = Enum.Font.GothamBold, TextSize = 10, TextWrapped = true })
     end
 
-    local title = new("TextLabel", win, { Text = "  Pose Lab  [P]   ( [ ] = đổi emote )", Size = UDim2.new(1, -28, 0, 24),
+    local title = new("TextLabel", win, { Text = "  Pose Lab  (P đóng và tắt pose)", Size = UDim2.new(1, -28, 0, 24),
         BackgroundTransparency = 1, TextColor3 = GREEN, Font = Enum.Font.GothamBold, TextSize = 11,
         TextXAlignment = Enum.TextXAlignment.Left, Active = true })
-
-    local function toggle(v)
-        if v == nil then v = not win.Visible end
-        win.Visible = v
-        if v then fit() else autoOn = false end -- đóng bảng vẫn giữ tư thế đang thử
+    local function toggle()
+        win.Visible = not win.Visible
+        if win.Visible then
+            local cam = workspace.CurrentCamera
+            if cam and cam.ViewportSize then scale.Scale = math.clamp((cam.ViewportSize.Y - 30) / H, 0.6, 1) end
+        else
+            stop()
+        end
     end
-    btn(win, "X", 416, 3, 20, 20, function() toggle(false) end)
+    btn("X", W - 24, 3, 20, 20, toggle)
 
-    local renderList
-    local srcButtons = {}
-    for i, s in ipairs({ { "Hub", "Hub" }, { "IDs", "Kho ID" }, { "Mine", "Của tôi" }, { "Marks", "★ / ✗" } }) do
-        local col, row = (i - 1) % 2, math.floor((i - 1) / 2)
-        srcButtons[s[1]] = btn(win, s[2], 6 + col * 73, 26 + row * 22, 71, 20, function()
-            source, listIndex = s[1], 0
-            renderList()
-            if s[1] == "IDs" then message = "Kho ID: animation có sẵn, bấm < > để xem từng tư thế" end
+    local slotBtns = {}
+    for i = 1, SLOTS do
+        local y = 26 + (i - 1) * 20
+        slotBtns[i] = btn("", 6, y, W - 36, 18, function() sel = i end)
+        btn("x", W - 26, y, 20, 18, function()
+            drop(i)
+            slots[i] = nil
         end)
     end
-    local search = box(6, 71, 144, "Tìm tên hoặc ID...")
-    table.insert(connections, search:GetPropertyChangedSignal("Text"):Connect(function() listIndex = 0 renderList() end))
-    local list = new("ScrollingFrame", win, { Position = UDim2.new(0, 6, 0, 142), Size = UDim2.new(0, 144, 0, 196),
+
+    local renderList, paintRows
+    local function move(dir)
+        if #entries == 0 then return end
+        index = index == 0 and (dir > 0 and 1 or #entries) or (index - 1 + dir) % #entries + 1
+        load(entries[index])
+        paintRows()
+    end
+    btn("<", 6, 108, 44, 24, function() move(-1) end)
+    local nameLbl = label("", 54, 108, W - 108, 24)
+    btn(">", W - 50, 108, 44, 24, function() move(1) end)
+
+    local srcBtns = {}
+    for i, s in ipairs({ { "IDs", "Kho ID" }, { "Hub", "Hub" }, { "Mine", "Của tôi" } }) do
+        srcBtns[s[1]] = btn(s[2], 6 + (i - 1) * 54, 136, 52, 20, function()
+            source, index = s[1], 0
+            renderList()
+        end)
+    end
+    local search = new("TextBox", win, { Text = "", PlaceholderText = "Tìm tên...", Position = UDim2.new(0, 170, 0, 136),
+        Size = UDim2.new(0, W - 176, 0, 20), BackgroundColor3 = ELEM, BorderSizePixel = 0, TextColor3 = TXT,
+        Font = Enum.Font.Gotham, TextSize = 10, ClearTextOnFocus = false })
+    new("UICorner", search, { CornerRadius = UDim.new(0, 4) })
+    local list = new("ScrollingFrame", win, { Position = UDim2.new(0, 6, 0, 159), Size = UDim2.new(0, W - 12, 0, 86),
         BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 4, CanvasSize = UDim2.new(0, 0, 0, 0) })
     local rows = {}
 
-    local function keyOf(e)
-        local ids = {}
-        for _, l in ipairs(e.layers) do ids[#ids + 1] = l.id end
-        return e.name .. "|" .. table.concat(ids, "+")
+    paintRows = function()
+        for i, row in ipairs(rows) do row.TextColor3 = i == index and GREEN or TXT end
+        if index > 0 then list.CanvasPosition = Vector2.new(0, math.max(0, (index - 2) * 20)) end
     end
-
-    local function allEntries()
-        local out = hubEntries()
-        for _, e in ipairs(library) do out[#out + 1] = e end
-        for _, e in ipairs(store.custom) do out[#out + 1] = e end
-        return out
-    end
-
-    local function paintRows()
-        for i, row in ipairs(rows) do
-            local e = entries[i]
-            local bad = false
-            for _, l in ipairs(e.layers) do if broken[l.id] then bad = true end end
-            local mark = store.marks[keyOf(e)]
-            row.Text = (mark == "good" and "★ " or mark == "bad" and "✗ " or "") .. (bad and "(lỗi) " or "") .. e.name
-            row.TextColor3 = i == listIndex and GREEN or bad and RED or mark and YELLOW or TXT
-        end
-    end
-
     renderList = function()
-        local base
-        if source == "Hub" then base = hubEntries()
-        elseif source == "IDs" then base = library
-        elseif source == "Mine" then base = store.custom
-        else
-            base = {}
-            for _, e in ipairs(allEntries()) do if store.marks[keyOf(e)] then base[#base + 1] = e end end
-        end
+        local base = source == "Hub" and hubEntries() or source == "Mine" and store.custom or library
         local q = search.Text:lower()
         entries = {}
         for _, e in ipairs(base) do
-            if q == "" or keyOf(e):lower():find(q, 1, true) then entries[#entries + 1] = e end
+            if q == "" or e.name:lower():find(q, 1, true) then entries[#entries + 1] = e end
         end
         for _, row in ipairs(rows) do row:Destroy() end
         rows = {}
         for i, e in ipairs(entries) do
             local row = env.button(list, e.name, UDim2.new(1, -6, 0, 18), UDim2.new(0, 0, 0, (i - 1) * 20))
-            row.MouseButton1Click:Connect(function() listIndex = i load(e) paintRows() end)
+            row.MouseButton1Click:Connect(function() index = i load(e) paintRows() end)
             rows[i] = row
         end
         list.CanvasSize = UDim2.new(0, 0, 0, #entries * 20)
-        for name, b in pairs(srcButtons) do b.TextColor3 = name == source and GREEN or TXT end
+        for name, b in pairs(srcBtns) do b.TextColor3 = name == source and GREEN or TXT end
         paintRows()
     end
+    on(search:GetPropertyChangedSignal("Text"), function() index = 0 renderList() end)
 
-    local function move(dir)
-        if #entries == 0 then return end
-        listIndex = listIndex == 0 and (dir > 0 and 1 or #entries) or (listIndex - 1 + dir) % #entries + 1
-        stepping = true
-        load(entries[listIndex])
-        stepping = false
-        list.CanvasPosition = Vector2.new(0, math.max(0, (listIndex - 5) * 20))
-        paintRows()
+    -- 3 thanh kéo cho ô đang chọn
+    local sliders, dragging = {}, nil
+    local function lengthOf() local r = rt[sel] return r and r.track and r.track.Length or 0 end
+    local function slider(name, y, key, step_, maxOf, limit)
+        label(name, 6, y, 46, 18)
+        local bar = new("Frame", win, { Position = UDim2.new(0, 78, 0, y + 3), Size = UDim2.new(0, 110, 0, 12),
+            BackgroundColor3 = ELEM, BorderSizePixel = 0, Active = true })
+        local fill = new("Frame", bar, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = GREEN, BorderSizePixel = 0 })
+        local value = label("", 214, y, 38, 18)
+        local function set(v)
+            local s = slots[sel]
+            if not s then return end
+            if key == "time" then
+                if not s.frozen then
+                    local r = rt[sel]
+                    s.time, s.frozen = r and r.track and r.track.TimePosition or 0, true
+                end
+            end
+            s[key] = math.clamp(math.floor(v * 100 + 0.5) / 100, 0, limit)
+        end
+        local function current()
+            local s, r = slots[sel], rt[sel]
+            if not s then return 0 end
+            if key == "time" and not s.frozen then return r and r.track and r.track.TimePosition or 0 end
+            return s[key]
+        end
+        btn("-", 54, y, 20, 18, function() set(current() - step_) end)
+        btn("+", 192, y, 20, 18, function() set(current() + step_) end)
+        local function scrub(input)
+            local max = maxOf()
+            if max > 0 and bar.AbsoluteSize.X > 0 then
+                set(math.clamp((input.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1) * max)
+            end
+        end
+        sliders[#sliders + 1] = { paint = function()
+            local v, max = current(), maxOf()
+            value.Text = slots[sel] and string.format("%.2f", v) or "-"
+            fill.Size = UDim2.new(max > 0 and math.clamp(v / max, 0, 1) or 0, 0, 1, 0)
+        end }
+        on(bar.InputBegan, function(i)
+            if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+                dragging = scrub
+                scrub(i)
+            end
+        end)
+    end
+    slider("Khung", 250, "time", 0.02, lengthOf, 1000)
+    slider("Độ mạnh", 272, "w", 0.05, function() return 1 end, 10)
+    slider("Tốc độ", 294, "speed", 0.1, function() return 4 end, 1e10)
+    local freezeBtn = btn("", 254, 250, 40, 18, function()
+        local s, r = slots[sel], rt[sel]
+        if not s then return end
+        if not s.frozen then s.time = r and r.track and r.track.TimePosition or 0 end
+        s.frozen = not s.frozen
+    end)
+
+    local function layersNow()
+        local out, names = {}, {}
+        for i = 1, SLOTS do
+            local s = slots[i]
+            if s then
+                out[#out + 1] = { id = s.id, w = s.w, speed = s.speed, time = s.frozen and s.time or nil }
+                names[#names + 1] = s.name
+            end
+        end
+        return out, table.concat(names, " + ")
+    end
+    local function rebuildGroups()
+        env.dropMine()
+        for i = #env.GROUPS, 1, -1 do
+            if env.GROUPS[i].mine then table.remove(env.GROUPS, i) end
+        end
+        local group
+        for i, e in ipairs(store.custom) do
+            if (i - 1) % 5 == 0 then
+                group = { name = "Của tôi" .. (i > 1 and (" " .. ((i - 1) // 5 + 1)) or ""), mine = true }
+                env.GROUPS[#env.GROUPS + 1] = group
+            end
+            local layers = {}
+            for j, l in ipairs(e.layers) do layers[j] = copyLayer(l) end
+            group[#group + 1] = { name = e.name, layers = layers, speed = layers[1].speed or 1,
+                once = e.once, hold = e.hold, move = e.move }
+        end
+        env.refreshHub()
     end
 
-    -- không phải gõ ID: ghép bằng cú bấm, trộn ngẫu nhiên, tự bắt ID
-    local addBtn
-    addBtn = btn(win, "+Lớp: tắt", 6, 94, 71, 20, function()
-        addMode = not addMode
-        addBtn.Text = addMode and "+Lớp: BẬT" or "+Lớp: tắt"
-        addBtn.TextColor3 = addMode and GREEN or TXT
-        message = addMode and "Bấm emote trong danh sách để ghép thêm lớp" or "Bấm emote để thay tư thế"
+    local playBtn = btn("", 6, 318, 46, 22, function()
+        if running then stop() elseif next(slots) then play() end
     end)
-    btn(win, "Trộn ngẫu nhiên", 79, 94, 71, 20, function()
-        local a = math.random(1, #library)
-        local b = (a + math.random(1, #library - 1) - 1) % #library + 1
-        local x, y = library[a], library[b]
-        local wasAdd = addMode
-        addMode = false
-        load({ name = x.name .. " + " .. y.name, layers = {
-            { id = x.layers[1].id, speed = math.random(5, 20) / 10 },
-            { id = y.layers[1].id, time = math.random(10, 150) / 100, w = math.random(40, 90) / 100 },
-        } })
-        addMode = wasAdd
+    local autoBtn = btn("", 54, 318, 46, 22, function() auto = not auto autoAt = 0 end)
+    btn("Clear", 102, 318, 40, 22, clearAll)
+    btn("Stop all", 144, 318, 52, 22, function()
+        stop()
+        env.stopHub()
+        message = "Đã tắt mọi emote"
+    end)
+    local saveBtn = btn("", 198, 318, 48, 22, function()
+        if source == "Mine" and index > 0 and entries[index] then -- đang ở "Của tôi": nút này là Xóa
+            local e = entries[index]
+            table.remove(store.custom, table.find(store.custom, e))
+            saveStore()
+            index = 0
+            rebuildGroups()
+            renderList()
+            message = "Đã xóa " .. e.name
+            return
+        end
+        local layers, name = layersNow()
+        if #layers == 0 then message = "Chưa có pose để lưu" return end
+        local first
+        for i = 1, SLOTS do first = first or slots[i] end
+        store.custom[#store.custom + 1] = { name = name, layers = layers, once = first.once, hold = first.hold, move = first.move }
+        local onDisk = saveStore()
+        rebuildGroups()
+        renderList()
+        message = "Đã lưu vào tab Emote > Của tôi" .. (onDisk and "" or " (mất khi thoát game)")
+    end)
+    btn("Copy", 248, 318, 46, 22, function()
+        local layers, name = layersNow()
+        local parts = {}
+        for _, l in ipairs(layers) do
+            local s = string.format("id = %s, w = %.2f, speed = %g", l.id, l.w, l.speed)
+            if l.time then s = s .. string.format(", time = %.2f", l.time) end
+            parts[#parts + 1] = "{ " .. s .. " }"
+        end
+        local text = string.format('L("%s", { %s }),', name:gsub('["\\]', ""), table.concat(parts, ", "))
+        print("[Pose Lab] " .. text)
+        local ok = type(setclipboard) == "function" and pcall(setclipboard, text)
+        message = ok and "Đã copy code" or "Đã in code ra F9"
+    end)
+    local msgLbl = label("", 6, 342, W - 12, 18)
+
+    -- kéo cửa sổ
+    local dragStart, startPos
+    on(title.InputBegan, function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragStart, startPos = i.Position, win.Position
+        end
+    end)
+    on(UIS.InputChanged, function(i)
+        if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
+        if dragging then
+            dragging(i)
+        elseif dragStart then
+            local d = i.Position - dragStart
+            win.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
+    end)
+    on(UIS.InputEnded, function(i)
+        if i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch then
+            dragging, dragStart = nil, nil
+        end
     end)
 
-    -- Tự bắt mọi animation đang phát quanh bạn (mình + người khác) rồi thêm vào Kho ID
-    local Players, catchAt = game:GetService("Players"), 0
+    local paintAt, catchAt = 0, 0
+    local function paint()
+        if not win.Visible or os.clock() - paintAt < 0.1 then return end
+        paintAt = os.clock()
+        for i, b in ipairs(slotBtns) do
+            local s, r = slots[i], rt[i]
+            b.Text = (i == sel and "> " or "") .. NAMES[i] .. ":  " .. (s and s.name or "(trống)") .. (r and r.err and "  [ID lỗi]" or "")
+            b.TextColor3 = r and r.err and RED or i == sel and GREEN or TXT
+        end
+        nameLbl.Text = index > 0 and entries[index] and (entries[index].name .. "  (" .. index .. "/" .. #entries .. ")")
+            or ("Bấm < > để chọn  (" .. #entries .. ")")
+        for _, s in ipairs(sliders) do s.paint() end
+        freezeBtn.Text = slots[sel] and slots[sel].frozen and "Đứng" or "Chạy"
+        playBtn.Text = running and "Stop" or "Play"
+        autoBtn.Text = auto and "Auto: on" or "Auto"
+        saveBtn.Text = source == "Mine" and index > 0 and "Delete" or "Save"
+        msgLbl.Text = message
+    end
+
+    -- tự bắt animation đang phát quanh bạn vào Kho ID
+    local Players = game:GetService("Players")
     local function catch()
         local added = false
         for _, p in ipairs(Players:GetPlayers()) do
@@ -31372,332 +31440,25 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
         end
         if added then
             saveStore()
-            if source == "IDs" and win.Visible then renderList() end
+            if source == "IDs" then renderList() end
         end
     end
-    table.insert(connections, RunService.Heartbeat:Connect(function()
-        if not alive or os.clock() - catchAt < 1.5 then return end
-        catchAt = os.clock()
-        pcall(catch)
-    end))
 
-    btn(win, "<", 6, 118, 36, 20, function() move(-1) end)
-    local countLbl = label("", 46, 118, 64, 20)
-    countLbl.TextXAlignment = Enum.TextXAlignment.Center
-    btn(win, ">", 114, 118, 36, 20, function() move(1) end)
-
-    -- cột phải
-    local X = 158
-    local status = label("", X, 26, 276, 30)
-    local layerButtons = {}
-    for i = 1, MAX_LAYERS do
-        layerButtons[i] = btn(win, "Lớp " .. i, X + (i - 1) * 52, 58, 50, 20, function()
-            layerIndex = i
-            if not cur.layers[i] then
-                cur.layers[i] = newLayer()
-                for j = 1, i - 1 do cur.layers[j] = cur.layers[j] or newLayer() end
-            end
-        end)
-    end
-    local function L() return cur.layers[layerIndex] end
-    local onBtn = btn(win, "Bật", X + 210, 58, 66, 20, function() local l = L() if l then l.on = not l.on end end)
-
-    label("ID", X, 82, 30)
-    local idBox = box(X + 34, 82, 134, "ID animation", function(text)
-        local id = text:match("%d+") or ""
-        if not cur.layers[layerIndex] then
-            for j = 1, layerIndex do cur.layers[j] = cur.layers[j] or newLayer() end
-        end
-        if id ~= L().id then
-            L().id, L().time = id, 0
-            if id ~= "" and not running then play() end
-        end
-    end)
-    local modeBtn = btn(win, "", X + 174, 82, 102, 20, function()
-        local l, r = L(), rt[layerIndex]
-        if not l then return end
-        if not l.frozen and r and r.track then l.time = r.track.TimePosition end
-        l.frozen = not l.frozen
-    end)
-
-    local function param(name, key, y, stepSize, lo, hi)
-        label(name, X, y, 40)
-        local tb
-        local function set(v)
-            local l = L()
-            if not l or not v then return end
-            l[key] = math.clamp(math.floor(v * 1000 + 0.5) / 1000, lo, hi)
-            if key == "time" then l.frozen = true end
-        end
-        btn(win, "--", X + 42, y, 28, 20, function() if L() then set(L()[key] - stepSize * 5) end end)
-        btn(win, "-", X + 72, y, 24, 20, function() if L() then set(L()[key] - stepSize) end end)
-        tb = box(X + 98, y, 80, "", function(text) set(tonumber(text)) end)
-        btn(win, "+", X + 180, y, 24, 20, function() if L() then set(L()[key] + stepSize) end end)
-        btn(win, "++", X + 206, y, 28, 20, function() if L() then set(L()[key] + stepSize * 5) end end)
-        return tb, set
-    end
-    local timeBox, setTime = param("Khung", "time", 106, 0.01, 0, 1000)
-
-    local bar = new("Frame", win, { Position = UDim2.new(0, X, 0, 131), Size = UDim2.new(0, 276, 0, 12),
-        BackgroundColor3 = ELEM, BorderSizePixel = 0, Active = true })
-    local fill = new("Frame", bar, { Size = UDim2.new(0, 0, 1, 0), BackgroundColor3 = GREEN, BorderSizePixel = 0 })
-
-    local weightBox = param("Trọng số", "w", 148, 0.05, 0, 10)
-    local speedBox = param("Tốc độ", "speed", 172, 0.1, 0, 1e10)
-
-    local loopBtn = btn(win, "", X, 198, 62, 20, function() cur.loop = not cur.loop play() end)
-    local holdBtn = btn(win, "", X + 64, 198, 70, 20, function()
-        local r = rt[1]
-        if cur.hold then cur.hold = nil elseif r and r.track then cur.hold = r.track.TimePosition end
-    end)
-    local moveBtn = btn(win, "", X + 136, 198, 62, 20, function() cur.move = not cur.move play() end)
-    local prioBtn = btn(win, "", X + 200, 198, 76, 20, function()
-        local i = table.find(PRIOS, cur.prio) or 1
-        cur.prio = PRIOS[i % #PRIOS + 1]
-        play() -- nạp lại để ưu tiên mới có tác dụng chắc chắn
-    end)
-
-    local playBtn = btn(win, "", X, 222, 68, 22, function() if running then stop() else play() end end)
-    btn(win, "< Trước", X + 70, 222, 68, 22, function() move(-1) end)
-    btn(win, "Sau >", X + 140, 222, 66, 22, function() move(1) end)
-    btn(win, "Về gốc", X + 208, 222, 68, 22, function() if original then load(original) end end)
-
-    local function setMark(value)
-        if not original then return end
-        local k = keyOf(original)
-        store.marks[k] = store.marks[k] ~= value and value or nil
-        saveStore()
-        if source == "Marks" then renderList() else paintRows() end
-    end
-    local autoBtn = btn(win, "", X, 248, 68, 22, function()
-        autoOn = not autoOn
-        autoAt = 0
-    end)
-    local delayBtn = btn(win, "", X + 70, 248, 68, 22, function()
-        autoDelay = autoDelay == 3 and 5 or autoDelay == 5 and 8 or autoDelay == 8 and 1.5 or 3
-    end)
-    btn(win, "★ Thích", X + 140, 248, 66, 22, function() setMark("good") end)
-    btn(win, "✗ Hỏng", X + 208, 248, 68, 22, function() setMark("bad") end)
-
-    local nameBox = box(X, 274, 138, "Tên khi lưu vào Hub")
-
-    local function activeLayers()
-        local out = {}
-        for i = 1, MAX_LAYERS do
-            local l = cur.layers[i]
-            if l and l.on and l.id ~= "" then
-                out[#out + 1] = { id = l.id, w = l.w, speed = l.speed, time = l.frozen and l.time or nil }
-            end
-        end
-        return out
-    end
-    local function chosenName()
-        local n = nameBox.Text:gsub('[%c"\\]', "")
-        return n ~= "" and n or (cur.name ~= "(chưa chọn)" and cur.name or "Pose của tôi")
-    end
-
-    -- Nhóm "Của tôi" trong tab Emote (5 nút mỗi nhóm)
-    local function rebuildGroups()
-        env.clearHubEmotes()
-        for i = #env.GROUPS, 1, -1 do
-            if env.GROUPS[i].mine then table.remove(env.GROUPS, i) end
-        end
-        local group
-        for i, e in ipairs(store.custom) do
-            if (i - 1) % 5 == 0 then
-                group = { name = "Của tôi" .. (i > 1 and (" " .. ((i - 1) // 5 + 1)) or ""), mine = true }
-                env.GROUPS[#env.GROUPS + 1] = group
-            end
-            local layers = {}
-            for j, l in ipairs(e.layers) do layers[j] = copyLayer(l) end
-            group[#group + 1] = { name = e.name, layers = layers, speed = layers[1].speed or 1,
-                once = e.once, hold = e.hold, move = e.move, pname = e.prio }
-        end
-        env.refreshHub()
-    end
-
-    btn(win, "Lưu vào Hub", X + 140, 274, 82, 20, function()
-        local layers = activeLayers()
-        if #layers == 0 then message = "Chưa có lớp nào để lưu" return end
-        local e = { name = chosenName(), layers = layers, once = not cur.loop or nil, hold = cur.hold,
-            move = cur.move or nil, prio = cur.prio }
-        local at = #store.custom + 1
-        for i, old in ipairs(store.custom) do if old.name == e.name then at = i end end
-        store.custom[at] = e
-        local onDisk = saveStore()
-        rebuildGroups()
-        renderList()
-        message = "Đã lưu '" .. e.name .. "' vào nhóm Của tôi" .. (onDisk and "" or " (mất khi thoát game)")
-    end)
-    btn(win, "Xóa", X + 224, 274, 52, 20, function()
-        for i, e in ipairs(store.custom) do
-            if e == original then
-                table.remove(store.custom, i)
-                saveStore()
-                original, listIndex = nil, 0
-                stop()
-                rebuildGroups()
-                renderList()
-                message = "Đã xóa '" .. e.name .. "'"
-                return
-            end
-        end
-        message = "Chỉ xóa được mục trong 'Của tôi'"
-    end)
-
-    local function code()
-        local parts = {}
-        for _, l in ipairs(activeLayers()) do
-            local s = string.format("id = %s, w = %.2f, speed = %g", l.id, l.w, l.speed)
-            if l.time then s = s .. string.format(", time = %.2f", l.time) end
-            parts[#parts + 1] = "{ " .. s .. " }"
-        end
-        local extra = string.format("speed = %g", cur.layers[1] and cur.layers[1].speed or 1)
-        if not cur.loop then extra = extra .. ", once = true" end
-        if cur.hold then extra = extra .. string.format(", hold = %.2f", cur.hold) end
-        if cur.move then extra = extra .. ", move = true" end
-        return string.format('{ name = "%s", prio = Enum.AnimationPriority.%s, %s, layers = { %s } },',
-            chosenName(), cur.prio, extra, table.concat(parts, ", "))
-    end
-    btn(win, "Copy code", X, 298, 90, 20, function()
-        local text = code()
-        print("[Pose Lab] " .. text)
-        local ok = type(setclipboard) == "function" and pcall(setclipboard, text)
-        message = ok and "Đã copy code" or "Đã in code ra F9"
-    end)
-
-    local scanBtn = btn(win, "Quét lỗi tất cả", X + 92, 298, 100, 20, function()
-        scanGen = scanGen + 1
-        if scanning then scanning = false message = "Đã dừng quét" return end
-        local char = lp.Character
-        local hum = char and char:FindFirstChildOfClass("Humanoid")
-        if not hum then message = "Chưa có nhân vật" return end
-        local ids, names, seen = {}, {}, {}
-        for _, e in ipairs(allEntries()) do
-            for _, l in ipairs(e.layers) do
-                if not seen[l.id] then
-                    seen[l.id] = true
-                    ids[#ids + 1], names[l.id] = l.id, e.name
-                end
-            end
-        end
-        scanning = true
-        local gen = scanGen
-        task.spawn(function()
-            local bad = 0
-            for n, id in ipairs(ids) do
-                if gen ~= scanGen or not alive or not hum.Parent then break end
-                message = string.format("Quét %d/%d (lỗi: %d)", n, #ids, bad)
-                local track, anim = loadTrack(hum, id)
-                local ok = false
-                if track then
-                    pcall(function() track:Play(0, 0.001, 0) end)
-                    local t0 = os.clock()
-                    while track.Length == 0 and os.clock() - t0 < 3 do task.wait(0.05) end
-                    ok = track.Length > 0
-                    pcall(function() track:Stop(0) track:Destroy() end)
-                    env.ownTracks[track] = nil
-                    anim:Destroy()
-                end
-                broken[id] = not ok or nil
-                if not ok then bad = bad + 1 print("[Pose Lab] không tải được: " .. names[id] .. " (" .. id .. ")") end
-            end
-            if gen == scanGen and alive then
-                scanning = false
-                message = string.format("Quét xong %d ID, lỗi %d (xem F9)", #ids, bad)
-                paintRows()
-            end
-        end)
-    end)
-    local onlyBtn
-    local only = true
-    onlyBtn = btn(win, "", X + 194, 298, 82, 20, function() only = not only env.setSolo(only) if running then play() end end)
-    label("Kéo thanh xanh để chọn khung. Animation người khác cũng thấy.", X, 321, 276, 20)
-
-    -- kéo cửa sổ + kéo thanh khung hình
-    local drag, dragStart, startPos, scrub
-    local function isPress(i)
-        return i.UserInputType == Enum.UserInputType.MouseButton1 or i.UserInputType == Enum.UserInputType.Touch
-    end
-    local function scrubTo(i)
-        local r = rt[layerIndex]
-        if r and r.track and r.track.Length > 0 and bar.AbsoluteSize.X > 0 then
-            setTime(math.clamp((i.Position.X - bar.AbsolutePosition.X) / bar.AbsoluteSize.X, 0, 1) * r.track.Length)
-        end
-    end
-    table.insert(connections, title.InputBegan:Connect(function(i)
-        if isPress(i) then drag, dragStart, startPos = true, i.Position, win.Position end
-    end))
-    table.insert(connections, bar.InputBegan:Connect(function(i)
-        if isPress(i) then scrub = true scrubTo(i) end
-    end))
-    table.insert(connections, UIS.InputChanged:Connect(function(i)
-        if i.UserInputType ~= Enum.UserInputType.MouseMovement and i.UserInputType ~= Enum.UserInputType.Touch then return end
-        if drag then
-            local d = i.Position - dragStart
-            win.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-        elseif scrub then
-            scrubTo(i)
-        end
-    end))
-    table.insert(connections, UIS.InputEnded:Connect(function(i)
-        if isPress(i) then drag, scrub = false, false end
-    end))
-
-    local function show(tb, text)
-        if not tb:IsFocused() then tb.Text = text end
-    end
-    local paintAt = 0
-    local function paint()
-        if not win.Visible or os.clock() - paintAt < 0.1 then return end
-        paintAt = os.clock()
-        local l, r = L(), rt[layerIndex]
-        local len = r and r.track and r.track.Length or 0
-        local pos = r and r.track and r.track.TimePosition or 0
-        status.Text = message .. (r and (r.err and "  |  LỖI: ID không tải được" or
-            string.format("  |  %.2f / %.2fs", pos, len)) or "")
-        status.TextColor3 = r and r.err and RED or TXT
-        for i, b in ipairs(layerButtons) do
-            local x = cur.layers[i]
-            b.TextColor3 = i == layerIndex and GREEN or (x and x.on and x.id ~= "") and YELLOW or TXT
-        end
-        countLbl.Text = listIndex .. " / " .. #entries
-        onBtn.Text = l and (l.on and "Lớp: bật" or "Lớp: tắt") or "Lớp trống"
-        modeBtn.Text = l and l.frozen and "Đứng khung" or "Đang chạy"
-        show(idBox, l and l.id or "")
-        show(timeBox, string.format("%.2f", l and (l.frozen and l.time or pos) or 0))
-        show(weightBox, string.format("%.2f", l and l.w or 0))
-        show(speedBox, string.format("%g", l and l.speed or 0))
-        fill.Size = UDim2.new(len > 0 and math.clamp(pos / len, 0, 1) or 0, 0, 1, 0)
-        loopBtn.Text = cur.loop and "Lặp: có" or "1 lần"
-        holdBtn.Text = cur.hold and string.format("Giữ %.2f", cur.hold) or "Giữ: tắt"
-        moveBtn.Text = cur.move and "Theo đi" or "Tại chỗ"
-        prioBtn.Text = cur.prio
-        playBtn.Text = running and "■ Dừng" or "▶ Phát"
-        autoBtn.Text = autoOn and "Tự: BẬT" or "Tự chạy"
-        delayBtn.Text = "Mỗi " .. autoDelay .. "s"
-        scanBtn.Text = scanning and "Dừng quét" or "Quét lỗi tất cả"
-        onlyBtn.Text = only and "Chỉ Lab: có" or "Trộn emote"
-    end
-
-    table.insert(connections, RunService.Heartbeat:Connect(function()
+    on(RunService.Heartbeat, function()
         if not alive then return end
-        if autoOn and os.clock() - autoAt >= autoDelay then
-            autoAt = os.clock()
-            move(1)
-            if #entries == 0 then autoOn = false end
-        end
+        local now = os.clock()
+        if now - catchAt >= 1.5 then catchAt = now pcall(catch) end
+        if auto and now - autoAt >= 3 then autoAt = now move(1) end
         step()
         paint()
-    end))
+    end)
 
-    env.setSolo(only)
     rebuildGroups()
     renderList()
 
     return {
         toggle = toggle,
-        stop = function() autoOn = false stop() end,
+        stop = stop,
         running = function() return running end,
         key = function(k)
             if k == Enum.KeyCode.P then toggle() return true end
@@ -31706,8 +31467,7 @@ Insane Legs=87986341;Jeff Slash=54584713;Jeff Run=252557606;Scream=180611870
             return false
         end,
         destroy = function()
-            alive, autoOn = false, false
-            scanGen = scanGen + 1
+            alive = false
             stop()
         end,
     }
@@ -31774,7 +31534,7 @@ local function button(parent, text, size, pos)
     return b
 end
 
-local main = new("Frame", gui, { Size = UDim2.new(0, 165, 0, 242), Position = UDim2.new(0, 14, 0.38, 0),
+local main = new("Frame", gui, { Size = UDim2.new(0, 165, 0, 190), Position = UDim2.new(0, 14, 0.38, 0),
     BackgroundColor3 = BG, BackgroundTransparency = 0.98, ClipsDescendants = true, Active = true })
 new("UICorner", main, { CornerRadius = UDim.new(0, 6) })
 new("UIStroke", main, { Color = Color3.fromRGB(255, 255, 255), Transparency = 0.85 })
@@ -31828,8 +31588,8 @@ local function tpPick(i)
 end
 local function paintPlayers()
     if not plist.Visible then return end
-    plist.Position = UDim2.new(main.Position.X.Scale, main.Position.X.Offset, main.Position.Y.Scale,
-        main.Position.Y.Offset + main.Size.Y.Offset + 4)
+    plist.Position = UDim2.new(main.Position.X.Scale, main.Position.X.Offset + main.Size.X.Offset + 4,
+        main.Position.Y.Scale, main.Position.Y.Offset)
     local now, names = {}, {}
     for _, p in ipairs(Players:GetPlayers()) do
         if p ~= lp then
@@ -31863,13 +31623,12 @@ local hacks = {
     { "Speed [C]", Enum.KeyCode.C, function() V4.speed() end, function() return V4.speedOn() end },
     { "Fly [J]", Enum.KeyCode.J, function() detachSpiderman() V4.fly() end, function() return V4.flyOn() end },
     { "Invis [Z]", Enum.KeyCode.Z, function() V4.invis() end, function() return V4.invisOn() end },
-    { "Player [F]", Enum.KeyCode.F, function() V4.esp() end, function() return V4.espOn() end },
     { "Reset [T]", Enum.KeyCode.T, doReset, function() return isResetting end },
-    { "Cam 3 [9]", Enum.KeyCode.Nine, function() V4.cam() end, function() return V4.camOn() end },
-    { "TP Trốn [Q]", Enum.KeyCode.Q, function() detachSpiderman() V4.hideTp(say) end, function() return false end },
-    { "TP lưng [G]", Enum.KeyCode.G, togglePlayers, function() return plist.Visible end },
-    { "Beast chết [B]", Enum.KeyCode.B, function() detachSpiderman() V4.beastDie(say) end, function() return V4.dying() end },
-    { "Cứu [H]", Enum.KeyCode.H, function() detachSpiderman() V4.silentHelp(say) end, function() return V4.helping() end },
+    { "3rd Cam [9]", Enum.KeyCode.Nine, function() V4.cam() end, function() return V4.camOn() end },
+    { "TP Hide [Q]", Enum.KeyCode.Q, function() detachSpiderman() V4.hideTp(say) end, function() return false end },
+    { "TP Back [G]", Enum.KeyCode.G, togglePlayers, function() return plist.Visible end },
+    { "Beast Die [B]", Enum.KeyCode.B, function() detachSpiderman() V4.beastDie(say) end, function() return V4.dying() end },
+    { "Help [H]", Enum.KeyCode.H, function() detachSpiderman() V4.silentHelp(say) end, function() return V4.helping() end },
 }
 local hackButtons = {}
 for i, h in ipairs(hacks) do
@@ -31878,7 +31637,7 @@ for i, h in ipairs(hacks) do
         b = button(hackPage, h[1], UDim2.new(1, 0, 0, 28), UDim2.new(0, 0, 0, 2))
     else
         local col, row = (i - 2) % 2, math.floor((i - 2) / 2)
-        b = button(hackPage, h[1], UDim2.new(0.5, -2, 0, 26), UDim2.new(col * 0.5, col * 2, 0, 33 + row * 29))
+        b = button(hackPage, h[1], UDim2.new(0.5, -2, 0, 22), UDim2.new(col * 0.5, col * 2, 0, 33 + row * 25))
     end
     hackButtons[i] = b
     b.MouseButton1Click:Connect(function() h[3]() end)
@@ -31916,11 +31675,9 @@ refreshEmoteButtons = function()
 end
 
 local PoseLab
-local solo = true -- Lab đang phát thì bấm emote Hub sẽ dừng Lab (và ngược lại)
 local function press(i)
     local item = GROUPS[groupIndex][i]
     if not item then return end
-    if solo and PoseLab and item.kind ~= "tool" then PoseLab.stop() end
     if item.kind == "tilt" then
         tiltEnabled = not tiltEnabled
         stopTilt(TILT_FADE)
@@ -31971,19 +31728,28 @@ PoseLab = makePoseLab({
     GREEN = GREEN, TXT = TXT, ELEM = ELEM, BG = BG,
     GROUPS = GROUPS, ownTracks = ownTracks, TILT_ID = TILT_ID, CRAWL_ID = CRAWL_ANIM_ID,
     gameWalkRate = gameWalkRate,
-    setSolo = function(v) solo = v end,
     blocked = function(hum)
         if isDowned(hum) then return "down" end
         if isAttached or isShiftHeld() or V4.crawling() then return "crawl" end
         return nil
     end,
-    clearHubEmotes = function()
-        if not solo then return end
+    hubBusy = function() return next(active) ~= nil end,
+    stopHub = function()
         table.clear(active)
         stopBodyEmote()
         tiltEnabled = false
         stopTilt(0.2)
         refreshEmoteButtons()
+    end,
+    dropMine = function() -- trước khi dựng lại nhóm "Của tôi"
+        for _, group in ipairs(GROUPS) do
+            if group.mine then
+                for _, item in ipairs(group) do
+                    active[item] = nil
+                    stopState(item)
+                end
+            end
+        end
     end,
     refreshHub = function()
         if groupIndex > #GROUPS then groupIndex = 1 end
@@ -32018,6 +31784,7 @@ table.insert(connections, UserInputService.InputBegan:Connect(function(input, pr
     if processed then return end
     if k == Enum.KeyCode.KeypadZero then k = Enum.KeyCode.Zero end
     if k == Enum.KeyCode.KeypadNine then k = Enum.KeyCode.Nine end
+    if k == Enum.KeyCode.F then V4.esp() return end -- ESP vẫn bật/tắt bằng F, chỉ ẩn nút
     for _, h in ipairs(hacks) do
         if h[2] == k then h[3]() return end
     end
@@ -32225,7 +31992,7 @@ _G.FTFHubUnload = unload
 local minimized = false
 minBtn.MouseButton1Click:Connect(function()
     minimized = not minimized
-    main.Size = UDim2.new(0, 165, 0, minimized and 30 or 242)
+    main.Size = UDim2.new(0, 165, 0, minimized and 30 or 190)
     minBtn.Text = minimized and "+" or "-"
 end)
 end)()
